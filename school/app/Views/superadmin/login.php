@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>QuestionBank Pro - SuperAdminLogin</title>
+=======
+    <title>QuestionBank Pro - SuperAdmin Login</title>
+>>>>>>> 6336b7430e471ed0ae7cecd7d2a60e17fbd22be9
     <style>
         /* [Same CSS as your reference HTML] */
         * {

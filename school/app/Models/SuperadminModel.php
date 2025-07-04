@@ -14,7 +14,11 @@ class SuperadminModel extends Model
     protected $protectFields    = true;
 
     protected $allowedFields    = [
+<<<<<<< HEAD
         'name', 'email', 'password', 
+=======
+        'name', 'email', 'password', 'status',
+>>>>>>> 6336b7430e471ed0ae7cecd7d2a60e17fbd22be9
         'created_at', 'updated_at', 'deleted_at'
     ];
 

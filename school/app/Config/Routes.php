@@ -8,7 +8,9 @@ use CodeIgniter\Router\RouteCollection;
 //<<<<<<< HEAD
 // $routes->get('/', 'Home::index');
 
-$routes->get('/', 'Landing::index');
+
+$routes->get('/', 'Landing::index'); // for landing page
+$routes->get('/register', 'Landing::register'); // for register page
 
 //=======
 // $routes->get('/', 'Home::index');

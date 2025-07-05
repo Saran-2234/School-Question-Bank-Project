@@ -51,7 +51,8 @@
                        <a href="<?= site_url('/login') ?>">  Login</a>
                     </button>
                     <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
-                      <a href="<?= site_url('/register') ?>"> Register</a>
+                      <a href="<?= base_url('register') ?>">Register</a>
+
                     </button>
                 </div>
             </div>

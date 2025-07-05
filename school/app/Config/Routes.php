@@ -9,9 +9,14 @@ use CodeIgniter\Router\RouteCollection;
 // $routes->get('/', 'Home::index');
 
 $routes->get('/', 'Landing::index');
+$routes->get('/register', 'Landing::register'); // for register page
 
 // $routes->get('/', 'Home::index');
 
 $routes->get('superadmin/login', 'SuperadminLoginController::showLoginForm');
 $routes->post('superadmin/login', 'SuperadminLoginController::login');
 $routes->get('superadmin/logout', 'SuperadminLoginController::logout');
+
+$routes->get('school/register', 'SchoolController::showRegistrationForm');
+$routes->post('school/register', 'SchoolController::register');
+

@@ -11,6 +11,10 @@ use CodeIgniter\Router\RouteCollection;
 
 $routes->get('/', 'Landing::index'); // for landing page
 $routes->get('/register', 'Landing::register'); // for register page
+$routes->get('/register', 'Register::form');
+$routes->post('/register/send-otp', 'Register::sendOtp');
+$routes->post('/register/verify-otp', 'Register::verifyOtp');
+
 
 //=======
 // $routes->get('/', 'Home::index');

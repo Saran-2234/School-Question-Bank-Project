@@ -9,7 +9,8 @@ use CodeIgniter\Router\RouteCollection;
 // $routes->get('/', 'Home::index');
 
 $routes->get('/', 'Landing::index');
-$routes->get('/register', 'Landing::register'); // for register page
+$routes->get('/register', 'Landing::register'); 
+$routes->get('/login', 'Landing::login'); 
 $routes->get('/register', 'Register::form');
 $routes->post('/register/send-otp', 'Register::sendOtp');
 $routes->post('/register/verify-otp', 'Register::verifyOtp');

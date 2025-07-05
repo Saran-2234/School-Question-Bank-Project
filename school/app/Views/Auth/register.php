@@ -17,7 +17,7 @@
 
         <!-- Form Container -->
         <div class="px-6 py-5">
-            <form id="registrationForm" method="post" action="<?= base_url('register/save') ?>" class="space-y-4">
+
                 <!-- School Name -->
                 <div>
                     <label for="schoolName" class="block text-sm font-medium text-gray-700 mb-1">School Name <span class="text-red-500">*</span></label>

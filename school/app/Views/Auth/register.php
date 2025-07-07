@@ -15,13 +15,20 @@
             <p class="text-gray-600 mt-1">Register your school account</p>
         </div>
 
-        <!-- Form Container -->
+            <!-- Form Container -->
         <div class="px-6 py-5">
+        <form id="registrationForm" method="post" action="<?= base_url('school/register') ?>" class="space-y-4">
+                <?php if (session()->getFlashdata('error')): ?>
+    <div class="text-green-600 text-center mb-4 font-medium">
+        <?= session()->getFlashdata('success') ?>
+    </div>
+<?php endif; ?>
+
 
                 <!-- School Name -->
                 <div>
                     <label for="schoolName" class="block text-sm font-medium text-gray-700 mb-1">School Name <span class="text-red-500">*</span></label>
-                    <input type="text" id="schoolName" name="school_name" placeholder="Enter your school name"
+                    <input type="text" id="schoolName" name="name" placeholder="Enter your school name"
                         class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     <p id="schoolNameError" class="mt-1 text-sm text-red-600 hidden">School name is required</p>
                 </div>
@@ -45,7 +52,7 @@
                     <p class="text-sm text-gray-600 mb-3">Enter the 6-digit OTP sent to your email:</p>
                     <div class="flex space-x-2 justify-center">
                         <?php for ($i = 0; $i < 6; $i++): ?>
-                            <input type="text" maxlength="1"
+                            <input type="text" name="otp[]" maxlength="1"
                                 class="w-12 h-12 text-center text-xl border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500">
                         <?php endfor; ?>
                     </div>
@@ -77,12 +84,12 @@
                 <!-- Plan Selection -->
                 <div>
                     <label for="plan" class="block text-sm font-medium text-gray-700 mb-1">Select Plan <span class="text-red-500">*</span></label>
-                    <select id="plan" name="plan"
+                    <select id="plan" name="plan_id"
                         class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                         <option value="">-- Select a plan --</option>
-                        <option value="basic">Basic</option>
-                        <option value="standard">Standard</option>
-                        <option value="premium">Premium</option>
+                        <option value="1">Basic</option>
+                        <option value="2">Standard</option>
+                        <option value="3">Premium</option>
                     </select>
                 </div>
 
@@ -108,7 +115,7 @@
                 <!-- Login Link -->
                 <div class="text-center text-sm text-gray-600 mt-4">
                     Already have an account? 
-                    <a href="#" class="text-indigo-600 font-medium hover:underline">Sign in here</a>
+                    <a href="<?= base_url('login')?>" class="text-indigo-600 font-medium hover:underline">Sign in here</a>
                 </div>
             </form>
         </div>

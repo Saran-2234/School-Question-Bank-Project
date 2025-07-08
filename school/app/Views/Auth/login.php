@@ -63,11 +63,11 @@
             </div>
             
             <!-- Admin Login Form -->
-            <form id="admin-form" class="space-y-5 animate-fade-in">
+            <form id="admin-form" class="space-y-5 animate-fade-in" method="post" action="<?= site_url('auth/login') ?>">
                 <div>
                     <label for="admin-email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
                     <div class="relative">
-                        <input type="email" id="admin-email" placeholder="admin@school.edu" 
+                        <input type="email" id="admin-email" placeholder="admin@school.edu" name="email"
                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -80,7 +80,7 @@
                 <div>
                     <label for="admin-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                     <div class="relative">
-                        <input type="password" id="admin-password" placeholder="Enter your password" 
+                        <input type="password" id="admin-password" name="password" placeholder="Enter your password" 
                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -101,6 +101,7 @@
                 <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform hover:-translate-y-0.5">
                     Sign In
                 </button>
+                
             </form>
             
             <!-- Staff Login Form -->
@@ -145,7 +146,7 @@
             </form>
             
             <div class="mt-6 text-center">
-                <a href="#" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Don't have an account? Request Access</a>
+                <a href="<?= base_url('register')?>" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Don't have an account? Request Access</a>
             </div>
         </div>
         

@@ -2,26 +2,34 @@
 
 use CodeIgniter\Router\RouteCollection;
 
-/**
- * @var RouteCollection $routes
- */
-
-// $routes->get('/', 'Home::index');
-
 $routes->get('/', 'Landing::index');
 $routes->get('/register', 'Landing::register'); 
 $routes->get('/login', 'Landing::login'); 
-$routes->get('/register', 'Register::form');
+$routes->get('register', 'SchoolController::showRegisterForm');
+$routes->post('school/register', 'SchoolController::register');
+
+//for email otp verification
 $routes->post('/register/send-otp', 'Register::sendOtp');
 $routes->post('/register/verify-otp', 'Register::verifyOtp');
 
+// for superadmin login
+$routes->post('/auth/login', 'Auth::login');
+$routes->get('superadmin/dashboard', 'superAdmin::dashboard');
 
-// $routes->get('/', 'Home::index');
+// logout
+$routes->get('logout', 'Landing::logout');
 
-$routes->get('superadmin/login', 'SuperadminLoginController::showLoginForm');
-$routes->post('superadmin/login', 'SuperadminLoginController::login');
-$routes->get('superadmin/logout', 'SuperadminLoginController::logout');
+// Update these routes to match what the JavaScript is calling
+$routes->group('superadmin', ['filter' => 'auth'], function($routes) {
+    $routes->post('approve/(:num)', 'SuperAdmin::approveSchool/$1');
+    $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
+});
 
-$routes->get('school/register', 'SchoolController::showRegistrationForm');
-$routes->post('school/register', 'SchoolController::register');
-
+// Keep the admin group routes as well for other functionality
+$routes->group('admin', ['filter' => 'auth'], function($routes) {
+    $routes->group('schools', function($routes) {
+        $routes->get('pending', 'SchoolController::pending');
+        $routes->post('approve/(:num)', 'SchoolController::approve/$1');
+        $routes->post('reject/(:num)', 'SchoolController::reject/$1');
+    });
+});

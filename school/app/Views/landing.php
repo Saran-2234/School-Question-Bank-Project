@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -32,6 +33,13 @@
 </head>
 
 <body class="bg-gray-50">
+     <!-- logout message -->
+      <?php if (session()->getFlashdata('message')) : ?>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-4 text-center">
+        <?= session()->getFlashdata('message') ?>
+    </div>
+<?php endif; ?>
+
     <!-- Navigation -->
     <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -70,9 +78,10 @@
                     question banks with multi-tenant architecture and role-based access control.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
-                        <i class="fas fa-play mr-2"></i>Start Free Trial
-                    </button>
+                    <button onclick="window.location.href='<?= base_url('register') ?>'" 
+        class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
+    <i class="fas fa-play mr-2"></i>Start Free Trial
+</button>
                     <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
                         <i class="fas fa-info-circle mr-2"></i>Learn More
                     </button>
@@ -280,9 +289,10 @@
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Basic user roles</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
                         </ul>
-                        <button class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
-                            Start Free Trial
-                        </button>
+                        <button onclick="window.location.href='<?= base_url('register') ?>'" 
+        class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
+    Start Free Trial
+</button>
                     </div>
                 </div>
                 <div class="bg-indigo-50 p-8 rounded-xl border-2 border-indigo-500 relative">
@@ -315,9 +325,10 @@
             <p class="text-xl mb-8 opacity-90">Join educational institutions worldwide who trust QuestionBank Pro for
                 their academic content management needs.</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <button class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
-                    <i class="fas fa-rocket mr-2"></i>Start Your Free Trial
-                </button>
+                <button onclick="window.location.href='<?= base_url('register') ?>'" 
+        class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
+    <i class="fas fa-rocket mr-2"></i>Start Your Free Trial
+</button>
                 <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
                     <i class="fas fa-calendar mr-2"></i>Schedule Demo
                 </button>
@@ -374,6 +385,7 @@
             </div>
         </div>
     </footer>
+
     <script>
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -400,9 +412,7 @@
         // Button click handlers
         document.querySelectorAll('button').forEach(button => {
             button.addEventListener('click', function () {
-                if (this.textContent.includes('Free Trial') || this.textContent.includes('Start Your Free Trial')) {
-                    alert('Free trial signup would redirect to registration page!');
-                } else if (this.textContent.includes('Schedule Demo')) {
+                if (this.textContent.includes('Schedule Demo')) {
                     alert('Demo scheduling would open calendar booking system!');
                 } else if (this.textContent.includes('Get Started')) {
                     alert('Subscription signup would redirect to payment page!');

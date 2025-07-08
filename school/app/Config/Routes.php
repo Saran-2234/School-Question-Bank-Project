@@ -31,5 +31,10 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
         $routes->get('pending', 'SchoolController::pending');
         $routes->post('approve/(:num)', 'SchoolController::approve/$1');
         $routes->post('reject/(:num)', 'SchoolController::reject/$1');
-    });
+        // ✅ ADD THIS BELOW:
+        $routes->get('active', 'SchoolController::active');
+
+        // (Optional)
+        $routes->get('all', 'SchoolController::all'); // if you want all
+        });
 });

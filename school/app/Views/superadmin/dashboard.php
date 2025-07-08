@@ -353,12 +353,7 @@
                     </div>
                 </div>
             </div>
-
-            
-
-       
-    
-            <!-- Users Management Section -->
+          <!-- Users Management Section -->
             <div id="users-section" class="section hidden">
                 <div class="bg-white rounded-xl shadow-md">
                     <div class="p-6 border-b">
@@ -587,180 +582,330 @@
             </div>
         </main>
     </div>
+<script>
+    function showSection(sectionName) {
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+            section.classList.add('hidden');
+        });
 
-    <script>
-        // Navigation functionality
-        function showSection(sectionName) {
-            document.querySelectorAll('.section').forEach(section => {
-                section.classList.remove('active');
-                section.classList.add('hidden');
-            });
-
-            const targetSection = document.getElementById(sectionName + '-section');
-            if (targetSection) {
-                targetSection.classList.remove('hidden');
-                targetSection.classList.add('active');
-            }
-
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.remove('active', 'bg-indigo-50', 'text-indigo-600');
-            });
-
-            const clickedItem = event.currentTarget;
-            clickedItem.classList.add('active', 'bg-indigo-50', 'text-indigo-600');
-
-            const titles = {
-                'dashboard': 'Dashboard Overview',
-                'schools': 'Schools Management',
-                'users': 'User Management',
-                'subscriptions': 'Subscription Management',
-                'analytics': 'Platform Analytics',
-                'system': 'System Settings',
-                'audit': 'Audit Logs'
-            };
-
-            const subtitles = {
-                'dashboard': 'Welcome back, manage your entire platform from here',
-                'schools': 'Manage all educational institutions on the platform',
-                'users': 'Oversee all user accounts and permissions',
-                'subscriptions': 'Monitor and manage subscription plans',
-                'analytics': 'View detailed platform usage and performance metrics',
-                'system': 'Configure global platform settings',
-                'audit': 'Review all system activities and changes'
-            };
-
-            document.getElementById('pageTitle').textContent = titles[sectionName] || 'Dashboard Overview';
-            document.getElementById('pageSubtitle').textContent = subtitles[sectionName] || 'Welcome back';
+        const targetSection = document.getElementById(sectionName + '-section');
+        if (targetSection) {
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('active');
         }
 
-       // Approve school
-function approveSchool(id) {
-    if (confirm('Are you sure you want to approve this school?')) {
-        fetch(`/superadmin/approve/${id}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
-        })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(err => { throw err; });
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert(data.message || 'Failed to approve school');
-            }
-        })
-        .catch(error => {
-            alert(error.message || 'Network error occurred');
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active', 'bg-indigo-50', 'text-indigo-600');
         });
+
+        const clickedItem = event.currentTarget;
+        clickedItem.classList.add('active', 'bg-indigo-50', 'text-indigo-600');
+
+        const titles = {
+            'dashboard': 'Dashboard Overview',
+            'schools': 'Schools Management',
+            'users': 'User Management',
+            'subscriptions': 'Subscription Management',
+            'analytics': 'Platform Analytics',
+            'system': 'System Settings',
+            'audit': 'Audit Logs'
+        };
+
+        const subtitles = {
+            'dashboard': 'Welcome back, manage your entire platform from here',
+            'schools': 'Manage all educational institutions on the platform',
+            'users': 'Oversee all user accounts and permissions',
+            'subscriptions': 'Monitor and manage subscription plans',
+            'analytics': 'View detailed platform usage and performance metrics',
+            'system': 'Configure global platform settings',
+            'audit': 'Review all system activities and changes'
+        };
+
+        document.getElementById('pageTitle').textContent = titles[sectionName] || 'Dashboard Overview';
+        document.getElementById('pageSubtitle').textContent = subtitles[sectionName] || 'Welcome back';
+
+        if (sectionName === 'schools') {
+            filterSchools('all'); // Default tab
+        }
     }
-}
 
-// Reject school
-function rejectSchool(id) {
-    const reason = prompt('Please enter reason for rejection:');
-    if (reason) {
-        fetch(`/superadmin/reject/${id}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({ reason: reason })
-        })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(err => { throw err; });
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert(data.message || 'Failed to reject school');
-            }
-        })
-        .catch(error => {
-            alert(error.message || 'Network error occurred');
-        });
-    }
-}
-
-        // Initialize dashboard
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize charts if they exist on the current page
-            if (document.getElementById('schoolGrowthChart')) {
-                const schoolGrowthCtx = document.getElementById('schoolGrowthChart').getContext('2d');
-                new Chart(schoolGrowthCtx, {
-                    type: 'line',
-                    data: {
-                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                        datasets: [{
-                            label: 'New Schools',
-                            data: [12, 19, 15, 25, 22, 30],
-                            borderColor: '#4F46E5',
-                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                            tension: 0.4
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            }
-                        }
-                    }
-                });
-
-                const subscriptionCtx = document.getElementById('subscriptionChart').getContext('2d');
-                new Chart(subscriptionCtx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Professional', 'Trial', 'Expired'],
-                        datasets: [{
-                            data: [189, 43, 15],
-                            backgroundColor: ['#10B981', '#F59E0B', '#EF4444']
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false
-                    }
-                });
-            }
-
-            // Set default active section
-            showSection('dashboard');
-        });
-
-        // School search functionality
-        document.getElementById('school-search')?.addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            document.querySelectorAll('#schools-section tbody tr').forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(searchTerm) ? '' : 'none';
+    function filterSchools(status = 'all') {
+        fetch('/admin/schools/all')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const tbody = document.querySelector('#schools-section tbody');
+                    tbody.innerHTML = '';
+                    data.schools
+                        .filter(school => status === 'all' || school.status === status)
+                        .forEach(school => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${school.name}</td>
+                                <td>${school.email}</td>
+                                <td>${school.phone}</td>
+                                <td>${school.address}</td>
+                                <td>${new Date(school.created_at).toLocaleDateString()}</td>
+                                <td class="space-x-2">
+                                    ${school.status === 'inactive' ? `
+                                        <button onclick="approveSchool(${school.id})" class="bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700">Approve</button>
+                                        <button onclick="rejectSchool(${school.id})" class="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700">Reject</button>
+                                    ` : ''}
+                                    <button onclick="viewSchoolDetails(${school.id})" class="bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700">View</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                }
             });
+    }
+
+    function showSchoolTab(tabName) {
+        if (tabName === 'pending') {
+            filterSchools('inactive');
+        } else if (tabName === 'active') {
+            filterSchools('active');
+        } else {
+            filterSchools('all');
+        }
+    }
+
+    function approveSchool(id) {
+        if (confirm('Are you sure you want to approve this school?')) {
+            fetch(`/admin/schools/approve/${id}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School approved successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to approve school');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
+    }
+
+    function rejectSchool(id) {
+        const reason = prompt('Please enter reason for rejection:');
+        if (reason) {
+            fetch(`/admin/schools/reject/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ reason: reason })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School rejected successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to reject school');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        showSection('dashboard');
+    });
+
+    document.getElementById('school-search')?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('#schools-section tbody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    function viewSchoolDetails(id) {
+        alert('Viewing details for school ID: ' + id);
+    }
+</script>
+
+<!-- Flash Messages -->
+<?php if (session()->getFlashdata('success')): ?>
+    <div class="bg-green-100 text-green-800 px-4 py-2 rounded mb-4">
+        <?= session()->getFlashdata('success') ?>
+    </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('error')): ?>
+    <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">
+        <?= session()->getFlashdata('error') ?>
+    </div>
+<?php endif; ?>
+
+<script>
+    function showSection(sectionName) {
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+            section.classList.add('hidden');
         });
 
-        function showSchoolTab(tabName) {
-            // You can implement tab switching logic here
-            alert('Showing ' + tabName + ' schools');
+        const targetSection = document.getElementById(sectionName + '-section');
+        if (targetSection) {
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('active');
         }
 
-        function viewSchoolDetails(id) {
-            // Implement view details functionality
-            alert('Viewing details for school ID: ' + id);
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active', 'bg-indigo-50', 'text-indigo-600');
+        });
+
+        const clickedItem = event.currentTarget;
+        clickedItem.classList.add('active', 'bg-indigo-50', 'text-indigo-600');
+
+        const titles = {
+            'dashboard': 'Dashboard Overview',
+            'schools': 'Schools Management',
+            'users': 'User Management',
+            'subscriptions': 'Subscription Management',
+            'analytics': 'Platform Analytics',
+            'system': 'System Settings',
+            'audit': 'Audit Logs'
+        };
+
+        const subtitles = {
+            'dashboard': 'Welcome back, manage your entire platform from here',
+            'schools': 'Manage all educational institutions on the platform',
+            'users': 'Oversee all user accounts and permissions',
+            'subscriptions': 'Monitor and manage subscription plans',
+            'analytics': 'View detailed platform usage and performance metrics',
+            'system': 'Configure global platform settings',
+            'audit': 'Review all system activities and changes'
+        };
+
+        document.getElementById('pageTitle').textContent = titles[sectionName] || 'Dashboard Overview';
+        document.getElementById('pageSubtitle').textContent = subtitles[sectionName] || 'Welcome back';
+
+        if (sectionName === 'schools') {
+            filterSchools('all'); // Default tab
         }
-    </script>
+    }
+
+    function filterSchools(status = 'all') {
+        fetch('/admin/schools/all')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const tbody = document.querySelector('#schools-section tbody');
+                    tbody.innerHTML = '';
+                    data.schools
+                        .filter(school => status === 'all' || school.status === status)
+                        .forEach(school => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${school.name}</td>
+                                <td>${school.email}</td>
+                                <td>${school.phone}</td>
+                                <td>${school.address}</td>
+                                <td>${new Date(school.created_at).toLocaleDateString()}</td>
+                                <td class="space-x-2">
+                                    ${school.status === 'inactive' ? `
+                                        <button onclick="approveSchool(${school.id})" class="bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700">Approve</button>
+                                        <button onclick="rejectSchool(${school.id})" class="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700">Reject</button>
+                                    ` : ''}
+                                    <button onclick="viewSchoolDetails(${school.id})" class="bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700">View</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                }
+            });
+    }
+
+    function showSchoolTab(tabName) {
+        if (tabName === 'pending') {
+            filterSchools('inactive');
+        } else if (tabName === 'active') {
+            filterSchools('active');
+        } else {
+            filterSchools('all');
+        }
+    }
+
+    function approveSchool(id) {
+        if (confirm('Are you sure you want to approve this school?')) {
+            fetch(`/admin/schools/approve/${id}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School approved successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to approve school');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
+    }
+
+    function rejectSchool(id) {
+        const reason = prompt('Please enter reason for rejection:');
+        if (reason) {
+            fetch(`/admin/schools/reject/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ reason: reason })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School rejected successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to reject school');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        showSection('dashboard');
+    });
+
+    document.getElementById('school-search')?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('#schools-section tbody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    function viewSchoolDetails(id) {
+        alert('Viewing details for school ID: ' + id);
+    }
+</script>
+
 </body>
 </html>

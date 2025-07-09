@@ -66,4 +66,20 @@ public function rejectSchool($id)
         'message' => $updated ? 'School rejected successfully' : 'Failed to reject school'
     ]);
 }
+public function viewSchoolDetails($id)
+{
+    if (!session()->get('isSuperAdmin')) {
+        return redirect()->to('/login')->with('error', 'Access denied.');
+    }
+
+    $school = $this->schoolModel->find($id);
+
+    if (!$school) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("School not found");
+    }
+
+    return view('superadmin/view_school', ['school' => $school]);
+}
+
+
 }

@@ -30,6 +30,7 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('approve/(:num)', 'SuperAdmin::approveSchool/$1');
     $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
 });
+$routes->get('superadmin/school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
 
 // Keep the admin group routes as well for other functionality
 $routes->group('admin', ['filter' => 'auth'], function($routes) {
@@ -37,6 +38,9 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
         $routes->get('pending', 'SchoolController::pending');
         $routes->post('approve/(:num)', 'SchoolController::approve/$1');
         $routes->post('reject/(:num)', 'SchoolController::reject/$1');
+        //$routes->get('superadmin/school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
+        
+
         // ✅ ADD THIS BELOW:
         $routes->get('active', 'SchoolController::active');
 

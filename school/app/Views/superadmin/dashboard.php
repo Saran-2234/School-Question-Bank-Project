@@ -340,10 +340,11 @@
                                                     class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">
                                                     <i class="fas fa-times mr-1"></i>Reject
                                                 </button>
-                                                <button onclick="viewSchoolDetails(<?= $school['id'] ?>)"
-                                                    class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
-                                                    <i class="fas fa-eye mr-1"></i>View
+                                                <button onclick="window.location.href='<?= site_url('superadmin/school/' . $school['id'] . '/details') ?>'"
+                                                class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
+                                                <i class="fas fa-eye mr-1"></i>View
                                                 </button>
+
                                             </div>
                                         </td>
                                     </tr>
@@ -720,6 +721,7 @@
             });
         }
     }
+    
 
     document.addEventListener('DOMContentLoaded', function() {
         showSection('dashboard');
@@ -733,8 +735,8 @@
         });
     });
 
-    function viewSchoolDetails(id) {
-        alert('Viewing details for school ID: ' + id);
+      function viewSchoolDetails(schoolId) {
+        window.location.href = `/superadmin/school/${schoolId}/details`;
     }
 </script>
 
@@ -902,8 +904,8 @@
         });
     });
 
-    function viewSchoolDetails(id) {
-        alert('Viewing details for school ID: ' + id);
+       function viewSchoolDetails(schoolId) {
+        window.location.href = `/superadmin/school/${schoolId}/details`;
     }
 </script>
 

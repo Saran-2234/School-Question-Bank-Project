@@ -14,10 +14,16 @@ $routes->post('/register/verify-otp', 'Register::verifyOtp');
 
 // for superadmin login
 $routes->post('/auth/login', 'Auth::login');
-$routes->get('superadmin/dashboard', 'superAdmin::dashboard');
+$routes->get('superadmin/dashboard', 'SuperAdmin::dashboard'); // superadmin panel
+
+// $routes->post('schooladmin/login', 'SchoolAdminController::login');
+// your combined login page
+$routes->post('auth/login', 'Auth::login');
+
 
 // logout
-$routes->get('logout', 'Landing::logout');
+$routes->get('logout', 'Auth::logout');
+//  $routes->get('logout', 'Landing::logout');
 
 // Update these routes to match what the JavaScript is calling
 $routes->group('superadmin', ['filter' => 'auth'], function($routes) {

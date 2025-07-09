@@ -865,33 +865,34 @@
             });
         }
     }
-
     function rejectSchool(id) {
-        const reason = prompt('Please enter reason for rejection:');
-        if (reason) {
-            fetch(`/admin/schools/reject/${id}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({ reason: reason })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert("School rejected successfully!");
-                    filterSchools('all');
-                } else {
-                    alert(data.message || 'Failed to reject school');
-                }
-            })
-            .catch(error => {
-                alert(error.message || 'Network error occurred');
-            });
-        }
+    const reason = prompt('Please enter reason for rejection:');
+    if (!reason) {
+        alert("Rejection reason is required.");
+        return;
     }
 
+    fetch(`/superadmin/reject/${id}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ reason: reason })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert("School rejected successfully!");
+            location.reload(); // You can replace this with a smarter UI refresh if needed
+        } else {
+            alert(data.message || 'Failed to reject school.');
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + error.message);
+    });
+}
     document.addEventListener('DOMContentLoaded', function() {
         showSection('dashboard');
     });

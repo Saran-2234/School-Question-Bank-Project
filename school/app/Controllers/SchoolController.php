@@ -72,35 +72,25 @@ public function approve($id)
     
     return $this->response->setJSON(['success' => false, 'message' => 'Failed to approve school']);
 }
-public function reject($id)
+public function rejectSchool($id)
 {
-    $schoolModel = new SchoolModel();
+    $reason = $this->request->getPost('reason') ?? $this->request->getJSON(true)['reason'] ?? null;
 
-    $json = $this->request->getJSON();
-    if (!$json || !isset($json->reason)) {
-        return $this->response->setJSON(['success' => false, 'message' => 'Invalid JSON data']);
+    if (!$reason) {
+        return $this->response->setStatusCode(400)->setJSON([
+            'success' => false,
+            'message' => 'Reason for rejection is required'
+        ]);
     }
-    if ($schoolModel->update($id, [
+
+    $updated = $this->schoolModel->update($id, [
         'status' => 'rejected',
-        'rejection_reason' => $json->reason
-    ])) {
-         session()->setFlashdata('success', 'School rejected successfully.');
-        return $this->response->setJSON(['success' => true]);
-    }
+        'rejection_reason' => $reason
+    ]);
 
-    return $this->response->setJSON(['success' => false, 'message' => 'Failed to reject school']);
+    return $this->response->setJSON([
+        'success' => $updated,
+        'message' => $updated ? 'School rejected successfully' : 'Failed to reject school'
+    ]);
 }
-
-
-// public function reject($id)
-// {
-//     $schoolModel = new SchoolModel();
-//     $reason = $this->request->getJSON()->reason;
-    
-//     if ($schoolModel->update($id, ['status' => 'rejected', 'rejection_reason' => $reason])) {
-//         return $this->response->setJSON(['success' => true]);
-//     }
-    
-//     return $this->response->setJSON(['success' => false, 'message' => 'Failed to reject school']);
-// }
 }

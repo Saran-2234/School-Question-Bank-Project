@@ -37,7 +37,8 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
     $routes->group('schools', function($routes) {
         $routes->get('pending', 'SchoolController::pending');
         $routes->post('approve/(:num)', 'SchoolController::approve/$1');
-        $routes->post('reject/(:num)', 'SchoolController::reject/$1');
+        $routes->post('superadmin/reject/(:num)', 'SuperAdmin::rejectSchool/$1');
+
         //$routes->get('superadmin/school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
         
 

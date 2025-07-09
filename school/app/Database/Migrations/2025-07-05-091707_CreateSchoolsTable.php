@@ -16,7 +16,8 @@ class CreateSchoolsTable extends Migration
         'plan_id' => ['type' => 'INT', 'unsigned' => true],
         'address' => ['type' => 'VARCHAR', 'constraint' => 255],
         'phone' => ['type' => 'VARCHAR', 'constraint' => 20],
-        'status' => ['type' => 'ENUM', 'constraint' => ['active', 'inactive', 'suspended'], 'default' => 'inactive'],
+        'status' => ['type' => 'ENUM', 'constraint' => ['active', 'inactive', 'rejected', 'suspended'], 'default' => 'inactive'],
+        'rejection_reason' => ['type' => 'TEXT', 'null' => true],  // ✅ Add this line
         'created_at' => ['type' => 'DATETIME', 'null' => true],
         'updated_at' => ['type' => 'DATETIME', 'null' => true],
         'deleted_at' => ['type' => 'DATETIME', 'null' => true],

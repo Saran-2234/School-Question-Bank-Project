@@ -13,19 +13,24 @@
             <div><strong>Email:</strong> <?= esc($school['email']) ?></div>
             <div><strong>Phone:</strong> <?= esc($school['phone']) ?></div>
             <div><strong>Address:</strong> <?= esc($school['address']) ?></div>
-            <div>
-                  <span class="inline-block px-2 py-1 rounded-full text-xs font-semibold
-            <?= $school['status'] === 'active' ? 'bg-green-100 text-green-800' :
-              'bg-red-100 text-red-800' ?>">
-            <?= esc($school['status']) ?>
-            </span>
-            <strong>Status:</strong> <?= esc($school['status']) ?></div>
+          <div>
+    <strong>Status:</strong>
+    <span class="inline-block px-2 py-1 rounded-full text-xs font-semibold
+        <?= $school['status'] === 'active' ? 'bg-green-100 text-green-800' :
+            ($school['status'] === 'inactive' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') ?>">
+        <?= esc($school['status']) ?>
+    </span>
+</div>
+
+<?php if ($school['status'] === 'rejected' && !empty($school['rejection_reason'])): ?>
+    <div class="col-span-2 text-red-600 mt-2">
+        <strong>Rejection Reason:</strong> <?= esc($school['rejection_reason']) ?>
+    </div>
+<?php endif; ?>
+
             <div><strong>Plan ID:</strong> <?= esc($school['plan_id']) ?></div>
             <div><strong>Created At:</strong> <?= esc($school['created_at']) ?></div>
             <div><strong>Updated At:</strong> <?= esc($school['updated_at']) ?></div>
-            <?php if ($school['status'] == 'rejected' && $school['rejection_reason']): ?>
-                <div class="col-span-2 text-red-600"><strong>Rejection Reason:</strong> <?= esc($school['rejection_reason']) ?></div>
-            <?php endif; ?>
         </div>
 
         <div class="mt-6">

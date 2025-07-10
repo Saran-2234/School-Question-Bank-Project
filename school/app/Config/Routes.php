@@ -49,3 +49,9 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
         $routes->get('all', 'SchoolController::all'); // if you want all
         });
 });
+
+
+// In Routes.php
+$routes->post('school/check-email', 'SchoolController::checkEmail');
+
+

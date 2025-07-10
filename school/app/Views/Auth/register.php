@@ -62,34 +62,35 @@
         </div>
       <?php endif; ?>
 
-      <?php if (session()->getFlashdata('error')): ?>
-        <div class="mb-4 p-3 bg-red-100 text-red-700 border border-red-300 rounded-lg flex items-center">
-          <i class="fas fa-exclamation-circle mr-2"></i>
-          <?= session()->getFlashdata('error') ?>
-        </div>
-      <?php endif; ?>
-
       <form id="registrationForm" method="post" action="<?= base_url('school/register') ?>" class="space-y-5">
         <!-- Step 1: School Information -->
         <div id="step-1" class="step-slide active">
           <div>
             <label for="schoolName" class="block text-sm font-medium text-gray-700 mb-1">School Name <span class="text-red-500">*</span></label>
             <input type="text" id="schoolName" name="name" placeholder="Enter your school name" 
-                   class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                   class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                   value="<?= old('name') ?>">
             <div id="schoolName-error" class="error-message hidden">Please enter your school name</div>
+          <?php if (session()->getFlashdata('errors') && array_key_exists('name', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['name'] ?></div>
+            <?php endif; ?>
           </div>
 
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address <span class="text-red-500">*</span></label>
             <div class="relative">
               <input type="email" id="email" name="email" placeholder="school@example.com" 
-                     class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition pr-24">
+                     class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition pr-24"
+                     value="<?= old('email') ?>">
               <button type="button" id="sendOtpBtn" 
                       class="absolute right-2 top-2 px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition">
                 Send OTP
               </button>
             </div>
             <div id="email-error" class="error-message hidden">Please enter a valid email address</div>
+            <?php if (session()->getFlashdata('errors') && array_key_exists('email', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['email'] ?></div>
+            <?php endif; ?>
             <div id="otpSuccess" class="success-message hidden"></div>
           </div>
 
@@ -148,8 +149,11 @@
                 </ul>
               </div>
             </div>
-            <input type="hidden" id="plan" name="plan_id" value="">
+            <input type="hidden" id="plan" name="plan_id" value="<?= old('plan_id') ?>">
             <div id="plan-error" class="error-message hidden">Please select a plan</div>
+            <?php if (session()->getFlashdata('errors') && array_key_exists('plan_id', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['plan_id'] ?></div>
+            <?php endif; ?>
           </div>
 
           <div class="mt-6 flex justify-between">
@@ -178,6 +182,9 @@
               <i class="fas fa-info-circle mr-1"></i> Minimum 8 characters with at least 1 number and 1 special character
             </div>
             <div id="password-error" class="error-message hidden"></div>
+            <?php if (session()->getFlashdata('errors') && array_key_exists('password', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['password'] ?></div>
+            <?php endif; ?>
           </div>
 
           <div>
@@ -193,16 +200,30 @@
           <div>
             <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
             <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" 
-                   class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                   class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                   value="<?= old('phone') ?>">
             <div id="phone-error" class="error-message hidden">Please enter a valid phone number</div>
+            <?php if (session()->getFlashdata('errors') && array_key_exists('phone', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['phone'] ?></div>
+            <?php endif; ?>
           </div>
 
           <div>
             <label for="address" class="block text-sm font-medium text-gray-700 mb-1">School Address <span class="text-red-500">*</span></label>
             <textarea id="address" name="address" rows="3" placeholder="Enter full school address" 
-                      class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+                      class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"><?= old('address') ?></textarea>
             <div id="address-error" class="error-message hidden">Please enter your school address</div>
+            <?php if (session()->getFlashdata('errors') && array_key_exists('address', session()->getFlashdata('errors'))): ?>
+              <div class="error-message"><?= session()->getFlashdata('errors')['address'] ?></div>
+            <?php endif; ?>
           </div>
+
+          <?php if (session()->getFlashdata('error')): ?>
+            <div class="mb-4 p-3 bg-red-100 text-red-700 border border-red-300 rounded-lg flex items-center">
+              <i class="fas fa-exclamation-circle mr-2"></i>
+              <?= session()->getFlashdata('error') ?>
+            </div>
+          <?php endif; ?>
 
           <div class="mt-6 flex justify-between">
             <button type="button" onclick="prevStep(3)" 
@@ -233,6 +254,16 @@
     document.addEventListener('DOMContentLoaded', function() {
       updateProgressIndicator();
       setupEventListeners();
+      
+      // Check if there are server-side errors and show the relevant step
+      <?php if (session()->getFlashdata('errors')): ?>
+        const errors = <?= json_encode(session()->getFlashdata('errors')) ?>;
+        if (errors.plan_id) {
+          showStep(2);
+        } else if (errors.password || errors.phone || errors.address) {
+          showStep(3);
+        }
+      <?php endif; ?>
     });
 
     function showStep(step) {
@@ -444,20 +475,24 @@
       // Send OTP Button
       document.getElementById('sendOtpBtn').addEventListener('click', function () {
         const email = document.getElementById('email').value;
-        if (!email.includes('@')) {
+        
+        // Clear previous messages
+        document.getElementById('email-error').classList.add('hidden');
+        document.getElementById('otpSuccess').classList.add('hidden');
+        
+        // Basic email validation
+        if (!email.includes('@') || !email.includes('.')) {
             document.getElementById('email-error').textContent = 'Please enter a valid email address';
             document.getElementById('email-error').classList.remove('hidden');
             return;
         }
 
-        this.disabled = true;
-        this.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Sending...';
-        
-        // Clear any previous messages
-        document.getElementById('otpSuccess').classList.add('hidden');
-        document.getElementById('email-error').classList.add('hidden');
-        
-        fetch('<?= base_url('register/send-otp') ?>', {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Checking...';
+
+        // First check if email exists
+        fetch('<?= base_url('school/check-email') ?>', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -467,37 +502,61 @@
         })
         .then(response => response.json())
         .then(data => {
-            if (data.status === 'success') {
-                // Hide the Send OTP button
-                this.classList.add('hidden');
-                // Show OTP container and verification button
-                document.getElementById('otpContainer').classList.remove('hidden');
-                document.getElementById('verifyOtpSection').classList.remove('hidden');
-                // Show success message
-                const otpSuccess = document.getElementById('otpSuccess');
-                otpSuccess.innerHTML = '<i class="fas fa-check-circle mr-1"></i> OTP sent successfully!';
-                otpSuccess.classList.remove('hidden');
-                otpSent = true;
-                checkStep1Validity();
-                
-                // For development - auto-fill OTP (remove in production)
-                if (data.debug_otp) {
-                    const otpInputs = document.querySelectorAll('input[name="otp[]"]');
-                    const otpDigits = data.debug_otp.split('');
-                    otpInputs.forEach((input, index) => {
-                        input.value = otpDigits[index] || '';
-                    });
-                }
+            if (data.exists) {
+                // Email already registered
+                btn.disabled = false;
+                btn.innerHTML = 'Send OTP';
+                document.getElementById('email-error').textContent = 'This email is already registered';
+                document.getElementById('email-error').classList.remove('hidden');
+                document.getElementById('email').classList.add('input-error');
             } else {
-                alert(data.message);
-                this.disabled = false;
-                this.innerHTML = 'Send OTP';
+                // Email not registered, proceed with OTP
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Sending...';
+                
+                fetch('<?= base_url('register/send-otp') ?>', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ email: email })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        btn.classList.add('hidden');
+                        document.getElementById('otpContainer').classList.remove('hidden');
+                        document.getElementById('verifyOtpSection').classList.remove('hidden');
+                        document.getElementById('otpSuccess').innerHTML = '<i class="fas fa-check-circle mr-1"></i> OTP sent successfully!';
+                        document.getElementById('otpSuccess').classList.remove('hidden');
+                        otpSent = true;
+                        checkStep1Validity();
+                        
+                        // Auto-fill OTP for development (remove in production)
+                        if (data.debug_otp) {
+                            const otpInputs = document.querySelectorAll('input[name="otp[]"]');
+                            const otpDigits = data.debug_otp.split('');
+                            otpInputs.forEach((input, index) => {
+                                input.value = otpDigits[index] || '';
+                            });
+                        }
+                    } else {
+                        btn.disabled = false;
+                        btn.innerHTML = 'Send OTP';
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Send OTP';
+                });
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            this.disabled = false;
-            this.innerHTML = 'Send OTP';
+            btn.disabled = false;
+            btn.innerHTML = 'Send OTP';
         });
       });
 
@@ -575,6 +634,30 @@
       // Next button for step 2
       document.getElementById('step2-next').addEventListener('click', function() {
         nextStep(2);
+      });
+      
+      // Email blur check
+      document.getElementById('email').addEventListener('blur', function() {
+          const email = this.value.trim();
+          if (email.includes('@') && email.includes('.')) {
+              fetch('<?= base_url('school/check-email') ?>', {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'X-Requested-With': 'XMLHttpRequest'
+                  },
+                  body: JSON.stringify({ email: email })
+              })
+              .then(response => response.json())
+              .then(data => {
+                  if (data.exists) {
+                      document.getElementById('email-error').textContent = 'Email is already registered';
+                      document.getElementById('email-error').classList.remove('hidden');
+                      document.getElementById('email').classList.add('input-error');
+                      document.getElementById('sendOtpBtn').disabled = true;
+                  }
+              });
+          }
       });
     }
 

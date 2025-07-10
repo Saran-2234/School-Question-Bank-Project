@@ -12,23 +12,59 @@ class SchoolController extends BaseController
     }
 
     public function register()
-    {
+{
+    $validation = \Config\Services::validation();
+    $validation->setRules([
+        'name' => 'required|min_length[3]',
+        'email' => 'required|valid_email|is_unique[schools.email]',
+        'password' => 'required|min_length[8]',
+        'plan_id' => 'required|numeric',
+        'address' => 'required|min_length[10]', // Ensure address is required
+        'phone' => 'required|min_length[10]'
+    ]);
+
+    if (!$validation->withRequest($this->request)->run()) {
+        return redirect()->back()
+            ->withInput()
+            ->with('errors', $validation->getErrors());
+    }
+
         $model = new SchoolModel();
 
-        $data = [
-            'name'     => $this->request->getPost('name'),
-            'email'    => $this->request->getPost('email'),
-            'password' => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
-            'plan_id'  => $this->request->getPost('plan_id'),
-            'address'  => $this->request->getPost('address'),
-            'phone'    => $this->request->getPost('phone'),
-            'status'   => 'inactive',
-        ];
+        // Check if email already exists (additional check)
+        if ($model->where('email', $this->request->getPost('email'))->first()) {
+            return redirect()->back()->withInput()->with('error', 'Email address is already registered');
+        }
 
-        $model->save($data);
+        try {
+            $data = [
+                'name'     => $this->request->getPost('name'),
+                'email'    => $this->request->getPost('email'),
+                'password' => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
+                'plan_id'  => $this->request->getPost('plan_id'),
+                'address'  => $this->request->getPost('address'),
+                'phone'    => $this->request->getPost('phone'),
+                'status'   => 'inactive',
+            ];
 
-        return redirect()->to('/register')->with('success', 'Registration successful!');
+            $model->save($data);
+
+            return redirect()->to('/register')->with('success', 'Registration successful! Please wait for admin approval.');
+            
+        } catch (\Exception $e) {
+            // Catch database exceptions
+            log_message('error', 'Registration error: ' . $e->getMessage());
+            
+            // Check for duplicate email error specifically
+            if (strpos($e->getMessage(), 'Duplicate entry') !== false && strpos($e->getMessage(), 'email') !== false) {
+                return redirect()->back()->withInput()->with('error', 'Email address is already registered');
+            }
+            
+            return redirect()->back()->withInput()->with('error', 'Registration failed. Please try again.');
+        }
     }
+
+    // ... rest of your existing methods ...
 
     // Add these methods to your SchoolController
 public function pending()
@@ -92,5 +128,15 @@ public function rejectSchool($id)
         'success' => $updated,
         'message' => $updated ? 'School rejected successfully' : 'Failed to reject school'
     ]);
+}
+
+// In SchoolController.php
+public function checkEmail()
+{
+    $email = $this->request->getJSON()->email;
+    $model = new SchoolModel();
+    $exists = $model->where('email', $email)->first() !== null;
+    
+    return $this->response->setJSON(['exists' => $exists]);
 }
 }

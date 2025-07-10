@@ -58,10 +58,9 @@
                     <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
                        <a href="<?= base_url('login') ?>">  Login</a>
                     </button>
-                    <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
-                      <a href="<?= base_url('register') ?>">Register</a>
-
-                    </button>
+                    <button data-register-modal class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
+    Register
+</button>
                 </div>
             </div>
         </div>
@@ -385,7 +384,23 @@
             </div>
         </div>
     </footer>
+        <!-- Registration Modal -->
+<div id="registrationModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black bg-opacity-50">
+    <div class="w-full max-w-2xl bg-white rounded-xl shadow-lg overflow-hidden max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-indigo-800">Register Your School</h2>
+            <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
 
+        <!-- Modal Content - iframe loading your existing registration page -->
+        <div class="h-[80vh]">
+            <iframe id="registrationIframe" src="<?= base_url('register') ?>" class="w-full h-full border-0"></iframe>
+        </div>
+    </div>
+</div>
     <script>
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -421,6 +436,53 @@
                 }
             });
         });
+
+
+        // Modal functionality
+const modal = document.getElementById('registrationModal');
+const openModalBtns = document.querySelectorAll('[data-register-modal]');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const registrationIframe = document.getElementById('registrationIframe');
+
+// Open modal when any register button is clicked
+openModalBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+        // Reset iframe source to ensure fresh form
+        registrationIframe.src = registrationIframe.src;
+    });
+});
+
+// Close modal when X button is clicked
+closeModalBtn.addEventListener('click', function() {
+    modal.classList.add('hidden');
+    document.body.style.overflow = ''; // Re-enable scrolling
+});
+
+// Close modal when clicking outside the modal content
+modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Re-enable scrolling
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Re-enable scrolling
+    }
+});
+
+// Listen for messages from the iframe (optional - for closing modal after successful registration)
+window.addEventListener('message', function(e) {
+    if (e.data === 'registrationSuccess') {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Re-enable scrolling
+    }
+});
     </script>
 </body>
 </html>

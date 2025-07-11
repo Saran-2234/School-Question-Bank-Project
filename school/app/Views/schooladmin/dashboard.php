@@ -14,23 +14,23 @@
             <h1 class="text-white text-xl font-bold"><?= isset($school_name) ? esc($school_name) : 'School Question Bank' ?></h1>
         </div>
         <nav class="mt-8">
-            <a href="#" class="flex items-center px-6 py-3 text-blue-600 bg-blue-50 border-r-4 border-blue-600" onclick="showSection('dashboard')">
+            <a href="#" class="flex items-center px-6 py-3 text-blue-600 bg-blue-50 border-r-4 border-blue-600" onclick="showSection('dashboard', this)">
                 <i class="fas fa-tachometer-alt mr-3"></i>
                 Dashboard
             </a>
-            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('questions')">
+            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('questions', this)">
                 <i class="fa fa-question-circle mr-3"></i>
                 Questions
             </a>
-            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('question-papers')">
+            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('question-papers', this)">
                 <i class="fas fa-file-alt mr-3"></i>
                 Question Papers
             </a>
-            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('users')">
+            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('users', this)">
                 <i class="fas fa-users mr-3"></i>
                 Users
             </a>
-            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('settings')">
+            <a href="#" class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors" onclick="showSection('settings', this)">
                 <i class="fas fa-cog mr-3"></i>
                 Settings
             </a>
@@ -347,45 +347,11 @@
                                         <th class="text-left py-3 px-4 font-medium text-gray-600">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                        <td class="py-3 px-4 flex items-center">
-                                            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
-                                                <span class="text-white text-sm font-medium">A</span>
-                                            </div>
-                                            Admin User
-                                        </td>
-                                        <td class="py-3 px-4">admin@school.com</td>
-                                        <td class="py-3 px-4">
-                                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Admin</span>
-                                        </td>
-                                        <td class="py-3 px-4">
-                                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="View" onclick="showUserDetailsModal()">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                        <td class="py-3 px-4 flex items-center">
-                                            <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
-                                                <span class="text-white text-sm font-medium">J</span>
-                                            </div>
-                                            John Smith
-                                        </td>
-                                        <td class="py-3 px-4">john.smith@school.com</td>
-                                        <td class="py-3 px-4">
-                                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Teacher</span>
-                                        </td>
-                                        <td class="py-3 px-4">
-                                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="View" onclick="showUserDetailsModal()">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
+                                <tbody id="usersTableBody">
+                                    <!-- Users will be loaded dynamically -->
+                                    <tr>
+                                        <td colspan="4" class="py-8 text-center text-gray-500">
+                                            <i class="fas fa-spinner fa-spin mr-2"></i>Loading users...
                                         </td>
                                     </tr>
                                 </tbody>
@@ -437,14 +403,23 @@
                                placeholder="••••••••">
                     </div>
                     <div>
-                        <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">User Role</label>
-                        <select id="userRole" name="userRole" required 
+                        <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                        <select id="userRole" name="userRole" required
                                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <option value="">Select Role</option>
-                            <option value="admin">Admin</option>
-                            <option value="teacher">Teacher</option>
-                            <option value="student">Student</option>
+                            <option value="">Select Designation</option>
+                            <option value="Principal">Principal</option>
+                            <option value="Vice Principal">Vice Principal</option>
+                            <option value="HOD">HOD</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Assistant Teacher">Assistant Teacher</option>
+                            <option value="Admin Staff">Admin Staff</option>
                         </select>
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <input type="tel" id="phone" name="phone"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="1234567890">
                     </div>
                     <div class="flex items-center">
                         <input type="checkbox" id="isActive" name="isActive" checked
@@ -618,7 +593,7 @@
 
     <!-- User Details Modal -->
     <div id="userDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
-        <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                 <h3 class="text-lg font-semibold text-gray-800">User Details</h3>
                 <button class="text-gray-500 hover:text-gray-700" onclick="hideUserDetailsModal()">
@@ -626,32 +601,77 @@
                 </button>
             </div>
             <div class="p-6">
+                <!-- User Avatar -->
                 <div class="flex items-center justify-center mb-6">
-                    <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+                    <div id="userAvatar" class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
                         A
                     </div>
                 </div>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-600">Full Name</label>
-                        <p class="text-gray-800 mt-1">Admin User</p>
+
+                <!-- User Details Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-gray-700">
+                    <!-- Full Name -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-user h-4 w-4"></i>
+                            Full Name
+                        </span>
+                        <div id="userName" class="text-lg font-semibold text-gray-800">Loading...</div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-600">Email</label>
-                        <p class="text-gray-800 mt-1">admin@school.com</p>
+
+                    <!-- Email -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-envelope h-4 w-4"></i>
+                            Email Address
+                        </span>
+                        <div id="userEmail" class="text-lg font-semibold text-gray-800">Loading...</div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-600">Role</label>
-                        <p class="text-gray-800 mt-1">Administrator</p>
+
+                    <!-- Designation -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-briefcase h-4 w-4"></i>
+                            Designation
+                        </span>
+                        <div id="userDesignation" class="text-lg font-semibold text-gray-800">Loading...</div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-600">Last Login</label>
-                        <p class="text-gray-800 mt-1">Today at 10:30 AM</p>
+
+                    <!-- Phone -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-phone h-4 w-4"></i>
+                            Phone Number
+                        </span>
+                        <div id="userPhone" class="text-lg font-semibold text-gray-800">Loading...</div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-circle h-4 w-4"></i>
+                            Status
+                        </span>
+                        <div id="userStatus" class="text-lg font-semibold text-gray-800">Loading...</div>
+                    </div>
+
+                    <!-- Created Date -->
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-all duration-200 hover:border-blue-100">
+                        <span class="font-medium text-gray-500 flex items-center gap-2 mb-1">
+                            <i class="fas fa-calendar h-4 w-4"></i>
+                            Joined Date
+                        </span>
+                        <div id="userCreated" class="text-lg font-semibold text-gray-800">Loading...</div>
                     </div>
                 </div>
-                <div class="mt-6 flex justify-center">
-                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50" onclick="hideUserDetailsModal()">
+
+                <!-- Action Buttons -->
+                <div class="mt-8 flex justify-center space-x-4">
+                    <button class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors" onclick="hideUserDetailsModal()">
                         Close
+                    </button>
+                    <button id="editUserBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        Edit User
                     </button>
                 </div>
             </div>
@@ -667,23 +687,36 @@ function toggleSidebar() {
 }
 
 // Section navigation
-function showSection(sectionName) {
+function showSection(sectionName, targetElement = null) {
     // Hide all sections
     const sections = document.querySelectorAll('.section');
     sections.forEach(section => section.classList.add('hidden'));
-    
+
     // Show selected section
-    document.getElementById(sectionName + '-section').classList.remove('hidden');
-    
+    const targetSection = document.getElementById(sectionName + '-section');
+    if (targetSection) {
+        targetSection.classList.remove('hidden');
+    }
+
     // Update navigation
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
         link.classList.remove('text-blue-600', 'bg-blue-50', 'border-r-4', 'border-blue-600');
         link.classList.add('text-gray-600');
     });
-    
-    event.target.classList.remove('text-gray-600');
-    event.target.classList.add('text-blue-600', 'bg-blue-50', 'border-r-4', 'border-blue-600');
+
+    // Update active nav link if targetElement is provided
+    if (targetElement) {
+        targetElement.classList.remove('text-gray-600');
+        targetElement.classList.add('text-blue-600', 'bg-blue-50', 'border-r-4', 'border-blue-600');
+    } else {
+        // Find and activate the corresponding nav link
+        const activeLink = document.querySelector(`nav a[onclick*="${sectionName}"]`);
+        if (activeLink) {
+            activeLink.classList.remove('text-gray-600');
+            activeLink.classList.add('text-blue-600', 'bg-blue-50', 'border-r-4', 'border-blue-600');
+        }
+    }
 }
 
 // Question Modal functions
@@ -732,48 +765,199 @@ window.addEventListener('resize', function() {
 // Initialize the dashboard section as active
 document.addEventListener('DOMContentLoaded', function() {
     showSection('dashboard');
+    loadUsers(); // Load users when page loads
 });
+
+// Load users function
+function loadUsers() {
+    fetch('<?= base_url('schooladmin/getUsers') ?>')
+        .then(response => response.json())
+        .then(data => {
+            const tbody = document.getElementById('usersTableBody');
+
+            if (data.success && data.data.length > 0) {
+                let html = '';
+                data.data.forEach(user => {
+                    const avatar = user.name.charAt(0).toUpperCase();
+                    const designation = user.designation || 'Staff';
+                    const phone = user.phone || 'N/A';
+
+                    html += `
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="py-3 px-4 flex items-center">
+                                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white text-sm font-medium">${avatar}</span>
+                                </div>
+                                ${user.name}
+                            </td>
+                            <td class="py-3 px-4">${user.email}</td>
+                            <td class="py-3 px-4">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">${designation}</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <button class="text-blue-600 hover:text-blue-800 mr-3" title="View" onclick="viewUser(${user.id})">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="text-red-600 hover:text-red-800" title="Delete" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-gray-500">
+                            No users found. <a href="#" onclick="showUserModal()" class="text-blue-600 hover:underline">Add the first user</a>
+                        </td>
+                    </tr>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading users:', error);
+            document.getElementById('usersTableBody').innerHTML = `
+                <tr>
+                    <td colspan="4" class="py-8 text-center text-red-500">
+                        Error loading users. Please refresh the page.
+                    </td>
+                </tr>
+            `;
+        });
+}
+
+// View user details
+function viewUser(userId) {
+    console.log('Viewing user:', userId); // Debug log
+
+    fetch(`<?= base_url('schooladmin/getUserDetails') ?>/${userId}`)
+        .then(response => {
+            console.log('Response status:', response.status); // Debug log
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data); // Debug log
+
+            if (data.success) {
+                const user = data.data;
+
+                // Update modal content
+                document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('userDesignation').textContent = user.designation || 'Not specified';
+                document.getElementById('userPhone').textContent = user.phone || 'Not provided';
+                document.getElementById('userStatus').innerHTML = user.status === 'active'
+                    ? '<span class="text-green-600 font-semibold">Active</span>'
+                    : '<span class="text-red-600 font-semibold">Inactive</span>';
+
+                // Format created date
+                const createdDate = new Date(user.created_at);
+                document.getElementById('userCreated').textContent = createdDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                // Show modal
+                showUserDetailsModal();
+            } else {
+                console.error('API Error:', data.message); // Debug log
+                alert('Failed to load user details: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Fetch Error:', error);
+            alert('Error loading user details: ' + error.message);
+        });
+}
+
+// Delete user
+function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user?')) {
+        fetch(`<?= base_url('schooladmin/deleteUser') ?>/${userId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('User deleted successfully');
+                loadUsers(); // Refresh the list
+            } else {
+                alert(data.message || 'Failed to delete user');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting user');
+        });
+    }
+}
 
 // Function to handle form submission
 function submitUserForm(event) {
     event.preventDefault();
-    
+
     // Get form values
     const form = document.getElementById('addUserForm');
     const formData = new FormData(form);
-    
+
     // Simple validation - check if passwords match
     if (formData.get('password') !== formData.get('confirmPassword')) {
         alert('Passwords do not match!');
         return;
     }
-    
-    // Create user object (in a real app, this would be sent to your backend)
-    const newUser = {
-        fullName: formData.get('fullName'),
+
+    // Prepare data for API
+    const userData = {
+        name: formData.get('fullName'),
         email: formData.get('email'),
-        role: formData.get('userRole'),
-        isActive: formData.get('isActive') === 'on',
-        avatar: formData.get('fullName').charAt(0).toUpperCase(),
-        lastLogin: 'Never'
+        password: formData.get('password'),
+        designation: formData.get('userRole'), // Using userRole as designation
+        phone: formData.get('phone') || ''
     };
-    
-    // In a real application, you would send this data to your backend API
-    // For this example, we'll just log it and simulate success
-    console.log('New user data:', newUser);
-    
-    // Simulate API call (replace with actual fetch/axios call)
-    setTimeout(() => {
-        // Close modal
-        hideUserModal();
-        
-        // Show success message
-        alert('User added successfully!');
-        
-        // In a real app, you would refresh the user list or add the new user to the table
-        // For this example, we'll just reset the form
-        form.reset();
-    }, 1000);
+
+    // Send to backend
+    fetch('<?= base_url('schooladmin/addUser') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(userData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Close modal
+            hideUserModal();
+
+            // Show success message
+            alert('User added successfully!');
+
+            // Refresh user list
+            loadUsers();
+
+            // Reset form
+            form.reset();
+        } else {
+            // Show error message
+            if (data.errors) {
+                let errorMsg = 'Validation errors:\n';
+                for (let field in data.errors) {
+                    errorMsg += `${field}: ${data.errors[field]}\n`;
+                }
+                alert(errorMsg);
+            } else {
+                alert(data.message || 'Failed to add user');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while adding the user');
+    });
 }
 
 // Add these functions if not already present in your script

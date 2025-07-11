@@ -48,6 +48,12 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
 $routes->get('superadmin/dashboard', 'SuperAdmin::dashboard', ['filter' => 'auth:superadmin']);
 $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard', ['filter' => 'auth:schooladmin']);
 
+// ✅ SchoolAdmin User Management Routes
+$routes->get('schooladmin/getUsers', 'SchoolAdmin::getUsers');
+$routes->post('schooladmin/addUser', 'SchoolAdmin::addUser');
+$routes->post('schooladmin/deleteUser/(:num)', 'SchoolAdmin::deleteUser/$1');
+$routes->get('schooladmin/getUserDetails/(:num)', 'SchoolAdmin::getUserDetails/$1');
+
 
 // In Routes.php
 $routes->post('school/check-email', 'SchoolController::checkEmail');

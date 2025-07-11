@@ -4,15 +4,21 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\SchoolModel;
+use App\Models\UserModel;
+use App\Models\UserProfileModel;
 
 class SchoolAdmin extends BaseController
 {
     protected $schoolModel;
+    protected $userModel;
+    protected $userProfileModel;
 
     public function __construct()
     {
-        // Initialize SchoolModel
+        // Initialize Models
         $this->schoolModel = new SchoolModel();
+        $this->userModel = new UserModel();
+        $this->userProfileModel = new UserProfileModel();
     }
 
     public function dashboard()
@@ -82,5 +88,225 @@ class SchoolAdmin extends BaseController
         }
 
         return $stats;
+    }
+
+    // ==================== USER MANAGEMENT METHODS ====================
+
+    /**
+     * Get users data for dashboard
+     */
+    public function getUsers()
+    {
+        // Check authentication for AJAX
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        // Get school ID from session
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            // Try to get first active school as fallback
+            $school = $this->schoolModel->where('status', 'active')->first();
+            if ($school) {
+                $schoolId = $school['id'];
+                session()->set('school_id', $schoolId);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School information not found'
+                ]);
+            }
+        }
+
+        // Get users with profiles for this school
+        $users = $this->userModel->getUsersWithProfiles($schoolId);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => $users
+        ]);
+    }
+
+    /**
+     * Add new user
+     */
+    public function addUser()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        if ($this->request->getMethod() === 'POST') {
+            $validation = \Config\Services::validation();
+
+            $validation->setRules([
+                'name' => 'required|min_length[3]|max_length[255]',
+                'email' => 'required|valid_email|is_unique[users.email]',
+                'password' => 'required|min_length[6]',
+                'designation' => 'permit_empty|max_length[255]',
+                'phone' => 'permit_empty|min_length[10]|max_length[20]'
+            ]);
+
+            if (!$validation->withRequest($this->request)->run()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'errors' => $validation->getErrors()
+                ]);
+            }
+
+            $userData = [
+                'school_id' => $this->schoolId,
+                'name' => $this->request->getPost('name'),
+                'email' => $this->request->getPost('email'),
+                'password' => $this->request->getPost('password'),
+                'status' => 'active'
+            ];
+
+            // Create user
+            $userId = $this->userModel->createUser($userData);
+
+            if ($userId) {
+                // Create profile if designation or phone provided
+                $designation = $this->request->getPost('designation');
+                $phone = $this->request->getPost('phone');
+
+                if ($designation || $phone) {
+                    $profileData = [
+                        'designation' => $designation,
+                        'phone' => $phone
+                    ];
+                    $this->userProfileModel->saveProfile($userId, $this->schoolId, $profileData);
+                }
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'User added successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to add user'
+                ]);
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'Invalid request method'
+        ]);
+    }
+
+    /**
+     * Delete user (soft delete)
+     */
+    public function deleteUser($userId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Verify user belongs to this school
+        $user = $this->userModel->where('id', $userId)
+                                ->where('school_id', $this->schoolId)
+                                ->first();
+
+        if (!$user) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'User not found'
+            ]);
+        }
+
+        // Soft delete user
+        if ($this->userModel->softDelete($userId)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'User deleted successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to delete user'
+            ]);
+        }
+    }
+
+    /**
+     * Get user details
+     */
+    public function getUserDetails($userId)
+    {
+        // Check authentication for AJAX
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        // Get school ID from session
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            // Try to get first active school as fallback
+            $school = $this->schoolModel->where('status', 'active')->first();
+            if ($school) {
+                $schoolId = $school['id'];
+                session()->set('school_id', $schoolId);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School information not found'
+                ]);
+            }
+        }
+
+        // Get user with profile
+        $user = $this->userModel->select('users.*, user_profiles.designation, user_profiles.phone')
+                               ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
+                               ->where('users.id', $userId)
+                               ->where('users.school_id', $schoolId)
+                               ->where('users.is_deleted', false)
+                               ->first();
+
+        if ($user) {
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $user
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'User not found'
+            ]);
+        }
+    }
+
+    /**
+     * Check authentication and set school ID
+     */
+    private function checkAuth()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+        }
+
+        // Get school ID from session
+        $this->schoolId = session()->get('school_id');
+
+        if (!$this->schoolId) {
+            // Try to get first active school as fallback
+            $school = $this->schoolModel->where('status', 'active')->first();
+            if ($school) {
+                $this->schoolId = $school['id'];
+                session()->set('school_id', $this->schoolId);
+            } else {
+                return redirect()->to('/login/superadmin')->with('error', 'School information not found.');
+            }
+        }
+
+        return null; // No redirect needed
     }
 }

@@ -50,3 +50,9 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
     $routes->get('testhash', 'TestHash::index');
 
 });
+
+
+// In Routes.php
+$routes->post('school/check-email', 'SchoolController::checkEmail');
+
+

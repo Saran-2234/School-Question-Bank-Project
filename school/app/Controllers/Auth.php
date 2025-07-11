@@ -22,6 +22,7 @@ class Auth extends BaseController
     {
         $email    = $this->request->getPost('email');
         $password = $this->request->getPost('password');
+        $isAjax   = $this->request->isAJAX();
 
         // Determine role based on email
         $role = ($email === 'superadmin@gmail.com') ? 'superadmin' : 'schooladmin';
@@ -35,8 +36,22 @@ class Auth extends BaseController
                     'logged_in'    => true
                 ]);
                 session()->setFlashdata('success', 'SuperAdmin login successful.');
+
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => true,
+                        'message' => 'Login successful',
+                        'redirect' => site_url('superadmin/dashboard')
+                    ]);
+                }
                 return redirect()->to('/superadmin/dashboard');
             } else {
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Invalid SuperAdmin credentials.'
+                    ]);
+                }
                 return redirect()->back()->withInput()->with('error', 'Invalid SuperAdmin credentials.');
             }
         }
@@ -47,18 +62,36 @@ class Auth extends BaseController
             $school = $schoolModel->where('email', $email)->first();
 
             if (!$school) {
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'No school account found for this email.'
+                    ]);
+                }
                 return redirect()->back()->withInput()->with('error', 'No school account found for this email.');
             }
 
             if ($school['status'] !== 'active') {
                 $reason = $school['rejection_reason'] ? ' Reason: ' . $school['rejection_reason'] : '';
-                return redirect()->back()->withInput()->with('error', 'Account inactive.' . $reason);
+                $message = 'Account inactive.' . $reason;
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $message
+                    ]);
+                }
+                return redirect()->back()->withInput()->with('error', $message);
             }
-if (!password_verify($password, trim($school['password']))) {
-    return redirect()->back()->withInput()->with('error', 'Incorrect password.');
-}
 
-
+            if (!password_verify($password, trim($school['password']))) {
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Incorrect password.'
+                    ]);
+                }
+                return redirect()->back()->withInput()->with('error', 'Incorrect password.');
+            }
 
             session()->set([
                 'school_id'    => $school['id'],
@@ -68,12 +101,25 @@ if (!password_verify($password, trim($school['password']))) {
                 'logged_in'    => true
             ]);
 
-           session()->setFlashdata('success', 'Login successful.');
-        
-            return redirect()->to('/schooladmin/dashboard');
+            session()->setFlashdata('success', 'Login successful.');
 
+            if ($isAjax) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Login successful',
+                    'redirect' => site_url('schooladmin/dashboard')
+                ]);
+            }
+            return redirect()->to('/schooladmin/dashboard');
         }
 
+        // Fallback for unexpected cases
+        if ($isAjax) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Something went wrong.'
+            ]);
+        }
         return redirect()->back()->withInput()->with('error', 'Something went wrong.');
     }
 

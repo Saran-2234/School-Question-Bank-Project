@@ -55,8 +55,40 @@
                     <a href="#contact" class="text-gray-600 hover:text-indigo-600 transition duration-300">Contact</a>
                 </div>
                 <div class="flex space-x-4">
-                    <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
-                       <a href="<?= base_url('login') ?>">  Login</a>
+                    <!-- <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300"> -->
+                       <div class="relative inline-block text-left">
+  <button id="loginToggle"
+          class="inline-flex justify-center w-full rounded-md bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
+    Login
+    <svg class="ml-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+         viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+
+  <div id="loginMenu"
+       class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg z-50">
+    <a href="<?= site_url('login/superadmin') ?>"
+       class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SuperAdmin Login</a>
+    <a href="<?= site_url('login/schooladmin') ?>"
+       class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SchoolAdmin Login</a>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('click', function (event) {
+    const toggle = document.getElementById('loginToggle');
+    const menu = document.getElementById('loginMenu');
+
+    if (toggle.contains(event.target)) {
+      menu.classList.toggle('hidden');
+    } else {
+      menu.classList.add('hidden');
+    }
+  });
+</script>
+
+
                     </button>
                     <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
                       <a href="<?= base_url('register') ?>">Register</a>

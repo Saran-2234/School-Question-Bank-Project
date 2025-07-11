@@ -3,9 +3,6 @@
 use CodeIgniter\Router\RouteCollection;
 
 $routes->get('/', 'Landing::index');
-$routes->get('testhash', 'TestHash::index');
-
-
 // 📌 Use this one only if Landing handles register:
 $routes->get('/register', 'Landing::register');
 
@@ -47,9 +44,9 @@ $routes->group('admin', ['filter' => 'auth'], function($routes) {
         $routes->get('active', 'SchoolController::active');
         $routes->get('all', 'SchoolController::all');
     });
-    $routes->get('testhash', 'TestHash::index');
-
 });
+$routes->get('superadmin/dashboard', 'SuperAdmin::dashboard', ['filter' => 'auth:superadmin']);
+$routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard', ['filter' => 'auth:schooladmin']);
 
 
 // In Routes.php

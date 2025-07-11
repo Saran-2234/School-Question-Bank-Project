@@ -10,9 +10,9 @@ class SchoolAdmin extends BaseController
     {
              
         // ✅ AUTH CHECK
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return redirect()->to('/login/schooladmin')->with('error', 'Please login to continue.');
-        }
+          if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+        return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+    }
 
         return view('schooladmin/dashboard');
     }

@@ -12,8 +12,14 @@
     <div class="text-center mb-6">
       <h2 class="text-xl font-bold text-gray-800">SchoolAdmin Login</h2>
     </div>
-    <?php if (session()->getFlashdata('error')) : ?>
-  <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    <?php if (session()->getFlashdata('success')): ?>
+  <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">
+    <?= session()->getFlashdata('success') ?>
+  </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('error')): ?>
+  <div class="mb-4 p-3 bg-red-100 text-red-800 rounded">
     <?= session()->getFlashdata('error') ?>
   </div>
 <?php endif; ?>

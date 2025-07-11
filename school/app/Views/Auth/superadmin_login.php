@@ -12,6 +12,17 @@
     <div class="text-center mb-6">
       <h2 class="text-xl font-bold text-gray-800">SuperAdmin Login</h2>
     </div>
+  <?php if (session()->getFlashdata('success')): ?>
+  <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">
+    <?= session()->getFlashdata('success') ?>
+  </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('error')): ?>
+  <div class="mb-4 p-3 bg-red-100 text-red-800 rounded">
+    <?= session()->getFlashdata('error') ?>
+  </div>
+<?php endif; ?>
 
     <form method="post" action="<?= site_url('auth/login') ?>" class="space-y-5">
       <input type="hidden" name="role" value="superadmin">

@@ -15,10 +15,10 @@ class SuperAdmin extends BaseController
 
     public function dashboard()
     {
-       if (!session()->get('isSuperAdmin')) {
-            return redirect()->to('/login')->with('error', 'Please login as superadmin');
-        }
-        $data = [
+    if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+        return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+    }
+      $data = [
             'schools' => $this->schoolModel->findAll(),
             'pendingSchools' => $this->schoolModel->where('status', 'inactive')->findAll()
         ];

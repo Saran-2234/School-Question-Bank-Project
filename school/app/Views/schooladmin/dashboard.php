@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Question Bank - Admin Dashboard</title>
+    <title><?= isset($school_name) ? esc($school_name) : 'School Question Bank' ?> - Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
@@ -11,7 +11,7 @@
     <!-- Sidebar -->
     <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out" id="sidebar">
         <div class="flex items-center justify-center h-16 bg-blue-600">
-            <h1 class="text-white text-xl font-bold">School Question Bank</h1>
+            <h1 class="text-white text-xl font-bold"><?= isset($school_name) ? esc($school_name) : 'School Question Bank' ?></h1>
         </div>
         <nav class="mt-8">
             <a href="#" class="flex items-center px-6 py-3 text-blue-600 bg-blue-50 border-r-4 border-blue-600" onclick="showSection('dashboard')">
@@ -46,7 +46,7 @@
                     <button class="lg:hidden text-gray-600 hover:text-gray-900" onclick="toggleSidebar()">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
-                    <h2 class="text-2xl font-semibold text-gray-800 ml-4">Admin Dashboard</h2>
+                    <h2 class="text-2xl font-semibold text-gray-800 ml-4"><?= isset($school_name) ? esc($school_name) . ' Dashboard' : 'Admin Dashboard' ?></h2>
                 </div>
                 <div class="flex items-center space-x-4">
                     <button class="relative p-2 text-gray-600 hover:text-gray-900" aria-label="Notifications">
@@ -57,7 +57,7 @@
                         <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                             <span class="text-white text-sm font-medium">A</span>
                         </div>
-                        <span class="text-gray-700 font-medium">Admin User</span>
+                        <span class="text-gray-700 font-medium"><?= isset($school_name) ? esc($school_name) . ' Admin' : 'Admin User' ?></span>
                     </div>
                 </div>
             </div>
@@ -73,9 +73,9 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-gray-600">Total Questions</p>
-                                <p class="text-3xl font-bold text-gray-900">2,847</p>
+                                <p class="text-3xl font-bold text-gray-900"><?= isset($stats['total_questions']) ? number_format($stats['total_questions']) : '0' ?></p>
                                 <p class="text-sm text-green-600 mt-1">
-                                    <i class="fa fa-arrow-up mr-1"></i>12% from last month
+                                    <i class="fa fa-arrow-up mr-1"></i>Ready to grow
                                 </p>
                             </div>
                             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -87,9 +87,9 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-gray-600">Pending Review</p>
-                                <p class="text-3xl font-bold text-gray-900">5</p>
+                                <p class="text-3xl font-bold text-gray-900"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></p>
                                 <p class="text-sm text-red-600 mt-1">
-                                    <i class="fas fa-exclamation-circle mr-1"></i>Needs attention
+                                    <i class="fas fa-exclamation-circle mr-1"></i><?= (isset($stats['pending_review']) && $stats['pending_review'] > 0) ? 'Needs attention' : 'All clear' ?>
                                 </p>
                             </div>
                             <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
@@ -101,9 +101,9 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-gray-600">Active Users</p>
-                                <p class="text-3xl font-bold text-gray-900">1,258</p>
+                                <p class="text-3xl font-bold text-gray-900"><?= isset($stats['active_users']) ? number_format($stats['active_users']) : '1' ?></p>
                                 <p class="text-sm text-green-600 mt-1">
-                                    <i class="fa fa-arrow-up mr-1"></i>15% from last month
+                                    <i class="fa fa-arrow-up mr-1"></i>Growing team
                                 </p>
                             </div>
                             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -115,9 +115,9 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-gray-600">Success Rate</p>
-                                <p class="text-3xl font-bold text-gray-900">87.5%</p>
+                                <p class="text-3xl font-bold text-gray-900"><?= isset($stats['success_rate']) ? $stats['success_rate'] . '%' : '0%' ?></p>
                                 <p class="text-sm text-green-600 mt-1">
-                                    <i class="fa fa-arrow-up mr-1"></i>5% from last month
+                                    <i class="fa fa-arrow-up mr-1"></i>Excellent performance
                                 </p>
                             </div>
                             <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
@@ -137,29 +137,29 @@
                             <div class="flex items-center space-x-4">
                                 <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                                 <div class="flex-1">
-                                    <p class="text-sm text-gray-900">New question added to "Mathematics" category</p>
+                                    <p class="text-sm text-gray-900"><?= isset($school_name) ? esc($school_name) : 'School' ?> dashboard accessed</p>
+                                    <p class="text-xs text-gray-500">Just now</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900">School information loaded successfully</p>
+                                    <p class="text-xs text-gray-500">1 minute ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900">Multi-tenant system initialized</p>
                                     <p class="text-xs text-gray-500">2 minutes ago</p>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4">
                                 <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                                 <div class="flex-1">
-                                    <p class="text-sm text-gray-900">New question submitted for review</p>
-                                    <p class="text-xs text-gray-500">15 minutes ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-4">
-                                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900">User "john.doe" registered</p>
-                                    <p class="text-xs text-gray-500">1 hour ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-4">
-                                <div class="w-2 h-2 bg-purple-500 rounded-full"></div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900">3 questions approved</p>
-                                    <p class="text-xs text-gray-500">3 hours ago</p>
+                                    <p class="text-sm text-gray-900">Ready to add questions and users</p>
+                                    <p class="text-xs text-gray-500">5 minutes ago</p>
                                 </div>
                             </div>
                         </div>
@@ -478,11 +478,27 @@
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">School Name</label>
-                                <input type="text" value="ABC High School" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <input type="text" value="<?= isset($school_name) ? esc($school_name) : 'School Name' ?>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
-                                <input type="text" value="2023-2024" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">School Email</label>
+                                <input type="email" value="<?= isset($school_email) ? esc($school_email) : '' ?>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">School Phone</label>
+                                <input type="text" value="<?= isset($school_phone) ? esc($school_phone) : '' ?>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">School Address</label>
+                                <textarea class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="3"><?= isset($school_address) ? esc($school_address) : '' ?></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">School Status</label>
+                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="active" <?= (isset($school_status) && $school_status === 'active') ? 'selected' : '' ?>>Active</option>
+                                    <option value="inactive" <?= (isset($school_status) && $school_status === 'inactive') ? 'selected' : '' ?>>Inactive</option>
+                                    <option value="suspended" <?= (isset($school_status) && $school_status === 'suspended') ? 'selected' : '' ?>>Suspended</option>
+                                </select>
                             </div>
                             <div class="pt-4">
                                 <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">

@@ -55,41 +55,24 @@
                     <a href="#contact" class="text-gray-600 hover:text-indigo-600 transition duration-300">Contact</a>
                 </div>
                 <div class="flex space-x-4">
-                    <!-- <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300"> -->
-                       <div class="relative inline-block text-left">
-  <button id="loginToggle"
-          class="inline-flex justify-center w-full rounded-md bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
-    Login
-    <svg class="ml-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
-         viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
+                    <div class="relative inline-block text-left">
+                        <button id="loginToggle"
+                                class="inline-flex justify-center w-full rounded-md bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
+                            Login
+                            <svg class="ml-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
 
-  <div id="loginMenu"
-       class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg z-50">
-    <a href="<?= site_url('login/superadmin') ?>"
-       class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SuperAdmin Login</a>
-    <a href="<?= site_url('login/schooladmin') ?>"
-       class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SchoolAdmin Login</a>
-  </div>
-</div>
-
-<script>
-  document.addEventListener('click', function (event) {
-    const toggle = document.getElementById('loginToggle');
-    const menu = document.getElementById('loginMenu');
-
-    if (toggle.contains(event.target)) {
-      menu.classList.toggle('hidden');
-    } else {
-      menu.classList.add('hidden');
-    }
-  });
-</script>
-
-
-                    </button>
+                        <div id="loginMenu"
+                             class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg z-50">
+                            <button onclick="openLoginModal('superadmin')"
+                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SuperAdmin Login</button>
+                            <button onclick="openLoginModal('schooladmin')"
+                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SchoolAdmin Login</button>
+                        </div>
+                    </div>
                     <button data-register-modal class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
     Register
 </button>
@@ -109,10 +92,9 @@
                     question banks with multi-tenant architecture and role-based access control.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button onclick="window.location.href='<?= base_url('register') ?>'" 
-        class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
-    <i class="fas fa-play mr-2"></i>Start Free Trial
-</button>
+                    <button data-register-modal class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
+                        <i class="fas fa-play mr-2"></i>Start Free Trial
+                    </button>
                     <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
                         <i class="fas fa-info-circle mr-2"></i>Learn More
                     </button>
@@ -320,10 +302,9 @@
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Basic user roles</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
                         </ul>
-                        <button onclick="window.location.href='<?= base_url('register') ?>'" 
-        class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
-    Start Free Trial
-</button>
+                        <button data-register-modal class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
+                            Start Free Trial
+                        </button>
                     </div>
                 </div>
                 <div class="bg-indigo-50 p-8 rounded-xl border-2 border-indigo-500 relative">
@@ -341,7 +322,7 @@
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Audit logging</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
                         </ul>
-                        <button class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition duration-300">
+                        <button data-register-modal class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition duration-300">
                             Get Started
                         </button>
                     </div>
@@ -356,10 +337,9 @@
             <p class="text-xl mb-8 opacity-90">Join educational institutions worldwide who trust QuestionBank Pro for
                 their academic content management needs.</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <button onclick="window.location.href='<?= base_url('register') ?>'" 
-        class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
-    <i class="fas fa-rocket mr-2"></i>Start Your Free Trial
-</button>
+                <button data-register-modal class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
+                    <i class="fas fa-rocket mr-2"></i>Start Your Free Trial
+                </button>
                 <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
                     <i class="fas fa-calendar mr-2"></i>Schedule Demo
                 </button>
@@ -433,6 +413,122 @@
         </div>
     </div>
 </div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <h2 id="loginModalTitle" class="text-xl font-semibold text-gray-800">Login</h2>
+            <button id="closeLoginModalBtn" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
+                &times;
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <!-- SuperAdmin Login Form -->
+            <div id="superadminLoginForm" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">SuperAdmin Access</h3>
+                    <p class="text-gray-500 text-sm">System administration portal</p>
+                </div>
+
+                <form id="superadminForm" method="post" action="<?= site_url('auth/login') ?>" class="space-y-5">
+                    <input type="hidden" name="role" value="superadmin">
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <div class="relative">
+                            <input type="email" name="email" placeholder="superadmin@system.com" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" name="password" placeholder="••••••••" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 transition duration-300">
+                        Sign In as SuperAdmin
+                    </button>
+                </form>
+            </div>
+
+            <!-- SchoolAdmin Login Form -->
+            <div id="schooladminLoginForm" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">SchoolAdmin Access</h3>
+                    <p class="text-gray-500 text-sm">Manage your school's content</p>
+                </div>
+
+                <form id="schooladminForm" method="post" action="<?= site_url('auth/login') ?>" class="space-y-5">
+                    <input type="hidden" name="role" value="schooladmin">
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <div class="relative">
+                            <input type="email" name="email" placeholder="schooladmin@school.edu" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" name="password" placeholder="••••••••" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition duration-300">
+                        Sign In as SchoolAdmin
+                    </button>
+                </form>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div id="loginMessages" class="mt-4"></div>
+        </div>
+    </div>
+</div>
+
     <script>
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -461,8 +557,6 @@
             button.addEventListener('click', function () {
                 if (this.textContent.includes('Schedule Demo')) {
                     alert('Demo scheduling would open calendar booking system!');
-                } else if (this.textContent.includes('Get Started')) {
-                    alert('Subscription signup would redirect to payment page!');
                 } else if (this.textContent.includes('Learn More')) {
                     document.querySelector('#features').scrollIntoView({ behavior: 'smooth' });
                 }
@@ -470,11 +564,131 @@
         });
 
 
-        // Modal functionality
-const modal = document.getElementById('registrationModal');
-const openModalBtns = document.querySelectorAll('[data-register-modal]');
-const closeModalBtn = document.getElementById('closeModalBtn');
-const registrationIframe = document.getElementById('registrationIframe');
+        // Login dropdown functionality
+        document.addEventListener('click', function (event) {
+            const toggle = document.getElementById('loginToggle');
+            const menu = document.getElementById('loginMenu');
+
+            if (toggle.contains(event.target)) {
+                menu.classList.toggle('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Login Modal functionality
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
+        const superadminForm = document.getElementById('superadminLoginForm');
+        const schooladminForm = document.getElementById('schooladminLoginForm');
+        const loginModalTitle = document.getElementById('loginModalTitle');
+
+        function openLoginModal(type) {
+            // Hide dropdown menu
+            document.getElementById('loginMenu').classList.add('hidden');
+
+            // Show modal
+            loginModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Show appropriate form
+            if (type === 'superadmin') {
+                superadminForm.classList.remove('hidden');
+                schooladminForm.classList.add('hidden');
+                loginModalTitle.textContent = 'SuperAdmin Login';
+            } else {
+                schooladminForm.classList.remove('hidden');
+                superadminForm.classList.add('hidden');
+                loginModalTitle.textContent = 'SchoolAdmin Login';
+            }
+        }
+
+        // Close login modal
+        closeLoginModalBtn.addEventListener('click', function() {
+            loginModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            // Clear any error messages
+            document.getElementById('loginMessages').innerHTML = '';
+        });
+
+        // Close modal when clicking outside
+        loginModal.addEventListener('click', function(e) {
+            if (e.target === loginModal) {
+                loginModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                document.getElementById('loginMessages').innerHTML = '';
+            }
+        });
+
+        // Handle login form submissions with AJAX
+        document.getElementById('superadminForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleLoginSubmit(this);
+        });
+
+        document.getElementById('schooladminForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleLoginSubmit(this);
+        });
+
+        function handleLoginSubmit(form) {
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Signing in...';
+
+            // Clear previous messages
+            document.getElementById('loginMessages').innerHTML = '';
+
+            fetch('<?= site_url('auth/login') ?>', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Successful login - redirect to dashboard
+                    showLoginMessage('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    // Show error message
+                    showLoginMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showLoginMessage('An error occurred. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            });
+        }
+
+        function showLoginMessage(message, type) {
+            const messagesDiv = document.getElementById('loginMessages');
+            const alertClass = type === 'error' ? 'bg-red-100 text-red-800 border-red-200' : 'bg-green-100 text-green-800 border-green-200';
+            messagesDiv.innerHTML = `
+                <div class="p-3 rounded border ${alertClass}">
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Registration Modal functionality
+        const modal = document.getElementById('registrationModal');
+        const openModalBtns = document.querySelectorAll('[data-register-modal]');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const registrationIframe = document.getElementById('registrationIframe');
 
 // Open modal when any register button is clicked
 openModalBtns.forEach(btn => {

@@ -68,9 +68,17 @@
                         <div id="loginMenu"
                              class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg z-50">
                             <button onclick="openLoginModal('superadmin')"
-                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SuperAdmin Login</button>
+                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user-shield mr-2"></i>SuperAdmin Login
+                            </button>
                             <button onclick="openLoginModal('schooladmin')"
-                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">SchoolAdmin Login</button>
+                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-school mr-2"></i>School Admin Login
+                            </button>
+                            <button onclick="openLoginModal('staff')"
+                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user-tie mr-2"></i>Staff Login
+                            </button>
                         </div>
                     </div>
                     <button data-register-modal class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
@@ -523,13 +531,122 @@
                 </form>
             </div>
 
+            <!-- Staff Login Form -->
+            <div id="staffLoginForm" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">Staff Access</h3>
+                    <p class="text-gray-500 text-sm">Access your question bank account</p>
+                </div>
+
+                <form id="staffForm" method="post" action="<?= site_url('staff/authenticate') ?>" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <div class="relative">
+                            <input type="email" name="email" placeholder="staff@school.edu" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" name="password" placeholder="••••••••" required
+                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-green-600 shadow-sm focus:border-green-300 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                            <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" class="text-sm text-green-600 hover:text-green-500">Forgot password?</a>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Sign In as Staff
+                    </button>
+                </form>
+            </div>
+
             <!-- Error/Success Messages -->
             <div id="loginMessages" class="mt-4"></div>
         </div>
     </div>
 </div>
 
+    <!-- Logout Success Popup -->
+    <div id="logoutPopup" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Logged Out Successfully</h3>
+            <p class="text-gray-600 mb-6">You have been securely logged out of your account.</p>
+            <button id="closeLogoutPopup" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-300">
+                OK
+            </button>
+        </div>
+    </div>
+
     <script>
+        // Check for logout message and show popup
+        <?php if (session()->getFlashdata('logout_success')): ?>
+        document.addEventListener('DOMContentLoaded', function() {
+            showLogoutPopup();
+        });
+        <?php endif; ?>
+
+        function showLogoutPopup() {
+            const popup = document.getElementById('logoutPopup');
+            popup.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close logout popup
+        document.getElementById('closeLogoutPopup').addEventListener('click', function() {
+            const popup = document.getElementById('logoutPopup');
+            popup.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        });
+
+        // Close popup when clicking outside
+        document.getElementById('logoutPopup').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Close popup with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const popup = document.getElementById('logoutPopup');
+                if (!popup.classList.contains('hidden')) {
+                    popup.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        });
+
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
@@ -581,6 +698,7 @@
         const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
         const superadminForm = document.getElementById('superadminLoginForm');
         const schooladminForm = document.getElementById('schooladminLoginForm');
+        const staffForm = document.getElementById('staffLoginForm');
         const loginModalTitle = document.getElementById('loginModalTitle');
 
         function openLoginModal(type) {
@@ -591,15 +709,21 @@
             loginModal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
+            // Hide all forms first
+            superadminForm.classList.add('hidden');
+            schooladminForm.classList.add('hidden');
+            staffForm.classList.add('hidden');
+
             // Show appropriate form
             if (type === 'superadmin') {
                 superadminForm.classList.remove('hidden');
-                schooladminForm.classList.add('hidden');
                 loginModalTitle.textContent = 'SuperAdmin Login';
-            } else {
+            } else if (type === 'schooladmin') {
                 schooladminForm.classList.remove('hidden');
-                superadminForm.classList.add('hidden');
-                loginModalTitle.textContent = 'SchoolAdmin Login';
+                loginModalTitle.textContent = 'School Admin Login';
+            } else if (type === 'staff') {
+                staffForm.classList.remove('hidden');
+                loginModalTitle.textContent = 'Staff Login';
             }
         }
 
@@ -629,6 +753,11 @@
         document.getElementById('schooladminForm').addEventListener('submit', function(e) {
             e.preventDefault();
             handleLoginSubmit(this);
+        });
+
+        document.getElementById('staffForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleStaffLoginSubmit(this);
         });
 
         function handleLoginSubmit(form) {
@@ -671,6 +800,49 @@
                 // Reset button state
                 submitBtn.disabled = false;
                 submitBtn.textContent = originalText;
+            });
+        }
+
+        function handleStaffLoginSubmit(form) {
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Signing in...';
+
+            // Clear previous messages
+            document.getElementById('loginMessages').innerHTML = '';
+
+            fetch('<?= site_url('staff/authenticate') ?>', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Successful login - redirect to staff dashboard
+                    showLoginMessage('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    // Show error message
+                    showLoginMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showLoginMessage('An error occurred. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
             });
         }
 

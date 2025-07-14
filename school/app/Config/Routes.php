@@ -20,6 +20,8 @@ $routes->get('login/schooladmin', 'Auth::schooladminLogin');
 $routes->post('auth/login', 'Auth::login');
 $routes->get('logout', 'Auth::logout');
 
+// Universal logout route (can be used by all user types)
+$routes->get('auth/logout', 'Auth::logout');
 
 // ✅ Dashboard routes
 $routes->get('superadmin/dashboard', 'SuperAdmin::dashboard');
@@ -52,8 +54,40 @@ $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard', ['filter' => 'au
 $routes->get('schooladmin/getUsers', 'SchoolAdmin::getUsers');
 $routes->post('schooladmin/addUser', 'SchoolAdmin::addUser');
 $routes->post('schooladmin/deleteUser/(:num)', 'SchoolAdmin::deleteUser/$1');
+$routes->post('schooladmin/restoreUser/(:num)', 'SchoolAdmin::restoreUser/$1');
+$routes->get('schooladmin/getDeletedUsers', 'SchoolAdmin::getDeletedUsers');
 $routes->get('schooladmin/getUserDetails/(:num)', 'SchoolAdmin::getUserDetails/$1');
+$routes->get('schooladmin/testSoftDelete', 'SchoolAdmin::testSoftDelete'); // Remove in production
 
+// ✅ SchoolAdmin Question Review Routes
+$routes->get('schooladmin/getQuestionsForReview', 'SchoolAdmin::getQuestionsForReview');
+$routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestion/$1');
+$routes->post('schooladmin/rejectQuestion/(:num)', 'SchoolAdmin::rejectQuestion/$1');
+$routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionDetails/$1');
+
+
+// Staff Routes
+$routes->get('staff/login', 'Staff::login');
+$routes->post('staff/authenticate', 'Staff::authenticate');
+$routes->get('staff/dashboard', 'Staff::dashboard');
+$routes->get('staff/profile', 'Staff::profile');
+$routes->post('staff/updateProfile', 'Staff::updateProfile');
+$routes->get('staff/logout', 'Staff::logout');
+
+// Staff Question Management Routes
+$routes->get('staff/getSubjects', 'Staff::getSubjects');
+$routes->post('staff/createQuestion', 'Staff::createQuestion');
+$routes->post('staff/saveDraft', 'Staff::saveDraft');
+$routes->get('staff/getQuestions', 'Staff::getQuestions');
+$routes->get('staff/getQuestionDetails/(:num)', 'Staff::getQuestionDetails/$1');
+$routes->post('staff/updateQuestion/(:num)', 'Staff::updateQuestion/$1');
+$routes->put('staff/updateQuestion/(:num)', 'Staff::updateQuestion/$1');
+$routes->delete('staff/deleteQuestion/(:num)', 'Staff::deleteQuestion/$1');
+$routes->get('staff/getSubjectsWithCounts', 'Staff::getSubjectsWithCounts');
+$routes->get('staff/getQuestionsBySubject/(:segment)', 'Staff::getQuestionsBySubject/$1');
+$routes->get('staff/getDetailedReports', 'Staff::getDetailedReports');
+$routes->get('staff/getRecentActivities', 'Staff::getRecentActivities');
+$routes->get('staff/testUpdate/(:num)', 'Staff::testUpdate/$1');
 
 // In Routes.php
 $routes->post('school/check-email', 'SchoolController::checkEmail');

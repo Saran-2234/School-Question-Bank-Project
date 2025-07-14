@@ -13,7 +13,7 @@ class UserModel extends Model
     protected $useSoftDeletes = false; // Using is_deleted field instead
 
     protected $allowedFields = [
-        'school_id', 'name', 'email', 'password', 'status', 'is_deleted'
+        'school_id', 'name', 'email', 'password', 'status', 'is_deleted', 'deleted_at'
     ];
 
     protected $useTimestamps = true;
@@ -70,14 +70,64 @@ class UserModel extends Model
     }
 
     /**
-     * Soft delete user (set is_deleted = true)
+     * Soft delete user (set is_deleted = true and update deleted_at)
      */
     public function softDelete($userId)
     {
-        return $this->update($userId, [
-            'is_deleted' => true,
-            'deleted_at' => date('Y-m-d H:i:s')
+        // Get current timestamp
+        $now = date('Y-m-d H:i:s');
+
+        // Update the user with soft delete fields
+        $result = $this->update($userId, [
+            'is_deleted' => 1,  // Use 1 instead of true for better database compatibility
+            'deleted_at' => $now
         ]);
+
+        // Log for debugging
+        if (!$result) {
+            log_message('error', "Failed to soft delete user ID: {$userId}");
+        } else {
+            log_message('info', "Successfully soft deleted user ID: {$userId} at {$now}");
+        }
+
+        return $result;
+    }
+
+    /**
+     * Restore soft deleted user
+     */
+    public function restoreUser($userId)
+    {
+        $result = $this->update($userId, [
+            'is_deleted' => 0,
+            'deleted_at' => null
+        ]);
+
+        if ($result) {
+            log_message('info', "Successfully restored user ID: {$userId}");
+        } else {
+            log_message('error', "Failed to restore user ID: {$userId}");
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get deleted users by school ID
+     */
+    public function getDeletedUsersBySchool($schoolId)
+    {
+        return $this->where('school_id', $schoolId)
+                   ->where('is_deleted', 1)
+                   ->findAll();
+    }
+
+    /**
+     * Permanently delete user (hard delete)
+     */
+    public function hardDelete($userId)
+    {
+        return $this->delete($userId, true); // true for hard delete
     }
 
     /**

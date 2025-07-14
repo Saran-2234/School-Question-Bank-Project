@@ -155,7 +155,7 @@
                     <p class="text-xs text-gray-500">admin@questionbankpro.com</p>
                 </div>
             </div>
-            <a href="<?= base_url('logout') ?>" class="mt-3 w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition duration-200 inline-block text-center">
+            <a href="<?= site_url('logout') ?>" class="mt-3 w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition duration-200 inline-block text-center">
                 <i class="fas fa-sign-out-alt mr-2"></i>Logout
             </a>
         </div>

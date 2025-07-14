@@ -18,9 +18,17 @@ class Landing extends BaseController
     }
     public function logout()
 {
-    session()->setFlashdata('message', 'You have been logged out successfully');
-    session()->remove(['user_id', 'user_role']); // Only clear login-related session data
-    return redirect()->to('/');
+    // Log logout activity
+    $email = session()->get('email');
+    if ($email) {
+        log_message('info', "User logout: {$email}");
+    }
+
+    // Destroy session completely
+    session()->destroy();
+
+    // Redirect to homepage with logout success message
+    return redirect()->to('/')->with('logout_success', true);
 }
 
 }

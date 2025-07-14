@@ -646,4 +646,98 @@ class SchoolAdmin extends BaseController
             'question' => $question
         ]);
     }
+
+    /**
+     * Get staff data for admin dashboard
+     */
+    public function getStaff()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid request']);
+        }
+
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+        }
+
+        try {
+            // Get all staff members for this school
+            $staff = $this->userModel->where('school_id', $schoolId)
+                                   ->where('role', 'staff')
+                                   ->where('is_deleted', 0)
+                                   ->findAll();
+
+            // Get question statistics for each staff member
+            foreach ($staff as &$member) {
+                $totalQuestions = $this->questionModel->where('staff_id', $member['id'])
+                                                     ->where('school_id', $schoolId)
+                                                     ->countAllResults();
+
+                $approvedQuestions = $this->questionModel->where('staff_id', $member['id'])
+                                                        ->where('school_id', $schoolId)
+                                                        ->where('status', 'approved')
+                                                        ->countAllResults();
+
+                $member['question_count'] = $totalQuestions;
+                $member['approval_rate'] = $totalQuestions > 0 ? round(($approvedQuestions / $totalQuestions) * 100) : 0;
+            }
+
+            // Get overall stats
+            $stats = [
+                'total_staff' => count($staff),
+                'active_staff' => count(array_filter($staff, function($s) { return $s['status'] === 'active'; })),
+                'inactive_staff' => count(array_filter($staff, function($s) { return $s['status'] !== 'active'; }))
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'staff' => $staff,
+                'stats' => $stats
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching staff: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Error fetching staff data']);
+        }
+    }
+
+    /**
+     * Get subjects with question counts
+     */
+    public function getSubjects()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid request']);
+        }
+
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+        }
+
+        try {
+            // Get subjects with question counts
+            $subjects = $this->questionModel->select('subject,
+                                                     COUNT(*) as question_count,
+                                                     SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved_count,
+                                                     SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending_count,
+                                                     SUM(CASE WHEN status = "rejected" THEN 1 ELSE 0 END) as rejected_count')
+                                           ->where('school_id', $schoolId)
+                                           ->where('subject IS NOT NULL')
+                                           ->where('subject !=', '')
+                                           ->groupBy('subject')
+                                           ->orderBy('question_count', 'DESC')
+                                           ->findAll();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'subjects' => $subjects
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching subjects: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Error fetching subjects data']);
+        }
+    }
 }

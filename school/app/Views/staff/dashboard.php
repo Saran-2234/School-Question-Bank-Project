@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= esc($school['name']) ?> - Staff Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-right: 4px solid #667eea;
+        }
+        .sidebar-active i {
+            color: white;
+        }
+
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Layout System */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .layout-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #sidebar {
+            width: 16rem;
+            flex-shrink: 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 40;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        #main-content {
+            flex: 1;
+            margin-left: 16rem;
+            min-height: 100vh;
+            width: calc(100% - 16rem);
+            overflow-x: auto;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            #main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            #sidebar {
+                transform: translateX(-100%);
+                z-index: 50;
+            }
+            #sidebar.show {
+                transform: translateX(0);
+            }
+        }
+
+        .mobile-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-backdrop.show {
+                display: block;
+            }
+        }
+
+        .section {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .section.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" class="mobile-backdrop" onclick="toggleSidebar()"></div>
+
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div id="sidebar" class="bg-white shadow-lg sidebar-transition">
+            <div class="p-6 border-b">
+                <div class="flex items-center">
+                    <i class="fas fa-user-tie text-2xl text-green-600 mr-3"></i>
+                    <div>
+                        <h2 class="font-bold text-gray-800"><?= esc($school['name']) ?></h2>
+                        <p class="text-sm text-gray-600">Staff Portal</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="mt-6">
+                <a href="#" onclick="showSection('dashboard')"
+                    class="nav-item active sidebar-active flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-tachometer-alt mr-3"></i>
+                    Dashboard
+                </a>
+                <a href="#" onclick="showSection('questions')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-question-circle mr-3"></i>
+                    My Questions
+                </a>
+                <a href="#" onclick="showSection('create-question')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-plus-circle mr-3"></i>
+                    Create Question
+                </a>
+                <a href="#" onclick="showSection('subjects')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-book mr-3"></i>
+                    Subjects
+                </a>
+                <a href="#" onclick="showSection('reports')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    Reports
+                </a>
+                <a href="#" onclick="showSection('profile')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-user mr-3"></i>
+                    Profile
+                </a>
+            </nav>
+
+            <div class="absolute bottom-0 w-full p-6 border-t">
+                <div class="flex items-center mb-3">
+                    <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-white font-semibold">
+                        <?= strtoupper(substr($user['name'], 0, 2)) ?>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-800"><?= esc($user['name']) ?></p>
+                        <p class="text-xs text-gray-600">Staff Member</p>
+                    </div>
+                </div>
+                <a href="<?= site_url('staff/logout') ?>" class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition duration-200 inline-block text-center">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content">
+            <!-- Top Header -->
+            <header class="bg-white shadow-sm border-b px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <!-- Mobile Menu Toggle -->
+                        <button id="mobile-menu-toggle" class="md:hidden p-2 text-gray-600 hover:text-gray-900 mr-3" onclick="toggleSidebar()">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800" id="pageTitle">Staff Dashboard</h1>
+                            <p class="text-sm text-gray-600 mt-1">Welcome back, <?= esc($user['name']) ?>!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button id="notification-btn" class="relative p-2 text-gray-600 hover:text-gray-900" aria-label="Notifications" onclick="toggleNotifications()">
+                                <i class="fas fa-bell text-xl"></i>
+                                <span id="notification-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center" style="display: none;">0</span>
+                            </button>
+
+                            <!-- Notifications Dropdown -->
+                            <div id="notifications-dropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50" style="display: none;">
+                                <div class="p-4 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-800">Notifications</h3>
+                                </div>
+                                <div id="notifications-list" class="max-h-96 overflow-y-auto">
+                                    <div class="p-4 text-center text-gray-500">
+                                        <i class="fas fa-bell-slash text-2xl mb-2"></i>
+                                        <p>No new notifications</p>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-t border-gray-200 text-center">
+                                    <button onclick="markAllAsRead()" class="text-blue-600 hover:text-blue-800 text-sm">Mark all as read</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <main class="p-6">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Questions Created</p>
+                                    <p class="text-3xl font-bold text-gray-900"><?= $stats['total_questions'] ?? $stats['questions_created'] ?? 0 ?></p>
+                                    <p class="text-sm text-blue-600 mt-1">
+                                        <i class="fas fa-arrow-up mr-1"></i>Questions created
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-question-circle text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Pending Reviews</p>
+                                    <p class="text-3xl font-bold text-gray-900"><?= $stats['pending_reviews'] ?? 0 ?></p>
+                                    <p class="text-sm text-yellow-600 mt-1">
+                                        <i class="fas fa-clock mr-1"></i>Awaiting approval
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Approved Questions</p>
+                                    <p class="text-3xl font-bold text-gray-900"><?= $stats['approved_questions'] ?? 0 ?></p>
+                                    <p class="text-sm text-green-600 mt-1">
+                                        <i class="fas fa-check mr-1"></i>Ready for use
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Subjects</p>
+                                    <p class="text-3xl font-bold text-gray-900"><?= $stats['total_subjects'] ?? 0 ?></p>
+                                    <p class="text-sm text-purple-600 mt-1">
+                                        <i class="fas fa-book mr-1"></i>Subjects assigned
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-book text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200 mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Recent Activities</h3>
+                            <button onclick="loadRecentActivities()" class="text-blue-600 hover:text-blue-800 text-sm">
+                                <i class="fas fa-refresh mr-1"></i>Refresh
+                            </button>
+                        </div>
+                        <div id="recent-activities-list">
+                            <div class="text-center py-4 text-gray-500">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Loading activities...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-plus-circle text-green-600 text-2xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2">Create Question</h4>
+                                <p class="text-sm text-gray-600 mb-4">Add new questions following Tamil Nadu SSLC/HSC format</p>
+                                <button onclick="showSection('create-question')" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                    Start Creating
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-list text-blue-600 text-2xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2">My Questions</h4>
+                                <p class="text-sm text-gray-600 mb-4">View and manage your created questions</p>
+                                <button onclick="showSection('questions')" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                    View Questions
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-chart-bar text-purple-600 text-2xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2">View Reports</h4>
+                                <p class="text-sm text-gray-600 mb-4">Check your question creation statistics</p>
+                                <button onclick="showSection('reports')" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition duration-200">
+                                    View Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Question Section (Hidden by default) -->
+                <div id="create-question-section" class="section hidden">
+                    <!-- Create Question Form -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200 mb-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Create New Question - Tamil Nadu SSLC/HSC Format</h3>
+                            <button onclick="showSection('dashboard')" class="text-gray-600 hover:text-gray-800">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <form class="space-y-6" id="questionForm">
+                            <!-- Standard and Subject Selection -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Standard *</label>
+                                    <select id="standard" name="standard" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Standard</option>
+                                        <option value="1">Standard 1</option>
+                                        <option value="2">Standard 2</option>
+                                        <option value="3">Standard 3</option>
+                                        <option value="4">Standard 4</option>
+                                        <option value="5">Standard 5</option>
+                                        <option value="6">Standard 6</option>
+                                        <option value="7">Standard 7</option>
+                                        <option value="8">Standard 8</option>
+                                        <option value="9">Standard 9</option>
+                                        <option value="10">Standard 10 (SSLC)</option>
+                                        <option value="11">Standard 11 (HSC)</option>
+                                        <option value="12">Standard 12 (HSC)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                                    <select id="subject" name="subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Subject</option>
+                                        <!-- Options will be populated based on standard selection -->
+                                    </select>
+                                    <button type="button" onclick="testSubjects()" class="mt-1 text-xs text-blue-600">Test Subjects</button>
+                                </div>
+                            </div>
+
+                            <!-- Chapter and Topic Selection (Optional) -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter <span class="text-gray-400">(Optional)</span></label>
+                                    <select id="chapter" name="chapter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                        <option value="">Select Chapter</option>
+                                        <!-- Options will be populated based on subject selection -->
+                                    </select>
+                                    <p class="text-xs text-gray-500 mt-1">Select the chapter this question belongs to</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter Name <span class="text-gray-400">(Optional)</span></label>
+                                    <input type="text" id="chapter_name" name="chapter_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter chapter name">
+                                    <p class="text-xs text-gray-500 mt-1">Custom chapter name if not in dropdown</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Topic Name <span class="text-gray-400">(Optional)</span></label>
+                                    <input type="text" id="topic_name" name="topic_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter topic name">
+                                    <p class="text-xs text-gray-500 mt-1">Specific topic within the chapter</p>
+                                </div>
+                            </div>
+
+                            <!-- Question Type and Difficulty -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Question Type *</label>
+                                    <select id="question_type" name="question_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Type</option>
+                                        <option value="multiple_choice">Multiple Choice (MCQ)</option>
+                                        <option value="short_answer">Short Answer (2-3 marks)</option>
+                                        <option value="long_answer">Long Answer (5-8 marks)</option>
+                                        <option value="essay">Essay Type (10+ marks)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level *</label>
+                                    <select id="difficulty" name="difficulty" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Difficulty</option>
+                                        <option value="easy">Easy</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="hard">Hard</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Marks *</label>
+                                    <input type="number" id="marks" name="marks" min="1" max="20" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter marks" required>
+                                </div>
+                            </div>
+
+                            <!-- Question Text -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Question Text *</label>
+                                <textarea id="question_text" name="question_text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter the question text following Tamil Nadu board format..." required></textarea>
+                                <p class="text-xs text-gray-500 mt-1">Follow Tamil Nadu SSLC/HSC question paper format and language standards</p>
+                            </div>
+
+                            <!-- Multiple Choice Options (shown only for MCQ) -->
+                            <div id="mcq-options" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Answer Choices</label>
+                                <div class="space-y-3">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium">A</span>
+                                        <input type="text" name="option_a" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Option A">
+                                        <input type="radio" name="correct_answer" value="A" class="text-green-600">
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium">B</span>
+                                        <input type="text" name="option_b" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Option B">
+                                        <input type="radio" name="correct_answer" value="B" class="text-green-600">
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium">C</span>
+                                        <input type="text" name="option_c" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Option C">
+                                        <input type="radio" name="correct_answer" value="C" class="text-green-600">
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium">D</span>
+                                        <input type="text" name="option_d" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Option D">
+                                        <input type="radio" name="correct_answer" value="D" class="text-green-600">
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2">Select the correct answer by clicking the radio button</p>
+                            </div>
+
+                            <!-- Answer/Solution (for non-MCQ questions) -->
+                            <div id="answer-section">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Model Answer/Solution *</label>
+                                <textarea id="answer" name="answer" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Provide the complete solution or model answer..." required></textarea>
+                                <p class="text-xs text-gray-500 mt-1">Include step-by-step solution for better understanding</p>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t">
+                                <button type="button" onclick="cancelEdit()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200">
+                                    Cancel
+                                </button>
+                                <button type="button" onclick="saveAsDraft()" class="px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200">
+                                    Save as Draft
+                                </button>
+                                <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                    Submit for Review
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Questions Section -->
+                <div id="questions-section" class="section hidden">
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">My Questions</h3>
+                            <button onclick="loadQuestions()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-refresh mr-2"></i>Refresh
+                            </button>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+                            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                    <select id="filter-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="applyFilters()">
+                                        <option value="">All Status</option>
+                                        <option value="draft">Draft</option>
+                                        <option value="pending">Pending Review</option>
+                                        <option value="approved">Approved</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                    <select id="filter-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="applyFilters()">
+                                        <option value="">All Subjects</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter</label>
+                                    <select id="filter-chapter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="applyFilters()">
+                                        <option value="">All Chapters</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Question Type</label>
+                                    <select id="filter-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="applyFilters()">
+                                        <option value="">All Types</option>
+                                        <option value="multiple_choice">Multiple Choice</option>
+                                        <option value="short_answer">Short Answer</option>
+                                        <option value="long_answer">Long Answer</option>
+                                        <option value="essay">Essay</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Topic</label>
+                                    <input type="text" id="filter-topic" placeholder="Filter by topic..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onkeyup="applyFilters()">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                                    <input type="text" id="filter-search" placeholder="Search questions..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onkeyup="applyFilters()">
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between">
+                                <div class="text-sm text-gray-600">
+                                    <span id="filter-results-count">0</span> questions found
+                                    <span id="filter-active-indicators" class="ml-2"></span>
+                                </div>
+                                <button onclick="clearFilters()" class="text-blue-600 hover:text-blue-800 text-sm">
+                                    <i class="fas fa-times mr-1"></i>Clear Filters
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Questions Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3">Question</th>
+                                        <th class="px-6 py-3">Subject</th>
+                                        <th class="px-6 py-3">Chapter</th>
+                                        <th class="px-6 py-3">Topic</th>
+                                        <th class="px-6 py-3">Standard</th>
+                                        <th class="px-6 py-3">Type</th>
+                                        <th class="px-6 py-3">Marks</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="questions-table-body">
+                                    <!-- Questions will be loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subjects Section -->
+                <div id="subjects-section" class="section hidden">
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">My Subjects</h3>
+                            <button onclick="loadSubjectsWithCounts()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-refresh mr-2"></i>Refresh
+                            </button>
+                        </div>
+
+                        <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="col-span-full text-center py-8 text-gray-500">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Loading subjects...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div id="reports-section" class="section hidden">
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Question Creation Reports</h3>
+                            <button onclick="loadDetailedReports()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-refresh mr-2"></i>Refresh
+                            </button>
+                        </div>
+
+                        <div id="reports-content">
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Loading reports...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Section -->
+                <div id="profile-section" class="section hidden">
+                    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-6">My Profile</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                                <input type="text" value="<?= esc($user['name']) ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" value="<?= esc($user['email']) ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Employee ID</label>
+                                <input type="text" value="<?= esc($user['employee_id'] ?? 'EMP001') ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                                <input type="text" value="<?= esc($user['department'] ?? 'Academic') ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Question View Modal -->
+    <div id="questionViewModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Question Details</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideQuestionViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                        <p id="view-subject" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Standard</label>
+                        <p id="view-standard" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Chapter</label>
+                        <p id="view-chapter" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Topic</label>
+                        <p id="view-topic" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                        <p id="view-type" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Marks</label>
+                        <p id="view-marks" class="text-gray-800 bg-gray-50 p-2 rounded">-</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Question</label>
+                    <div id="view-question-text" class="text-gray-800 bg-gray-50 p-4 rounded min-h-[80px]">-</div>
+                </div>
+
+                <div id="view-options" class="mb-4 hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Options</label>
+                    <div id="view-options-list" class="space-y-2">
+                        <!-- Options will be populated -->
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Answer/Solution</label>
+                    <div id="view-answer" class="text-gray-800 bg-gray-50 p-4 rounded min-h-[80px]">-</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <div id="view-status">-</div>
+                </div>
+
+                <div id="view-feedback" class="mb-4 hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Admin Feedback</label>
+                    <div id="view-feedback-text" class="text-gray-800 bg-yellow-50 p-4 rounded border-l-4 border-yellow-400">-</div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                <button class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700" onclick="hideQuestionViewModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Questions Modal -->
+    <div id="subjectQuestionsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 id="subject-modal-title" class="text-lg font-semibold text-gray-800">Subject Questions</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideSubjectQuestionsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Subject Statistics -->
+                <div id="subject-stats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <!-- Stats will be populated -->
+                </div>
+
+                <!-- Questions Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3">Question</th>
+                                <th class="px-6 py-3">Chapter</th>
+                                <th class="px-6 py-3">Topic</th>
+                                <th class="px-6 py-3">Standard</th>
+                                <th class="px-6 py-3">Type</th>
+                                <th class="px-6 py-3">Marks</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3">Created</th>
+                                <th class="px-6 py-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subject-questions-table">
+                            <tr>
+                                <td colspan="9" class="text-center py-4">Loading questions...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
+                <button onclick="showSection('create-question')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i>Create New Question
+                </button>
+                <button class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700" onclick="hideSubjectQuestionsModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Dynamic subject loading from server
+
+// Navigation functionality
+function showSection(sectionName) {
+    // Hide all sections
+    const sections = document.querySelectorAll('.section');
+    sections.forEach(section => {
+        section.classList.add('hidden');
+    });
+
+    // Show selected section
+    const targetSection = document.getElementById(sectionName + '-section');
+    if (targetSection) {
+        targetSection.classList.remove('hidden');
+    }
+
+    // Update navigation active state
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.classList.remove('active', 'sidebar-active');
+    });
+
+    // Find and activate the clicked nav item
+    const clickedItem = event?.target?.closest('.nav-item') ||
+                       document.querySelector(`[onclick="showSection('${sectionName}')"]`);
+    if (clickedItem) {
+        clickedItem.classList.add('active', 'sidebar-active');
+    }
+
+    // Update page title
+    const titles = {
+        'dashboard': 'Staff Dashboard',
+        'questions': 'My Questions',
+        'create-question': 'Create Question',
+        'subjects': 'Subjects',
+        'reports': 'Reports',
+        'profile': 'Profile'
+    };
+
+    const pageTitle = document.getElementById('pageTitle');
+    if (pageTitle) {
+        pageTitle.textContent = titles[sectionName] || 'Staff Dashboard';
+    }
+
+    // Load data for specific sections
+    if (sectionName === 'dashboard') {
+        setTimeout(() => {
+            loadRecentActivities();
+        }, 100);
+    } else if (sectionName === 'questions') {
+        loadQuestions();
+    } else if (sectionName === 'create-question') {
+        // Initialize form when create question section is shown
+        setTimeout(() => {
+            initializeCreateQuestionForm();
+        }, 100);
+    } else if (sectionName === 'subjects') {
+        setTimeout(() => {
+            loadSubjectsWithCounts();
+        }, 100);
+    } else if (sectionName === 'reports') {
+        setTimeout(() => {
+            loadDetailedReports();
+        }, 100);
+    }
+}
+
+// Sidebar toggle for mobile
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('mobile-backdrop');
+    sidebar.classList.toggle('show');
+    backdrop.classList.toggle('show');
+}
+
+// Subject data fallback (Tamil Nadu curriculum)
+const subjectsByStandard = {
+    '1': ['Tamil', 'English', 'Mathematics', 'Environmental Science'],
+    '2': ['Tamil', 'English', 'Mathematics', 'Environmental Science'],
+    '3': ['Tamil', 'English', 'Mathematics', 'Environmental Science'],
+    '4': ['Tamil', 'English', 'Mathematics', 'Environmental Science'],
+    '5': ['Tamil', 'English', 'Mathematics', 'Environmental Science'],
+    '6': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
+    '7': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
+    '8': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
+    '9': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
+    '10': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
+    '11': ['Tamil', 'English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'Accountancy', 'Business Studies', 'Economics'],
+    '12': ['Tamil', 'English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'Accountancy', 'Business Studies', 'Economics']
+};
+
+// Chapter data by subject (Tamil Nadu curriculum)
+const chaptersBySubject = {
+    'Mathematics': {
+        '10': [
+            'Real Numbers',
+            'Polynomials',
+            'Pair of Linear Equations in Two Variables',
+            'Quadratic Equations',
+            'Arithmetic Progressions',
+            'Triangles',
+            'Coordinate Geometry',
+            'Introduction to Trigonometry',
+            'Some Applications of Trigonometry',
+            'Circles',
+            'Areas Related to Circles',
+            'Surface Areas and Volumes',
+            'Statistics',
+            'Probability'
+        ],
+        '11': [
+            'Sets',
+            'Relations and Functions',
+            'Trigonometric Functions',
+            'Principle of Mathematical Induction',
+            'Complex Numbers and Quadratic Equations',
+            'Linear Inequalities',
+            'Permutations and Combinations',
+            'Binomial Theorem',
+            'Sequences and Series',
+            'Straight Lines',
+            'Conic Sections',
+            'Introduction to Three Dimensional Geometry',
+            'Limits and Derivatives',
+            'Mathematical Reasoning',
+            'Statistics',
+            'Probability'
+        ],
+        '12': [
+            'Relations and Functions',
+            'Inverse Trigonometric Functions',
+            'Matrices',
+            'Determinants',
+            'Continuity and Differentiability',
+            'Applications of Derivatives',
+            'Integrals',
+            'Applications of Integrals',
+            'Differential Equations',
+            'Vector Algebra',
+            'Three Dimensional Geometry',
+            'Linear Programming',
+            'Probability'
+        ]
+    },
+    'Physics': {
+        '11': [
+            'Physical World',
+            'Units and Measurements',
+            'Motion in a Straight Line',
+            'Motion in a Plane',
+            'Laws of Motion',
+            'Work, Energy and Power',
+            'System of Particles and Rotational Motion',
+            'Gravitation',
+            'Mechanical Properties of Solids',
+            'Mechanical Properties of Fluids',
+            'Thermal Properties of Matter',
+            'Thermodynamics',
+            'Kinetic Theory',
+            'Oscillations',
+            'Waves'
+        ],
+        '12': [
+            'Electric Charges and Fields',
+            'Electrostatic Potential and Capacitance',
+            'Current Electricity',
+            'Moving Charges and Magnetism',
+            'Magnetism and Matter',
+            'Electromagnetic Induction',
+            'Alternating Current',
+            'Electromagnetic Waves',
+            'Ray Optics and Optical Instruments',
+            'Wave Optics',
+            'Dual Nature of Radiation and Matter',
+            'Atoms',
+            'Nuclei',
+            'Semiconductor Electronics'
+        ]
+    },
+    'Chemistry': {
+        '11': [
+            'Some Basic Concepts of Chemistry',
+            'Structure of Atom',
+            'Classification of Elements and Periodicity in Properties',
+            'Chemical Bonding and Molecular Structure',
+            'States of Matter',
+            'Thermodynamics',
+            'Equilibrium',
+            'Redox Reactions',
+            'Hydrogen',
+            'The s-Block Elements',
+            'The p-Block Elements',
+            'Organic Chemistry - Some Basic Principles and Techniques',
+            'Hydrocarbons',
+            'Environmental Chemistry'
+        ],
+        '12': [
+            'The Solid State',
+            'Solutions',
+            'Electrochemistry',
+            'Chemical Kinetics',
+            'Surface Chemistry',
+            'General Principles and Processes of Isolation of Elements',
+            'The p-Block Elements',
+            'The d and f Block Elements',
+            'Coordination Compounds',
+            'Haloalkanes and Haloarenes',
+            'Alcohols, Phenols and Ethers',
+            'Aldehydes, Ketones and Carboxylic Acids',
+            'Amines',
+            'Biomolecules',
+            'Polymers',
+            'Chemistry in Everyday Life'
+        ]
+    },
+    'Biology': {
+        '11': [
+            'The Living World',
+            'Biological Classification',
+            'Plant Kingdom',
+            'Animal Kingdom',
+            'Morphology of Flowering Plants',
+            'Anatomy of Flowering Plants',
+            'Structural Organisation in Animals',
+            'Cell: The Unit of Life',
+            'Biomolecules',
+            'Cell Cycle and Cell Division',
+            'Transport in Plants',
+            'Mineral Nutrition',
+            'Photosynthesis in Higher Plants',
+            'Respiration in Plants',
+            'Plant Growth and Development',
+            'Digestion and Absorption',
+            'Breathing and Exchange of Gases',
+            'Body Fluids and Circulation',
+            'Excretory Products and their Elimination',
+            'Locomotion and Movement',
+            'Neural Control and Coordination',
+            'Chemical Coordination and Integration'
+        ],
+        '12': [
+            'Reproduction in Organisms',
+            'Sexual Reproduction in Flowering Plants',
+            'Human Reproduction',
+            'Reproductive Health',
+            'Principles of Inheritance and Variation',
+            'Molecular Basis of Inheritance',
+            'Evolution',
+            'Human Health and Disease',
+            'Strategies for Enhancement in Food Production',
+            'Microbes in Human Welfare',
+            'Biotechnology: Principles and Processes',
+            'Biotechnology and its Applications',
+            'Organisms and Populations',
+            'Ecosystem',
+            'Biodiversity and Conservation',
+            'Environmental Issues'
+        ]
+    }
+};
+
+// Subject dropdown population
+function populateSubjects() {
+    console.log('populateSubjects called');
+    const standardSelect = document.getElementById('standard');
+    const subjectSelect = document.getElementById('subject');
+    const chapterSelect = document.getElementById('chapter');
+
+    console.log('standardSelect:', standardSelect);
+    console.log('subjectSelect:', subjectSelect);
+
+    if (!standardSelect || !subjectSelect) {
+        console.log('Elements not found');
+        return;
+    }
+
+    const selectedStandard = standardSelect.value;
+    console.log('selectedStandard:', selectedStandard);
+
+    // Clear existing options
+    subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+    if (chapterSelect) {
+        chapterSelect.innerHTML = '<option value="">Select Chapter</option>';
+    }
+
+    if (selectedStandard) {
+        console.log('Using fallback data for standard:', selectedStandard);
+        // Use fallback data directly for now
+        populateSubjectsFallback(selectedStandard);
+
+        // Try to fetch subjects from server (but don't wait for it)
+        fetch(`<?= site_url('staff/getSubjects') ?>?standard=${selectedStandard}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('Server response:', data);
+                if (data.success && data.subjects.length > 0) {
+                    // Clear and repopulate with server data
+                    subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+                    data.subjects.forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject.name;
+                        option.textContent = subject.name;
+                        subjectSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching subjects:', error);
+            });
+    }
+}
+
+// Fallback subject population
+function populateSubjectsFallback(selectedStandard) {
+    console.log('populateSubjectsFallback called with:', selectedStandard);
+    const subjectSelect = document.getElementById('subject');
+
+    if (selectedStandard && subjectsByStandard[selectedStandard]) {
+        console.log('Available subjects:', subjectsByStandard[selectedStandard]);
+        subjectsByStandard[selectedStandard].forEach(subject => {
+            const option = document.createElement('option');
+            option.value = subject;
+            option.textContent = subject;
+            subjectSelect.appendChild(option);
+            console.log('Added subject:', subject);
+        });
+    } else {
+        console.log('No subjects found for standard:', selectedStandard);
+    }
+}
+
+// Chapter dropdown population
+function populateChapters() {
+    console.log('populateChapters called');
+    const standardSelect = document.getElementById('standard');
+    const subjectSelect = document.getElementById('subject');
+    const chapterSelect = document.getElementById('chapter');
+
+    if (!standardSelect || !subjectSelect || !chapterSelect) {
+        console.log('Elements not found');
+        return;
+    }
+
+    const selectedStandard = standardSelect.value;
+    const selectedSubject = subjectSelect.value;
+
+    console.log('selectedStandard:', selectedStandard);
+    console.log('selectedSubject:', selectedSubject);
+
+    // Clear existing options
+    chapterSelect.innerHTML = '<option value="">Select Chapter</option>';
+
+    if (selectedStandard && selectedSubject) {
+        // Check if we have chapter data for this subject and standard
+        if (chaptersBySubject[selectedSubject] && chaptersBySubject[selectedSubject][selectedStandard]) {
+            const chapters = chaptersBySubject[selectedSubject][selectedStandard];
+            console.log('Available chapters:', chapters);
+
+            chapters.forEach(chapter => {
+                const option = document.createElement('option');
+                option.value = chapter;
+                option.textContent = chapter;
+                chapterSelect.appendChild(option);
+                console.log('Added chapter:', chapter);
+            });
+        } else {
+            console.log('No chapters found for subject:', selectedSubject, 'standard:', selectedStandard);
+            // Add a generic option to indicate no specific chapters available
+            const option = document.createElement('option');
+            option.value = 'general';
+            option.textContent = 'General Topics';
+            chapterSelect.appendChild(option);
+        }
+    }
+}
+
+// Question type change handler
+function handleQuestionTypeChange() {
+    const questionType = document.getElementById('question_type');
+    const mcqOptions = document.getElementById('mcq-options');
+    const answerSection = document.getElementById('answer-section');
+
+    if (!questionType || !mcqOptions || !answerSection) return;
+
+    if (questionType.value === 'multiple_choice') {
+        mcqOptions.classList.remove('hidden');
+        answerSection.classList.add('hidden');
+        document.getElementById('answer').required = false;
+    } else {
+        mcqOptions.classList.add('hidden');
+        answerSection.classList.remove('hidden');
+        document.getElementById('answer').required = true;
+    }
+}
+
+// Form submission
+function submitQuestion() {
+    const form = document.getElementById('questionForm');
+    const formData = new FormData(form);
+    const editId = form.getAttribute('data-edit-id');
+
+    console.log('submitQuestion called');
+    console.log('editId:', editId);
+    console.log('Form data:', Object.fromEntries(formData));
+
+    // Debug chapter and topic fields specifically
+    console.log('Chapter:', formData.get('chapter'));
+    console.log('Chapter Name:', formData.get('chapter_name'));
+    console.log('Topic Name:', formData.get('topic_name'));
+
+    // Additional debugging for form fields
+    const chapterSelect = document.getElementById('chapter');
+    const chapterNameInput = document.getElementById('chapter_name');
+    const topicNameInput = document.getElementById('topic_name');
+
+    console.log('Chapter select element:', chapterSelect);
+    console.log('Chapter select value:', chapterSelect ? chapterSelect.value : 'null');
+    console.log('Chapter name input:', chapterNameInput);
+    console.log('Chapter name value:', chapterNameInput ? chapterNameInput.value : 'null');
+    console.log('Topic name input:', topicNameInput);
+    console.log('Topic name value:', topicNameInput ? topicNameInput.value : 'null');
+
+    // Add validation here
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    // Determine if this is create or update
+    const isEdit = editId && editId !== 'null' && editId !== '';
+
+    console.log('isEdit:', isEdit);
+
+    let url, method;
+    if (isEdit) {
+        url = `<?= site_url('staff/updateQuestion') ?>/${editId}`;
+        method = 'POST';
+        formData.append('_method', 'PUT');
+        console.log('Update URL:', url);
+    } else {
+        url = '<?= site_url('staff/createQuestion') ?>';
+        method = 'POST';
+        console.log('Create URL:', url);
+    }
+
+    // Submit to server
+    fetch(url, {
+        method: method,
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const message = isEdit ? 'Question updated successfully!' : 'Question submitted successfully for review!';
+            alert(message);
+
+            // Reset form and clear edit mode
+            form.reset();
+            form.removeAttribute('data-edit-id');
+
+            // Reset form title
+            const formTitle = document.querySelector('#create-question-section h3');
+            if (formTitle) {
+                formTitle.textContent = 'Create New Question - Tamil Nadu SSLC/HSC Format';
+            }
+
+            // Reset button texts
+            const submitBtn = document.querySelector('#questionForm button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Submit for Review';
+            }
+
+            const draftBtn = document.querySelector('button[onclick="saveAsDraft()"]');
+            if (draftBtn) {
+                draftBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save as Draft';
+            }
+
+            showSection('dashboard');
+            // Refresh stats
+            location.reload();
+        } else {
+            if (data.errors) {
+                let errorMsg = 'Validation errors:\n';
+                for (let field in data.errors) {
+                    errorMsg += `- ${data.errors[field]}\n`;
+                }
+                alert(errorMsg);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while submitting the question.');
+    });
+}
+
+// Save as draft
+function saveAsDraft() {
+    const form = document.getElementById('questionForm');
+    const formData = new FormData(form);
+    const editId = form.getAttribute('data-edit-id');
+
+    // Determine if this is create or update
+    const isEdit = editId && editId !== 'null';
+    const url = isEdit ?
+        `<?= site_url('staff/updateQuestion') ?>/${editId}` :
+        '<?= site_url('staff/saveDraft') ?>';
+
+    // For edit mode, add method and ensure status is draft
+    if (isEdit) {
+        formData.append('_method', 'PUT');
+    }
+    // Always set status to draft for this function
+    formData.append('status', 'draft');
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const message = isEdit ? 'Question changes saved!' : 'Question saved as draft!';
+            alert(message);
+
+            // If this was a new draft, we might get an ID back
+            if (!isEdit && data.question_id) {
+                form.setAttribute('data-edit-id', data.question_id);
+            }
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the draft.');
+    });
+}
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing dashboard');
+
+    // Show dashboard section by default
+    showSection('dashboard');
+
+    // Add event listeners
+    const standardSelect = document.getElementById('standard');
+    console.log('Standard select element:', standardSelect);
+    if (standardSelect) {
+        standardSelect.addEventListener('change', populateSubjects);
+        console.log('Event listener added to standard select');
+    } else {
+        console.log('Standard select element not found');
+    }
+
+    const questionTypeSelect = document.getElementById('question_type');
+    if (questionTypeSelect) {
+        questionTypeSelect.addEventListener('change', handleQuestionTypeChange);
+    }
+
+    const questionForm = document.getElementById('questionForm');
+    if (questionForm) {
+        questionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitQuestion();
+        });
+    }
+});
+
+// Load subjects with question counts
+function loadSubjectsWithCounts() {
+    const subjectsGrid = document.getElementById('subjects-grid');
+
+    // Show loading
+    subjectsGrid.innerHTML = `
+        <div class="col-span-full text-center py-8 text-gray-500">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Loading subjects...
+        </div>
+    `;
+
+    fetch('<?= site_url('staff/getSubjectsWithCounts') ?>', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.subjects.length === 0) {
+                subjectsGrid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <i class="fas fa-book text-6xl"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-gray-600 mb-2">No Questions Created Yet</h4>
+                        <p class="text-gray-500 mb-4">Start creating questions to see your subjects here</p>
+                        <button onclick="showSection('create-question')" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                            <i class="fas fa-plus mr-2"></i>Create Your First Question
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            data.subjects.forEach(subject => {
+                const subjectIcon = getSubjectIcon(subject.subject);
+                const subjectColor = getSubjectColor(subject.subject);
+
+                html += `
+                    <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition duration-200">
+                        <div class="flex items-center mb-4">
+                            <i class="${subjectIcon} ${subjectColor} text-2xl mr-3"></i>
+                            <h4 class="font-semibold text-gray-800 text-lg">${subject.subject}</h4>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="text-center p-2 bg-blue-50 rounded">
+                                <div class="text-2xl font-bold text-blue-600">${subject.question_count}</div>
+                                <div class="text-xs text-blue-600">Total</div>
+                            </div>
+                            <div class="text-center p-2 bg-green-50 rounded">
+                                <div class="text-2xl font-bold text-green-600">${subject.approved_count}</div>
+                                <div class="text-xs text-green-600">Approved</div>
+                            </div>
+                            <div class="text-center p-2 bg-yellow-50 rounded">
+                                <div class="text-2xl font-bold text-yellow-600">${subject.pending_count}</div>
+                                <div class="text-xs text-yellow-600">Pending</div>
+                            </div>
+                            <div class="text-center p-2 bg-red-50 rounded">
+                                <div class="text-2xl font-bold text-red-600">${subject.rejected_count}</div>
+                                <div class="text-xs text-red-600">Rejected</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button onclick="showSubjectQuestions('${subject.subject}')" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-eye mr-2"></i>View Questions
+                            </button>
+                            <button onclick="createQuestionForSubject('${subject.subject}')" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-plus mr-2"></i>Create Question
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            subjectsGrid.innerHTML = html;
+        } else {
+            subjectsGrid.innerHTML = `
+                <div class="col-span-full text-center py-8 text-red-500">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Error loading subjects
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        subjectsGrid.innerHTML = `
+            <div class="col-span-full text-center py-8 text-red-500">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Error loading subjects
+            </div>
+        `;
+    });
+}
+
+// Helper functions for subject display
+function getSubjectIcon(subject) {
+    const icons = {
+        'Mathematics': 'fas fa-calculator',
+        'Physics': 'fas fa-atom',
+        'Chemistry': 'fas fa-flask',
+        'Biology': 'fas fa-dna',
+        'Tamil': 'fas fa-language',
+        'English': 'fas fa-book-open',
+        'Science': 'fas fa-microscope',
+        'Social Science': 'fas fa-globe',
+        'Computer Science': 'fas fa-laptop-code',
+        'Accountancy': 'fas fa-chart-line',
+        'Business Studies': 'fas fa-briefcase',
+        'Economics': 'fas fa-coins'
+    };
+    return icons[subject] || 'fas fa-book';
+}
+
+function getSubjectColor(subject) {
+    const colors = {
+        'Mathematics': 'text-blue-600',
+        'Physics': 'text-purple-600',
+        'Chemistry': 'text-green-600',
+        'Biology': 'text-emerald-600',
+        'Tamil': 'text-red-600',
+        'English': 'text-indigo-600',
+        'Science': 'text-teal-600',
+        'Social Science': 'text-orange-600',
+        'Computer Science': 'text-gray-600',
+        'Accountancy': 'text-yellow-600',
+        'Business Studies': 'text-pink-600',
+        'Economics': 'text-cyan-600'
+    };
+    return colors[subject] || 'text-gray-600';
+}
+
+// Load questions for My Questions section
+function loadQuestions() {
+    const tableBody = document.getElementById('questions-table-body');
+    if (!tableBody) return;
+
+    // Show loading
+    tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4">Loading questions...</td></tr>';
+
+    fetch('<?= site_url('staff/getQuestions') ?>', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Store all questions globally for filtering
+            allQuestions = data.questions;
+            filteredQuestions = [...allQuestions];
+
+            // Populate subject filter dropdown
+            populateSubjectFilter(allQuestions);
+
+            // Update filter count
+            updateFilterResultsCount();
+
+            if (data.questions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-gray-500">No questions found</td></tr>';
+                return;
+            }
+
+            displayQuestions(data.questions);
+        } else {
+            tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-red-500">Error loading questions</td></tr>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-red-500">Error loading questions</td></tr>';
+    });
+}
+
+// Display questions in table
+function displayQuestions(questions) {
+    const tableBody = document.getElementById('questions-table-body');
+    if (!tableBody) return;
+
+    if (questions.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-gray-500">No questions found</td></tr>';
+        return;
+    }
+
+    let html = '';
+    questions.forEach(question => {
+        const statusClass = getStatusClass(question.status);
+        const statusText = getStatusText(question.status);
+        const questionText = question.question_text.length > 50 ?
+                           question.question_text.substring(0, 50) + '...' :
+                           question.question_text;
+
+        // Determine available actions based on status
+        let actionsHtml = '';
+
+        // Edit button - only for draft and rejected questions
+        if (question.status === 'draft' || question.status === 'rejected') {
+            actionsHtml += `<button class="text-blue-600 hover:underline mr-2" onclick="editQuestion(${question.id})" title="Edit Question">
+                <i class="fas fa-edit mr-1"></i>Edit
+            </button>`;
+        }
+
+        // Delete button - only for draft and rejected questions
+        if (question.status === 'draft' || question.status === 'rejected') {
+            actionsHtml += `<button class="text-red-600 hover:underline mr-2" onclick="deleteQuestion(${question.id})" title="Delete Question">
+                <i class="fas fa-trash mr-1"></i>Delete
+            </button>`;
+        }
+
+        // View button - for all questions
+        actionsHtml += `<button class="text-gray-600 hover:underline" onclick="viewQuestion(${question.id})" title="View Details">
+            <i class="fas fa-eye mr-1"></i>View
+        </button>`;
+
+        // If no actions available, show status message
+        if (!actionsHtml.trim()) {
+            if (question.status === 'pending') {
+                actionsHtml = '<span class="text-gray-500 text-sm">Under Review</span>';
+            } else if (question.status === 'approved') {
+                actionsHtml = '<span class="text-green-600 text-sm"><i class="fas fa-check mr-1"></i>Approved</span>';
+            }
+        }
+
+        // Format chapter display
+        let chapterDisplay = '-';
+        if (question.chapter || question.chapter_name) {
+            if (question.chapter && question.chapter !== 'general') {
+                chapterDisplay = question.chapter;
+            } else if (question.chapter_name) {
+                chapterDisplay = question.chapter_name;
+            }
+        }
+
+        // Format topic display
+        let topicDisplay = question.topic_name || '-';
+
+        html += `
+            <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4" title="${question.question_text}">${questionText}</td>
+                <td class="px-6 py-4">
+                    <span class="font-medium">${question.subject}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${chapterDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.chapter_name || question.chapter || 'No chapter specified'}">${chapterDisplay}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${topicDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.topic_name || 'No topic specified'}">${topicDisplay}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-blue-600">Std ${question.standard}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm">${getQuestionTypeText(question.question_type)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="font-medium text-green-600">${question.marks}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="${statusClass}">${statusText}</span>
+                    ${question.admin_feedback ? `<br><small class="text-gray-500 italic">"${question.admin_feedback}"</small>` : ''}
+                </td>
+                <td class="px-6 py-4">
+                    ${actionsHtml}
+                </td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = html;
+}
+
+// Helper functions for question display
+function getStatusClass(status) {
+    switch(status) {
+        case 'approved': return 'bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded';
+        case 'pending': return 'bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded';
+        case 'rejected': return 'bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded';
+        case 'draft': return 'bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded';
+        default: return 'bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded';
+    }
+}
+
+function getStatusText(status) {
+    switch(status) {
+        case 'approved': return 'Approved';
+        case 'pending': return 'Pending';
+        case 'rejected': return 'Rejected';
+        case 'draft': return 'Draft';
+        default: return status;
+    }
+}
+
+function getQuestionTypeText(type) {
+    switch(type) {
+        case 'multiple_choice': return 'MCQ';
+        case 'short_answer': return 'Short Answer';
+        case 'long_answer': return 'Long Answer';
+        case 'essay': return 'Essay';
+        default: return type;
+    }
+}
+
+// Edit question function
+function editQuestion(id) {
+    // Fetch question details and populate the form
+    fetch(`<?= site_url('staff/getQuestionDetails') ?>/${id}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const question = data.question;
+
+            // Switch to create question section
+            showSection('create-question');
+
+            // Wait for section to be visible, then populate form
+            setTimeout(() => {
+                populateEditForm(question);
+            }, 200);
+        } else {
+            alert('Error loading question: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error loading question for editing');
+    });
+}
+
+// Populate form with question data for editing
+function populateEditForm(question) {
+    // Set form to edit mode
+    const form = document.getElementById('questionForm');
+    form.setAttribute('data-edit-id', question.id);
+
+    // Update form title
+    const formTitle = document.querySelector('#create-question-section h3');
+    if (formTitle) {
+        formTitle.textContent = 'Edit Question - Tamil Nadu SSLC/HSC Format';
+    }
+
+    // Populate form fields
+    document.getElementById('standard').value = question.standard;
+
+    // Trigger subject population and then set subject
+    populateSubjects();
+    setTimeout(() => {
+        document.getElementById('subject').value = question.subject;
+
+        // Trigger chapter population and then set chapter
+        populateChapters();
+        setTimeout(() => {
+            if (question.chapter) {
+                document.getElementById('chapter').value = question.chapter;
+            }
+            if (question.chapter_name) {
+                document.getElementById('chapter_name').value = question.chapter_name;
+            }
+            if (question.topic_name) {
+                document.getElementById('topic_name').value = question.topic_name;
+            }
+        }, 300);
+    }, 500);
+
+    document.getElementById('question_type').value = question.question_type;
+    document.getElementById('difficulty').value = question.difficulty;
+    document.getElementById('marks').value = question.marks;
+    document.getElementById('question_text').value = question.question_text;
+    document.getElementById('answer').value = question.answer || '';
+
+    // Handle MCQ options if applicable
+    if (question.question_type === 'multiple_choice' && question.options) {
+        const options = JSON.parse(question.options);
+        document.querySelector('input[name="option_a"]').value = options.option_a || '';
+        document.querySelector('input[name="option_b"]').value = options.option_b || '';
+        document.querySelector('input[name="option_c"]').value = options.option_c || '';
+        document.querySelector('input[name="option_d"]').value = options.option_d || '';
+
+        // Set correct answer
+        if (question.correct_answer) {
+            document.querySelector(`input[name="correct_answer"][value="${question.correct_answer}"]`).checked = true;
+        }
+    }
+
+    // Trigger question type change to show/hide appropriate sections
+    handleQuestionTypeChange();
+
+    // Update submit button text
+    const submitBtn = document.querySelector('#questionForm button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Update Question';
+    }
+
+    // Update draft button text
+    const draftBtn = document.querySelector('button[onclick="saveAsDraft()"]');
+    if (draftBtn) {
+        draftBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save Changes';
+    }
+}
+
+// View question function
+function viewQuestion(id) {
+    fetch(`<?= site_url('staff/getQuestionDetails') ?>/${id}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showQuestionViewModal(data.question);
+        } else {
+            alert('Error loading question: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error loading question details');
+    });
+}
+
+// Delete question function
+function deleteQuestion(id) {
+    if (confirm('Are you sure you want to delete this question? This action cannot be undone.')) {
+        fetch(`<?= site_url('staff/deleteQuestion') ?>/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Question deleted successfully!');
+                loadQuestions(); // Refresh the questions list
+            } else {
+                alert('Error deleting question: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting question');
+        });
+    }
+}
+
+// Initialize create question form
+function initializeCreateQuestionForm() {
+    console.log('Initializing create question form');
+
+    const standardSelect = document.getElementById('standard');
+    const subjectSelect = document.getElementById('subject');
+    const questionTypeSelect = document.getElementById('question_type');
+    const questionForm = document.getElementById('questionForm');
+
+    console.log('Form elements:', {standardSelect, subjectSelect, questionTypeSelect, questionForm});
+
+    // Add event listeners if not already added
+    if (standardSelect && !standardSelect.hasAttribute('data-listener-added')) {
+        standardSelect.addEventListener('change', populateSubjects);
+        standardSelect.setAttribute('data-listener-added', 'true');
+        console.log('Standard select listener added');
+    }
+
+    if (subjectSelect && !subjectSelect.hasAttribute('data-listener-added')) {
+        subjectSelect.addEventListener('change', populateChapters);
+        subjectSelect.setAttribute('data-listener-added', 'true');
+        console.log('Subject select listener added');
+    }
+
+    if (questionTypeSelect && !questionTypeSelect.hasAttribute('data-listener-added')) {
+        questionTypeSelect.addEventListener('change', handleQuestionTypeChange);
+        questionTypeSelect.setAttribute('data-listener-added', 'true');
+        console.log('Question type listener added');
+    }
+
+    if (questionForm && !questionForm.hasAttribute('data-listener-added')) {
+        questionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitQuestion();
+        });
+        questionForm.setAttribute('data-listener-added', 'true');
+        console.log('Form submit listener added');
+    }
+}
+
+// Show question view modal
+function showQuestionViewModal(question) {
+    document.getElementById('view-subject').textContent = question.subject;
+    document.getElementById('view-standard').textContent = question.standard;
+    document.getElementById('view-chapter').textContent = question.chapter || 'Not specified';
+    document.getElementById('view-topic').textContent = question.topic_name || 'Not specified';
+    document.getElementById('view-type').textContent = getQuestionTypeText(question.question_type);
+    document.getElementById('view-marks').textContent = question.marks;
+    document.getElementById('view-question-text').textContent = question.question_text;
+    document.getElementById('view-answer').textContent = question.answer || 'No answer provided';
+
+    // Handle status
+    const statusClass = getStatusClass(question.status);
+    const statusText = getStatusText(question.status);
+    document.getElementById('view-status').innerHTML = `<span class="${statusClass}">${statusText}</span>`;
+
+    // Handle MCQ options
+    const optionsDiv = document.getElementById('view-options');
+    const optionsList = document.getElementById('view-options-list');
+
+    if (question.question_type === 'multiple_choice' && question.options) {
+        const options = JSON.parse(question.options);
+        let optionsHtml = '';
+
+        ['A', 'B', 'C', 'D'].forEach(letter => {
+            if (options[`option_${letter.toLowerCase()}`]) {
+                const isCorrect = question.correct_answer === letter;
+                optionsHtml += `
+                    <div class="flex items-center ${isCorrect ? 'bg-green-50 border border-green-200 rounded p-2' : 'p-2'}">
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs mr-3">${letter}</span>
+                        <span class="text-gray-800">${options[`option_${letter.toLowerCase()}`]}</span>
+                        ${isCorrect ? '<i class="fas fa-check text-green-600 ml-auto"></i>' : ''}
+                    </div>
+                `;
+            }
+        });
+
+        optionsList.innerHTML = optionsHtml;
+        optionsDiv.classList.remove('hidden');
+    } else {
+        optionsDiv.classList.add('hidden');
+    }
+
+    // Handle admin feedback
+    const feedbackDiv = document.getElementById('view-feedback');
+    const feedbackText = document.getElementById('view-feedback-text');
+
+    if (question.admin_feedback) {
+        feedbackText.textContent = question.admin_feedback;
+        feedbackDiv.classList.remove('hidden');
+    } else {
+        feedbackDiv.classList.add('hidden');
+    }
+
+    // Show modal
+    document.getElementById('questionViewModal').classList.remove('hidden');
+}
+
+// Hide question view modal
+function hideQuestionViewModal() {
+    document.getElementById('questionViewModal').classList.add('hidden');
+}
+
+// Cancel edit and reset form
+function cancelEdit() {
+    const form = document.getElementById('questionForm');
+
+    // Reset form
+    form.reset();
+    form.removeAttribute('data-edit-id');
+
+    // Reset form title
+    const formTitle = document.querySelector('#create-question-section h3');
+    if (formTitle) {
+        formTitle.textContent = 'Create New Question - Tamil Nadu SSLC/HSC Format';
+    }
+
+    // Reset button texts
+    const submitBtn = document.querySelector('#questionForm button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.innerHTML = 'Submit for Review';
+    }
+
+    const draftBtn = document.querySelector('button[onclick="saveAsDraft()"]');
+    if (draftBtn) {
+        draftBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save as Draft';
+    }
+
+    // Hide MCQ options and show answer section
+    const mcqOptions = document.getElementById('mcq-options');
+    const answerSection = document.getElementById('answer-section');
+    if (mcqOptions) mcqOptions.classList.add('hidden');
+    if (answerSection) answerSection.classList.remove('hidden');
+
+    // Go back to dashboard
+    showSection('dashboard');
+}
+
+// Show subject questions modal
+function showSubjectQuestions(subject) {
+    document.getElementById('subject-modal-title').textContent = `${subject} Questions`;
+    document.getElementById('subjectQuestionsModal').classList.remove('hidden');
+
+    // Load questions for this subject
+    fetch(`<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update statistics
+            const stats = calculateSubjectStats(data.questions);
+            updateSubjectStats(stats);
+
+            // Update questions table
+            updateSubjectQuestionsTable(data.questions);
+        } else {
+            alert('Error loading questions: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error loading questions');
+    });
+}
+
+// Hide subject questions modal
+function hideSubjectQuestionsModal() {
+    document.getElementById('subjectQuestionsModal').classList.add('hidden');
+}
+
+// Calculate subject statistics
+function calculateSubjectStats(questions) {
+    return {
+        total: questions.length,
+        approved: questions.filter(q => q.status === 'approved').length,
+        pending: questions.filter(q => q.status === 'pending').length,
+        rejected: questions.filter(q => q.status === 'rejected').length,
+        draft: questions.filter(q => q.status === 'draft').length
+    };
+}
+
+// Update subject statistics display
+function updateSubjectStats(stats) {
+    const statsContainer = document.getElementById('subject-stats');
+    statsContainer.innerHTML = `
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+            <div class="text-3xl font-bold text-blue-600">${stats.total}</div>
+            <div class="text-sm text-blue-600">Total Questions</div>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-lg">
+            <div class="text-3xl font-bold text-green-600">${stats.approved}</div>
+            <div class="text-sm text-green-600">Approved</div>
+        </div>
+        <div class="text-center p-4 bg-yellow-50 rounded-lg">
+            <div class="text-3xl font-bold text-yellow-600">${stats.pending}</div>
+            <div class="text-sm text-yellow-600">Pending</div>
+        </div>
+        <div class="text-center p-4 bg-red-50 rounded-lg">
+            <div class="text-3xl font-bold text-red-600">${stats.rejected}</div>
+            <div class="text-sm text-red-600">Rejected</div>
+        </div>
+    `;
+}
+
+// Update subject questions table
+function updateSubjectQuestionsTable(questions) {
+    const tableBody = document.getElementById('subject-questions-table');
+
+    if (questions.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-500">No questions found</td></tr>';
+        return;
+    }
+
+    let html = '';
+    questions.forEach(question => {
+        const statusClass = getStatusClass(question.status);
+        const statusText = getStatusText(question.status);
+        const questionText = question.question_text.length > 50 ?
+                           question.question_text.substring(0, 50) + '...' :
+                           question.question_text;
+
+        // Format chapter display
+        let chapterDisplay = '-';
+        if (question.chapter || question.chapter_name) {
+            if (question.chapter && question.chapter !== 'general') {
+                chapterDisplay = question.chapter;
+            } else if (question.chapter_name) {
+                chapterDisplay = question.chapter_name;
+            }
+        }
+
+        // Format topic display
+        let topicDisplay = question.topic_name || '-';
+
+        // Determine available actions
+        let actionsHtml = '';
+        if (question.status === 'draft' || question.status === 'rejected') {
+            actionsHtml += `<button class="text-blue-600 hover:underline mr-2" onclick="editQuestion(${question.id}); hideSubjectQuestionsModal();" title="Edit">
+                <i class="fas fa-edit"></i>
+            </button>`;
+        }
+        actionsHtml += `<button class="text-gray-600 hover:underline" onclick="viewQuestion(${question.id}); hideSubjectQuestionsModal();" title="View">
+            <i class="fas fa-eye"></i>
+        </button>`;
+
+        html += `
+            <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4" title="${question.question_text}">${questionText}</td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${chapterDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.chapter_name || question.chapter || 'No chapter specified'}">${chapterDisplay}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm ${topicDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.topic_name || 'No topic specified'}">${topicDisplay}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm font-medium text-blue-600">Std ${question.standard}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm">${getQuestionTypeText(question.question_type)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="font-medium text-green-600">${question.marks}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="${statusClass}">${statusText}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-sm text-gray-500">${formatDate(question.created_at)}</span>
+                </td>
+                <td class="px-6 py-4">${actionsHtml}</td>
+            </tr>
+        `;
+    });
+
+    tableBody.innerHTML = html;
+}
+
+// Create question for specific subject
+function createQuestionForSubject(subject) {
+    showSection('create-question');
+
+    // Pre-select the subject when form is ready
+    setTimeout(() => {
+        const subjectSelect = document.getElementById('subject');
+        if (subjectSelect) {
+            // First populate subjects, then select
+            const standardSelect = document.getElementById('standard');
+            if (standardSelect.value) {
+                populateSubjects();
+                setTimeout(() => {
+                    subjectSelect.value = subject;
+                }, 500);
+            }
+        }
+    }, 200);
+}
+
+// Format date helper
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+// Test function
+function testSubjects() {
+    console.log('Test button clicked');
+    const standardSelect = document.getElementById('standard');
+    if (standardSelect) {
+        standardSelect.value = '10';
+        populateSubjects();
+    }
+}
+
+// Load detailed reports
+function loadDetailedReports() {
+    const reportsContent = document.getElementById('reports-content');
+
+    // Show loading
+    reportsContent.innerHTML = `
+        <div class="text-center py-8 text-gray-500">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Loading reports...
+        </div>
+    `;
+
+    fetch('<?= site_url('staff/getDetailedReports') ?>', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayDetailedReports(data.reports);
+        } else {
+            reportsContent.innerHTML = `
+                <div class="text-center py-8 text-red-500">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Error loading reports
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        reportsContent.innerHTML = `
+            <div class="text-center py-8 text-red-500">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Error loading reports
+            </div>
+        `;
+    });
+}
+
+// Display detailed reports
+function displayDetailedReports(reports) {
+    const reportsContent = document.getElementById('reports-content');
+
+    let html = `
+        <!-- Overall Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <div class="text-3xl font-bold text-blue-600">${reports.overall.total_questions || 0}</div>
+                <div class="text-sm text-blue-600">Total Questions</div>
+            </div>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+                <div class="text-3xl font-bold text-green-600">${reports.overall.approved_questions || 0}</div>
+                <div class="text-sm text-green-600">Approved</div>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+                <div class="text-3xl font-bold text-yellow-600">${reports.overall.pending_questions || 0}</div>
+                <div class="text-sm text-yellow-600">Pending</div>
+            </div>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                <div class="text-3xl font-bold text-red-600">${reports.overall.rejected_questions || 0}</div>
+                <div class="text-sm text-red-600">Rejected</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Subject-wise Statistics -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4">Subject-wise Breakdown</h4>
+                <div class="space-y-3">
+    `;
+
+    if (reports.subjects && reports.subjects.length > 0) {
+        reports.subjects.forEach(subject => {
+            const approvalRate = subject.total_questions > 0 ?
+                Math.round((subject.approved / subject.total_questions) * 100) : 0;
+
+            html += `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                    <div class="flex items-center">
+                        <i class="${getSubjectIcon(subject.subject)} ${getSubjectColor(subject.subject)} mr-3"></i>
+                        <span class="font-medium">${subject.subject}</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-medium">${subject.total_questions} questions</div>
+                        <div class="text-xs text-gray-500">${approvalRate}% approved</div>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        html += '<div class="text-center text-gray-500 py-4">No subjects data available</div>';
+    }
+
+    html += `
+                </div>
+            </div>
+
+            <!-- Question Types Distribution -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4">Question Types</h4>
+                <div class="space-y-3">
+    `;
+
+    if (reports.question_types && reports.question_types.length > 0) {
+        const totalQuestions = reports.question_types.reduce((sum, type) => sum + parseInt(type.count), 0);
+
+        reports.question_types.forEach(type => {
+            const percentage = totalQuestions > 0 ? Math.round((type.count / totalQuestions) * 100) : 0;
+            const typeText = getQuestionTypeText(type.question_type);
+
+            html += `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                    <span class="font-medium">${typeText}</span>
+                    <div class="text-right">
+                        <div class="text-sm font-medium">${type.count}</div>
+                        <div class="text-xs text-gray-500">${percentage}%</div>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        html += '<div class="text-center text-gray-500 py-4">No question types data available</div>';
+    }
+
+    html += `
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Statistics -->
+        <div class="mt-8 bg-white border border-gray-200 rounded-lg p-6">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4">Monthly Activity (Last 6 Months)</h4>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left">Month</th>
+                            <th class="px-4 py-3 text-center">Questions Created</th>
+                            <th class="px-4 py-3 text-center">Approved</th>
+                            <th class="px-4 py-3 text-center">Approval Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+
+    if (reports.monthly && reports.monthly.length > 0) {
+        reports.monthly.forEach(month => {
+            const approvalRate = month.questions_created > 0 ?
+                Math.round((month.approved / month.questions_created) * 100) : 0;
+            const monthName = new Date(month.month + '-01').toLocaleDateString('en-IN', {
+                year: 'numeric',
+                month: 'long'
+            });
+
+            html += `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium">${monthName}</td>
+                    <td class="px-4 py-3 text-center">${month.questions_created}</td>
+                    <td class="px-4 py-3 text-center text-green-600">${month.approved}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="px-2 py-1 rounded-full text-xs ${approvalRate >= 80 ? 'bg-green-100 text-green-800' : approvalRate >= 60 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                            ${approvalRate}%
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+    } else {
+        html += '<tr><td colspan="4" class="text-center py-4 text-gray-500">No monthly data available</td></tr>';
+    }
+
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    reportsContent.innerHTML = html;
+}
+
+// Load recent activities
+function loadRecentActivities() {
+    const activitiesList = document.getElementById('recent-activities-list');
+
+    activitiesList.innerHTML = `
+        <div class="text-center py-4 text-gray-500">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Loading activities...
+        </div>
+    `;
+
+    fetch('<?= site_url('staff/getRecentActivities') ?>')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayRecentActivities(data.activities);
+            } else {
+                activitiesList.innerHTML = `
+                    <div class="text-center py-4 text-red-500">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Failed to load activities
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading activities:', error);
+            activitiesList.innerHTML = `
+                <div class="text-center py-4 text-red-500">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Error loading activities
+                </div>
+            `;
+        });
+}
+
+// Display recent activities
+function displayRecentActivities(activities) {
+    const activitiesList = document.getElementById('recent-activities-list');
+
+    if (activities.length === 0) {
+        activitiesList.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-history text-4xl mb-4"></i>
+                <p class="text-lg font-medium">No recent activities</p>
+                <p class="text-sm">Start creating questions to see your activities here</p>
+            </div>
+        `;
+        return;
+    }
+
+    const activitiesHtml = activities.map(activity => {
+        const colorClasses = {
+            'gray': 'bg-gray-50 border-gray-200',
+            'yellow': 'bg-yellow-50 border-yellow-200',
+            'green': 'bg-green-50 border-green-200',
+            'red': 'bg-red-50 border-red-200',
+            'blue': 'bg-blue-50 border-blue-200'
+        };
+
+        const iconColorClasses = {
+            'gray': 'text-gray-600 bg-gray-100',
+            'yellow': 'text-yellow-600 bg-yellow-100',
+            'green': 'text-green-600 bg-green-100',
+            'red': 'text-red-600 bg-red-100',
+            'blue': 'text-blue-600 bg-blue-100'
+        };
+
+        return `
+            <div class="flex items-start p-3 ${colorClasses[activity.color]} rounded-lg border">
+                <div class="w-8 h-8 ${iconColorClasses[activity.color]} rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                    <i class="${activity.icon} text-sm"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-800">${activity.message}</p>
+                    <p class="text-xs text-gray-500 mt-1">${activity.time_ago}</p>
+                    ${activity.feedback ? `<p class="text-xs text-red-600 mt-1 italic">"${activity.feedback}"</p>` : ''}
+                    <p class="text-xs text-gray-400 mt-1 truncate">${activity.question_text}</p>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    activitiesList.innerHTML = `<div class="space-y-3">${activitiesHtml}</div>`;
+}
+
+// Global variables for filtering
+let allQuestions = [];
+let filteredQuestions = [];
+
+// Apply filters to questions
+function applyFilters() {
+    const statusFilter = document.getElementById('filter-status').value;
+    const subjectFilter = document.getElementById('filter-subject').value;
+    const chapterFilter = document.getElementById('filter-chapter').value;
+    const typeFilter = document.getElementById('filter-type').value;
+    const topicFilter = document.getElementById('filter-topic').value.toLowerCase();
+    const searchFilter = document.getElementById('filter-search').value.toLowerCase();
+
+    filteredQuestions = allQuestions.filter(question => {
+        const matchesStatus = !statusFilter || question.status === statusFilter;
+        const matchesSubject = !subjectFilter || question.subject === subjectFilter;
+        const matchesType = !typeFilter || question.question_type === typeFilter;
+
+        // Chapter filter
+        const matchesChapter = !chapterFilter ||
+            question.chapter === chapterFilter ||
+            question.chapter_name === chapterFilter;
+
+        // Topic filter
+        const matchesTopic = !topicFilter ||
+            (question.topic_name && question.topic_name.toLowerCase().includes(topicFilter));
+
+        // Search filter (searches across question text, subject, chapter, and topic)
+        const matchesSearch = !searchFilter ||
+            question.question_text.toLowerCase().includes(searchFilter) ||
+            question.subject.toLowerCase().includes(searchFilter) ||
+            (question.chapter && question.chapter.toLowerCase().includes(searchFilter)) ||
+            (question.chapter_name && question.chapter_name.toLowerCase().includes(searchFilter)) ||
+            (question.topic_name && question.topic_name.toLowerCase().includes(searchFilter));
+
+        return matchesStatus && matchesSubject && matchesChapter && matchesType && matchesTopic && matchesSearch;
+    });
+
+    displayFilteredQuestions();
+    updateFilterResultsCount();
+    updateFilterIndicators();
+}
+
+// Clear all filters
+function clearFilters() {
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-subject').value = '';
+    document.getElementById('filter-chapter').value = '';
+    document.getElementById('filter-type').value = '';
+    document.getElementById('filter-topic').value = '';
+    document.getElementById('filter-search').value = '';
+
+    filteredQuestions = [...allQuestions];
+    displayFilteredQuestions();
+    updateFilterResultsCount();
+    updateFilterIndicators();
+}
+
+// Update filter results count
+function updateFilterResultsCount() {
+    const countElement = document.getElementById('filter-results-count');
+    if (countElement) {
+        countElement.textContent = filteredQuestions.length;
+    }
+}
+
+// Display filtered questions
+function displayFilteredQuestions() {
+    const questionsContainer = document.getElementById('questions-table-body');
+    if (!questionsContainer) return;
+
+    if (filteredQuestions.length === 0) {
+        questionsContainer.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center py-8 text-gray-500">
+                    <i class="fas fa-search text-2xl mb-2"></i>
+                    <p class="font-medium">No questions found</p>
+                    <p class="text-sm">Try adjusting your filters or search terms</p>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    // Use the existing displayQuestions function but with filtered data
+    displayQuestions(filteredQuestions);
+}
+
+// Populate subject filter dropdown
+function populateSubjectFilter(questions) {
+    const subjectFilter = document.getElementById('filter-subject');
+    if (!subjectFilter) return;
+
+    // Filter out test subjects and get unique subjects
+    const subjects = [...new Set(questions
+        .filter(q => q.subject && !q.subject.toLowerCase().includes('test'))
+        .map(q => q.subject))]
+        .sort();
+
+    // Clear existing options except "All Subjects"
+    subjectFilter.innerHTML = '<option value="">All Subjects</option>';
+
+    subjects.forEach(subject => {
+        const option = document.createElement('option');
+        option.value = subject;
+        option.textContent = subject;
+        subjectFilter.appendChild(option);
+    });
+
+    // Also populate chapter filter
+    populateChapterFilter(questions);
+}
+
+// Populate chapter filter dropdown
+function populateChapterFilter(questions) {
+    const chapterFilter = document.getElementById('filter-chapter');
+    if (!chapterFilter) return;
+
+    // Get unique chapters (both from chapter and chapter_name fields)
+    const chapters = new Set();
+    questions.forEach(q => {
+        if (q.chapter && q.chapter !== 'general') {
+            chapters.add(q.chapter);
+        }
+        if (q.chapter_name) {
+            chapters.add(q.chapter_name);
+        }
+    });
+
+    const sortedChapters = [...chapters].sort();
+
+    // Clear existing options except "All Chapters"
+    chapterFilter.innerHTML = '<option value="">All Chapters</option>';
+
+    sortedChapters.forEach(chapter => {
+        const option = document.createElement('option');
+        option.value = chapter;
+        option.textContent = chapter;
+        chapterFilter.appendChild(option);
+    });
+}
+
+// Update filter indicators
+function updateFilterIndicators() {
+    const indicators = document.getElementById('filter-active-indicators');
+    if (!indicators) return;
+
+    const activeFilters = [];
+
+    if (document.getElementById('filter-status').value) activeFilters.push('Status');
+    if (document.getElementById('filter-subject').value) activeFilters.push('Subject');
+    if (document.getElementById('filter-chapter').value) activeFilters.push('Chapter');
+    if (document.getElementById('filter-type').value) activeFilters.push('Type');
+    if (document.getElementById('filter-topic').value) activeFilters.push('Topic');
+    if (document.getElementById('filter-search').value) activeFilters.push('Search');
+
+    if (activeFilters.length > 0) {
+        indicators.innerHTML = `<span class="text-blue-600 text-xs">Filtered by: ${activeFilters.join(', ')}</span>`;
+    } else {
+        indicators.innerHTML = '';
+    }
+}
+
+// Notification System
+let notifications = [];
+
+// Toggle notifications dropdown
+function toggleNotifications() {
+    const dropdown = document.getElementById('notifications-dropdown');
+    const isVisible = dropdown.style.display !== 'none';
+
+    if (isVisible) {
+        dropdown.style.display = 'none';
+    } else {
+        dropdown.style.display = 'block';
+        loadNotifications();
+    }
+
+    // Close dropdown when clicking outside
+    if (!isVisible) {
+        document.addEventListener('click', closeNotificationsOnOutsideClick);
+    }
+}
+
+// Close notifications when clicking outside
+function closeNotificationsOnOutsideClick(event) {
+    const dropdown = document.getElementById('notifications-dropdown');
+    const button = document.getElementById('notification-btn');
+
+    if (!dropdown.contains(event.target) && !button.contains(event.target)) {
+        dropdown.style.display = 'none';
+        document.removeEventListener('click', closeNotificationsOnOutsideClick);
+    }
+}
+
+// Load notifications
+function loadNotifications() {
+    // Simulate notifications based on question status changes
+    const recentNotifications = [
+        {
+            id: 1,
+            type: 'approval',
+            message: 'Your Mathematics question has been approved',
+            time: '2 minutes ago',
+            read: false
+        },
+        {
+            id: 2,
+            type: 'rejection',
+            message: 'Your Science question needs revision',
+            time: '1 hour ago',
+            read: false
+        },
+        {
+            id: 3,
+            type: 'info',
+            message: 'New question submission guidelines available',
+            time: '2 hours ago',
+            read: true
+        }
+    ];
+
+    notifications = recentNotifications;
+    updateNotificationDisplay();
+}
+
+// Update notification display
+function updateNotificationDisplay() {
+    const countElement = document.getElementById('notification-count');
+    const listElement = document.getElementById('notifications-list');
+
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    // Update count badge
+    if (unreadCount > 0) {
+        countElement.textContent = unreadCount;
+        countElement.style.display = 'flex';
+    } else {
+        countElement.style.display = 'none';
+    }
+
+    // Update notifications list
+    if (notifications.length === 0) {
+        listElement.innerHTML = `
+            <div class="p-4 text-center text-gray-500">
+                <i class="fas fa-bell-slash text-2xl mb-2"></i>
+                <p>No new notifications</p>
+            </div>
+        `;
+    } else {
+        listElement.innerHTML = notifications.map(notification => `
+            <div class="p-3 border-b border-gray-100 hover:bg-gray-50 ${notification.read ? 'opacity-60' : ''}" onclick="markAsRead(${notification.id})">
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0">
+                        <i class="fas ${getNotificationIcon(notification.type)} text-${getNotificationColor(notification.type)}-500"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-gray-800 ${notification.read ? '' : 'font-medium'}">${notification.message}</p>
+                        <p class="text-xs text-gray-500 mt-1">${notification.time}</p>
+                    </div>
+                    ${!notification.read ? '<div class="w-2 h-2 bg-blue-500 rounded-full"></div>' : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+// Get notification icon based on type
+function getNotificationIcon(type) {
+    switch (type) {
+        case 'approval': return 'fa-check-circle';
+        case 'rejection': return 'fa-times-circle';
+        case 'info': return 'fa-info-circle';
+        default: return 'fa-bell';
+    }
+}
+
+// Get notification color based on type
+function getNotificationColor(type) {
+    switch (type) {
+        case 'approval': return 'green';
+        case 'rejection': return 'red';
+        case 'info': return 'blue';
+        default: return 'gray';
+    }
+}
+
+// Mark notification as read
+function markAsRead(notificationId) {
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+        notification.read = true;
+        updateNotificationDisplay();
+    }
+}
+
+// Mark all notifications as read
+function markAllAsRead() {
+    notifications.forEach(n => n.read = true);
+    updateNotificationDisplay();
+}
+
+// Initialize dashboard on page load
+document.addEventListener('DOMContentLoaded', function() {
+    showSection('dashboard');
+
+    // Load initial notifications
+    setTimeout(() => {
+        loadNotifications();
+    }, 1000);
+});
+</script>
+
+</body>
+</html>

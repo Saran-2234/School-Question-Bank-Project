@@ -6,12 +6,19 @@ use App\Controllers\BaseController;
 use App\Models\SchoolModel;
 use App\Models\UserModel;
 use App\Models\UserProfileModel;
+use App\Models\QuestionModel;
+use App\Models\UserRoleModel;
+use App\Services\EmailService;
 
 class SchoolAdmin extends BaseController
 {
     protected $schoolModel;
     protected $userModel;
     protected $userProfileModel;
+    protected $userRoleModel;
+    protected $emailService;
+    protected $questionModel;
+    protected $schoolId;
 
     public function __construct()
     {
@@ -19,6 +26,9 @@ class SchoolAdmin extends BaseController
         $this->schoolModel = new SchoolModel();
         $this->userModel = new UserModel();
         $this->userProfileModel = new UserProfileModel();
+        $this->userRoleModel = new UserRoleModel();
+        $this->emailService = new EmailService();
+        $this->questionModel = new QuestionModel();
     }
 
     public function dashboard()
@@ -63,28 +73,76 @@ class SchoolAdmin extends BaseController
     }
 
     /**
-     * Get basic dashboard statistics using only schools table
+     * Helper method to get and set school ID
+     */
+    private function getSchoolId()
+    {
+        if (!$this->schoolId) {
+            $this->schoolId = session()->get('school_id');
+
+            if (!$this->schoolId) {
+                // Try to get first active school as fallback
+                $school = $this->schoolModel->where('status', 'active')->first();
+                if ($school) {
+                    $this->schoolId = $school['id'];
+                    session()->set('school_id', $this->schoolId);
+                }
+            }
+        }
+
+        return $this->schoolId;
+    }
+
+    /**
+     * Check authentication and set school ID
+     */
+    private function checkAuth()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        if (!$this->getSchoolId()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'School information not found'
+            ]);
+        }
+
+        return null; // No error
+    }
+
+    /**
+     * Get dashboard statistics using questions table
      */
     private function getDashboardStats($school)
     {
-        // Since we only have schools table, let's create some basic stats
         $stats = [
-            'total_questions' => 0, // Will be dynamic when questions table exists
-            'pending_review' => 0,  // Will be dynamic when questions table exists
-            'active_users' => 1,    // At least current user
-            'success_rate' => 0     // Will be calculated when we have questions
+            'total_questions' => 0,
+            'pending_review' => 0,
+            'active_users' => 1,
+            'success_rate' => 0
         ];
 
-        // If school exists, we can show some basic info
         if ($school) {
-            // Count total schools (just for demo)
-            $totalSchools = $this->schoolModel->where('status', 'active')->countAllResults();
+            // Get real question statistics
+            $questionStats = $this->questionModel->getAdminStats($school['id']);
+            $stats = array_merge($stats, $questionStats);
 
-            // For now, let's use some placeholder values based on school data
-            $stats['total_questions'] = rand(100, 500); // Placeholder
-            $stats['pending_review'] = rand(1, 10);     // Placeholder
-            $stats['active_users'] = rand(10, 50);      // Placeholder
-            $stats['success_rate'] = rand(75, 95);      // Placeholder
+            // Get active users count
+            $stats['active_users'] = $this->userModel->where('school_id', $school['id'])
+                                                   ->where('status', 'active')
+                                                   ->where('is_deleted', 0)
+                                                   ->countAllResults();
+
+            // Calculate success rate (approved / total submitted)
+            $totalSubmitted = $stats['total_questions'];
+            if ($totalSubmitted > 0) {
+                $stats['success_rate'] = round(($stats['approved_questions'] / $totalSubmitted) * 100, 1);
+            }
         }
 
         return $stats;
@@ -157,11 +215,16 @@ class SchoolAdmin extends BaseController
                 ]);
             }
 
+            // Store plain password for email before hashing
+            $plainPassword = $this->request->getPost('password');
+            $userName = $this->request->getPost('name');
+            $userEmail = $this->request->getPost('email');
+
             $userData = [
                 'school_id' => $this->schoolId,
-                'name' => $this->request->getPost('name'),
-                'email' => $this->request->getPost('email'),
-                'password' => $this->request->getPost('password'),
+                'name' => $userName,
+                'email' => $userEmail,
+                'password' => $plainPassword, // Will be hashed by createUser method
                 'status' => 'active'
             ];
 
@@ -181,9 +244,34 @@ class SchoolAdmin extends BaseController
                     $this->userProfileModel->saveProfile($userId, $this->schoolId, $profileData);
                 }
 
+                // Get school information for email
+                $school = $this->schoolModel->find($this->schoolId);
+                $schoolName = $school ? $school['name'] : 'School Question Bank';
+
+                // Assign default role to user
+                $this->userRoleModel->assignDefaultRole($userId, $this->schoolId, 'Staff');
+
+                // Send welcome email
+                $emailSent = $this->emailService->sendWelcomeEmail(
+                    $userEmail,
+                    $userName,
+                    $plainPassword,
+                    $schoolName,
+                    $this->schoolId,
+                    $userId
+                );
+
+                // Log email status
+                if ($emailSent) {
+                    log_message('info', "Welcome email sent successfully to: {$userEmail}");
+                } else {
+                    log_message('error', "Failed to send welcome email to: {$userEmail}");
+                }
+
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => 'User added successfully'
+                    'message' => 'User added successfully' . ($emailSent ? ' and welcome email sent' : ' but email failed to send'),
+                    'email_sent' => $emailSent
                 ]);
             } else {
                 return $this->response->setJSON([
@@ -208,25 +296,53 @@ class SchoolAdmin extends BaseController
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
 
-        // Verify user belongs to this school
+        // Validate user ID
+        if (!is_numeric($userId) || $userId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid user ID'
+            ]);
+        }
+
+        // Verify user belongs to this school and is not already deleted
         $user = $this->userModel->where('id', $userId)
                                 ->where('school_id', $this->schoolId)
+                                ->where('is_deleted', 0)
                                 ->first();
 
         if (!$user) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'User not found'
+                'message' => 'User not found or already deleted'
             ]);
         }
 
+        // Log the deletion attempt
+        log_message('info', "Attempting to delete user ID: {$userId} by school admin ID: {$this->schoolId}");
+
         // Soft delete user
-        if ($this->userModel->softDelete($userId)) {
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'User deleted successfully'
-            ]);
+        $deleteResult = $this->userModel->softDelete($userId);
+
+        if ($deleteResult) {
+            // Verify the deletion was successful by checking the database
+            $deletedUser = $this->userModel->where('id', $userId)->first();
+
+            if ($deletedUser && $deletedUser['is_deleted'] == 1 && !empty($deletedUser['deleted_at'])) {
+                log_message('info', "Successfully deleted user ID: {$userId}. Deleted at: {$deletedUser['deleted_at']}");
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'User deleted successfully',
+                    'deleted_at' => $deletedUser['deleted_at']
+                ]);
+            } else {
+                log_message('error', "Delete operation returned true but user was not properly marked as deleted. User ID: {$userId}");
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Delete operation failed - user not properly marked as deleted'
+                ]);
+            }
         } else {
+            log_message('error', "Failed to delete user ID: {$userId}");
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Failed to delete user'
@@ -285,28 +401,343 @@ class SchoolAdmin extends BaseController
     }
 
     /**
-     * Check authentication and set school ID
+     * Restore deleted user
      */
-    private function checkAuth()
+    public function restoreUser($userId)
     {
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate user ID
+        if (!is_numeric($userId) || $userId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid user ID'
+            ]);
         }
 
-        // Get school ID from session
-        $this->schoolId = session()->get('school_id');
+        // Verify user belongs to this school and is deleted
+        $user = $this->userModel->where('id', $userId)
+                                ->where('school_id', $this->schoolId)
+                                ->where('is_deleted', 1)
+                                ->first();
 
-        if (!$this->schoolId) {
-            // Try to get first active school as fallback
-            $school = $this->schoolModel->where('status', 'active')->first();
-            if ($school) {
-                $this->schoolId = $school['id'];
-                session()->set('school_id', $this->schoolId);
-            } else {
-                return redirect()->to('/login/superadmin')->with('error', 'School information not found.');
+        if (!$user) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Deleted user not found'
+            ]);
+        }
+
+        // Restore user
+        if ($this->userModel->restoreUser($userId)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'User restored successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to restore user'
+            ]);
+        }
+    }
+
+    /**
+     * Test soft delete functionality
+     */
+    public function testSoftDelete()
+    {
+        // This is a test method to verify soft delete is working
+        $testResults = [];
+
+        // Test 1: Create a test user
+        $testUser = [
+            'school_id' => 1,
+            'name' => 'Test User ' . time(),
+            'email' => 'test' . time() . '@example.com',
+            'password' => password_hash('testpass', PASSWORD_DEFAULT),
+            'status' => 'active',
+            'is_deleted' => 0
+        ];
+
+        $userId = $this->userModel->insert($testUser);
+        $testResults['user_created'] = $userId ? 'Success' : 'Failed';
+
+        if ($userId) {
+            // Test 2: Soft delete the user
+            $deleteResult = $this->userModel->softDelete($userId);
+            $testResults['soft_delete'] = $deleteResult ? 'Success' : 'Failed';
+
+            // Test 3: Check if deleted_at is set
+            $deletedUser = $this->userModel->find($userId);
+            $testResults['deleted_at_set'] = !empty($deletedUser['deleted_at']) ? 'Success' : 'Failed';
+            $testResults['is_deleted_set'] = $deletedUser['is_deleted'] == 1 ? 'Success' : 'Failed';
+            $testResults['deleted_at_value'] = $deletedUser['deleted_at'];
+
+            // Test 4: Restore the user
+            $restoreResult = $this->userModel->restoreUser($userId);
+            $testResults['restore'] = $restoreResult ? 'Success' : 'Failed';
+
+            // Clean up: Hard delete the test user
+            $this->userModel->delete($userId, true);
+            $testResults['cleanup'] = 'Completed';
+        }
+
+        return $this->response->setJSON([
+            'test_results' => $testResults
+        ]);
+    }
+
+    // ==================== QUESTION REVIEW METHODS ====================
+
+    /**
+     * Get questions for review (AJAX)
+     */
+    public function getQuestionsForReview()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $status = $this->request->getGet('status') ?? 'pending';
+        $questions = $this->questionModel->getQuestionsForReview($this->schoolId, $status);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'questions' => $questions
+        ]);
+    }
+
+    /**
+     * Approve question
+     */
+    public function approveQuestion($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Get feedback from request
+        $feedback = $this->request->getPost('feedback');
+
+        // Verify question belongs to this school
+        $question = $this->questionModel->where('id', $questionId)
+                                       ->where('school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        // Approve question
+        $adminId = session()->get('user_id');
+        if ($this->questionModel->approveQuestion($questionId, $adminId, $feedback)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question approved successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to approve question'
+            ]);
+        }
+    }
+
+    /**
+     * Reject question
+     */
+    public function rejectQuestion($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Get feedback from request (required for rejection)
+        $feedback = $this->request->getPost('feedback');
+        if (empty($feedback)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Feedback is required for rejection'
+            ]);
+        }
+
+        // Verify question belongs to this school
+        $question = $this->questionModel->where('id', $questionId)
+                                       ->where('school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        // Reject question
+        $adminId = session()->get('user_id');
+        if ($this->questionModel->rejectQuestion($questionId, $adminId, $feedback)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question rejected successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to reject question'
+            ]);
+        }
+    }
+
+    /**
+     * Get question details for review modal
+     */
+    public function getQuestionDetails($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Get question with staff details
+        $question = $this->questionModel->select('questions.*, users.name as staff_name')
+                                       ->join('users', 'users.id = questions.staff_id')
+                                       ->where('questions.id', $questionId)
+                                       ->where('questions.school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'question' => $question
+        ]);
+    }
+
+    /**
+     * Get staff data for admin dashboard
+     */
+    public function getStaff()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid request']);
+        }
+
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+        }
+
+        try {
+            // Get all staff members for this school
+            $staff = $this->userModel->where('school_id', $schoolId)
+                                   ->where('role', 'staff')
+                                   ->where('is_deleted', 0)
+                                   ->findAll();
+
+            // Get question statistics for each staff member
+            foreach ($staff as &$member) {
+                $totalQuestions = $this->questionModel->where('staff_id', $member['id'])
+                                                     ->where('school_id', $schoolId)
+                                                     ->countAllResults();
+
+                $approvedQuestions = $this->questionModel->where('staff_id', $member['id'])
+                                                        ->where('school_id', $schoolId)
+                                                        ->where('status', 'approved')
+                                                        ->countAllResults();
+
+                $member['question_count'] = $totalQuestions;
+                $member['approval_rate'] = $totalQuestions > 0 ? round(($approvedQuestions / $totalQuestions) * 100) : 0;
             }
+
+            // Get overall stats
+            $stats = [
+                'total_staff' => count($staff),
+                'active_staff' => count(array_filter($staff, function($s) { return $s['status'] === 'active'; })),
+                'inactive_staff' => count(array_filter($staff, function($s) { return $s['status'] !== 'active'; }))
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'staff' => $staff,
+                'stats' => $stats
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching staff: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Error fetching staff data']);
+        }
+    }
+
+    /**
+     * Get subjects with question counts
+     */
+    public function getSubjects()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid request']);
         }
 
-        return null; // No redirect needed
+        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+        }
+
+        try {
+            // Get subjects with question counts
+            $subjects = $this->questionModel->select('subject,
+                                                     COUNT(*) as question_count,
+                                                     SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved_count,
+                                                     SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending_count,
+                                                     SUM(CASE WHEN status = "rejected" THEN 1 ELSE 0 END) as rejected_count')
+                                           ->where('school_id', $schoolId)
+                                           ->where('subject IS NOT NULL')
+                                           ->where('subject !=', '')
+                                           ->groupBy('subject')
+                                           ->orderBy('question_count', 'DESC')
+                                           ->findAll();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'subjects' => $subjects
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching subjects: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Error fetching subjects data']);
+        }
     }
 }

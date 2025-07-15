@@ -126,15 +126,18 @@ class Auth extends BaseController
    public function logout()
 {
     $role = session()->get('role');
-    session()->destroy();
+    $email = session()->get('email');
 
-    if ($role === 'superadmin') {
-        return redirect()->to('/login/superadmin');
-    } elseif ($role === 'schooladmin') {
-        return redirect()->to('/login/schooladmin');
+    // Log logout activity
+    if ($email) {
+        log_message('info', "User logout: {$email} (Role: {$role})");
     }
 
-    return redirect()->to('/');
+    // Destroy session
+    session()->destroy();
+
+    // Redirect to homepage with logout success message
+    return redirect()->to('/')->with('logout_success', true);
 }
 
 }

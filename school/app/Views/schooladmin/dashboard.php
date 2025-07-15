@@ -110,15 +110,23 @@
 
         <!-- User Profile Section -->
         <div class="p-4 border-t border-gray-200 flex-shrink-0">
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-3 mb-3">
                 <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
-                    <span class="text-white font-bold text-sm">A</span>
+                    <span class="text-white font-bold text-sm">
+                        <?= strtoupper(substr(session()->get('school_name') ?? 'SA', 0, 2)) ?>
+                    </span>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">Admin User</p>
+                    <p class="text-sm font-medium text-gray-900 truncate">
+                        <?= esc(session()->get('school_name') ?? 'School Admin') ?>
+                    </p>
                     <p class="text-xs text-gray-500 truncate">School Administrator</p>
                 </div>
             </div>
+            <!-- Logout Button -->
+            <a href="<?= site_url('logout') ?>" class="w-full bg-red-600 text-white py-2 px-3 rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center text-sm">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </a>
         </div>
     </div>
 

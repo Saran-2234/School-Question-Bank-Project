@@ -196,9 +196,9 @@ class SchoolAdmin extends BaseController
      */
     public function addUser()
     {
-        // Check authentication - TEMPORARILY DISABLED FOR TESTING
-        // $authCheck = $this->checkAuth();
-        // if ($authCheck) return $authCheck;
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
 
         if ($this->request->getMethod() === 'POST') {
             $validation = \Config\Services::validation();
@@ -224,7 +224,7 @@ class SchoolAdmin extends BaseController
             $userEmail = $this->request->getPost('email');
 
             $userData = [
-                'school_id' => 1, // $this->schoolId, // For testing use school ID 1
+                'school_id' => $this->schoolId,
                 'name' => $userName,
                 'email' => $userEmail,
                 'password' => $plainPassword, // Will be hashed by createUser method
@@ -244,15 +244,15 @@ class SchoolAdmin extends BaseController
                         'designation' => $designation,
                         'phone' => $phone
                     ];
-                    $this->userProfileModel->saveProfile($userId, 1, $profileData); // Use school ID 1 for testing
+                    $this->userProfileModel->saveProfile($userId, $this->schoolId, $profileData);
                 }
 
                 // Get school information for email
-                $school = $this->schoolModel->find(1); // Use school ID 1 for testing
+                $school = $this->schoolModel->find($this->schoolId);
                 $schoolName = $school ? $school['name'] : 'School Question Bank';
 
                 // Assign default role to user
-                $this->userRoleModel->assignDefaultRole($userId, 1, 'Staff'); // Use school ID 1 for testing
+                $this->userRoleModel->assignDefaultRole($userId, $this->schoolId, 'Staff');
 
                 // Send welcome email
                 $emailSent = $this->emailService->sendWelcomeEmail(
@@ -260,7 +260,7 @@ class SchoolAdmin extends BaseController
                     $userName,
                     $plainPassword,
                     $schoolName,
-                    1, // Use school ID 1 for testing
+                    $this->schoolId,
                     $userId
                 );
 
@@ -655,13 +655,12 @@ class SchoolAdmin extends BaseController
      */
     public function getStaff()
     {
-        // ✅ AUTH CHECK - TEMPORARILY DISABLED FOR TESTING
-        // if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-        //     return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        // }
+        // ✅ AUTH CHECK
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
 
-        // For testing, use school ID 1
-        $schoolId = 1; // $this->getSchoolId();
+        $schoolId = $this->getSchoolId();
         if (!$schoolId) {
             return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
         }
@@ -797,13 +796,12 @@ class SchoolAdmin extends BaseController
      */
     public function getStaffMember($staffId)
     {
-        // ✅ AUTH CHECK - TEMPORARILY DISABLED FOR TESTING
-        // if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-        //     return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        // }
+        // ✅ AUTH CHECK
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
 
-        // For testing, use school ID 1
-        $schoolId = 1; // $this->getSchoolId();
+        $schoolId = $this->getSchoolId();
         if (!$schoolId) {
             return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
         }
@@ -933,13 +931,12 @@ class SchoolAdmin extends BaseController
      */
     public function toggleStaffStatus($staffId)
     {
-        // ✅ AUTH CHECK - TEMPORARILY DISABLED FOR TESTING
-        // if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-        //     return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        // }
+        // ✅ AUTH CHECK
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
 
-        // For testing, use school ID 1
-        $schoolId = 1; // $this->getSchoolId();
+        $schoolId = $this->getSchoolId();
         if (!$schoolId) {
             return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
         }

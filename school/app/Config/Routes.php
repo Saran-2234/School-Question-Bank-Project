@@ -59,6 +59,12 @@ $routes->get('schooladmin/getDeletedUsers', 'SchoolAdmin::getDeletedUsers');
 $routes->get('schooladmin/getUserDetails/(:num)', 'SchoolAdmin::getUserDetails/$1');
 $routes->get('schooladmin/testSoftDelete', 'SchoolAdmin::testSoftDelete'); // Remove in production
 
+// ✅ SchoolAdmin Settings Routes
+$routes->get('schooladmin/settings', 'SchoolAdmin::settings');
+$routes->post('schooladmin/updateSchoolProfile', 'SchoolAdmin::updateSchoolProfile');
+$routes->get('schooladmin/getSchoolSettings', 'SchoolAdmin::getSchoolSettings');
+$routes->post('schooladmin/saveAllSettings', 'SchoolAdmin::saveAllSettings');
+
 // ✅ SchoolAdmin Question Review Routes
 $routes->get('schooladmin/getQuestionsForReview', 'SchoolAdmin::getQuestionsForReview');
 $routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestion/$1');

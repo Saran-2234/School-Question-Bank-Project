@@ -26,13 +26,33 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .notification-badge { animation: pulse 2s infinite; }
         @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .settings-tab-content { max-width: 100%; overflow-x: hidden; }
+        #settings-section { max-width: 100%; overflow-x: hidden; }
+        .settings-tab {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .settings-tab:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+            border-radius: 6px;
+        }
+        .settings-tab.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            border-radius: 6px;
+        }
+        .readonly-field {
+            background-color: #f9fafb !important;
+            border-color: #d1d5db !important;
+            color: #6b7280 !important;
+            cursor: not-allowed !important;
+        }
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
     <!-- Enhanced Sidebar -->
-    <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl sidebar-transition" id="sidebar">
+    <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl sidebar-transition flex flex-col" id="sidebar">
         <!-- School Header -->
-        <div class="gradient-bg h-20 flex items-center justify-center relative overflow-hidden">
+        <div class="gradient-bg h-20 flex items-center justify-center relative overflow-hidden flex-shrink-0">
             <div class="absolute inset-0 bg-black opacity-10"></div>
             <div class="relative text-center">
                 <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-1">
@@ -43,7 +63,7 @@
         </div>
 
         <!-- Navigation Menu -->
-        <nav class="mt-6 px-3">
+        <nav class="mt-6 px-3 flex-grow overflow-y-auto">
             <div class="space-y-1">
                 <a href="#" class="nav-item active flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('dashboard', this)">
                     <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
@@ -74,18 +94,9 @@
                     <span>Staff Management</span>
                 </a>
 
-                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('subjects', this)">
+                <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-book text-purple-600 text-sm"></i>
-                    </div>
-                    <span>Subjects</span>
-                </a>
-
-
-
-                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('settings', this)">
-                    <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-cog text-gray-600 text-sm"></i>
+                        <i class="fas fa-cog text-purple-600 text-sm"></i>
                     </div>
                     <span>Settings</span>
                 </a>
@@ -93,7 +104,7 @@
         </nav>
 
         <!-- User Profile Section -->
-        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
+        <div class="p-4 border-t border-gray-200 flex-shrink-0">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
                     <span class="text-white font-bold text-sm">A</span>
@@ -198,9 +209,11 @@
                             <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
                                 <i class="fas fa-user mr-3 text-gray-400"></i>Profile Settings
                             </a>
-                            <a href="#" onclick="showSection('settings')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+
+                            <a href="<?= site_url('schooladmin/settings') ?>" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
                                 <i class="fas fa-cog mr-3 text-gray-400"></i>School Settings
                             </a>
+
                             <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
                                 <i class="fas fa-question-circle mr-3 text-gray-400"></i>Help & Support
                             </a>
@@ -338,10 +351,7 @@
                                 <i class="fas fa-user-plus mr-3"></i>
                                 <span class="font-medium">Add Staff Member</span>
                             </button>
-                            <button onclick="showSection('subjects')" class="w-full flex items-center p-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
-                                <i class="fas fa-book mr-3"></i>
-                                <span class="font-medium">Manage Subjects</span>
-                            </button>
+
                         </div>
                     </div>
 
@@ -1211,273 +1221,426 @@
             </form>
         </div>
     </div>
-</div>
-
-
-            <!-- Subjects Section -->
-            <div id="subjects-section" class="section hidden animate-fade-in">
-                <!-- Subjects Header -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-xl font-bold text-gray-800">Subject Management</h3>
-                                <p class="text-sm text-gray-600 mt-1">Manage subjects and view question statistics</p>
-                            </div>
-                            <div class="mt-4 sm:mt-0 flex space-x-3">
-                                <button onclick="showAddSubjectModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                    <i class="fas fa-plus mr-2"></i>Add Subject
-                                </button>
-                                <button onclick="refreshSubjects()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
-                                    <i class="fas fa-sync-alt mr-2"></i>Refresh
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Subjects Grid -->
-                <div id="subjects-main-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Subjects will be loaded dynamically -->
-                    <div class="col-span-full text-center py-12">
-                        <i class="fas fa-spinner fa-spin text-3xl text-indigo-500 mb-4"></i>
-                        <p class="text-lg font-medium text-gray-700">Loading subjects...</p>
-                        <p class="text-sm text-gray-500">Please wait while we fetch subject data</p>
-                    </div>
-                </div>
             </div>
 
             <!-- Enhanced Settings Section -->
-            <div id="settings-section" class="section hidden animate-fade-in">
+            <div id="settings-section" class="section hidden animate-fade-in" style="min-height: 200px; max-width: 100%; overflow-x: hidden; padding: 0 20px;">
                 <!-- Settings Header -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
                     <div class="px-6 py-4 border-b border-gray-200">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <h3 class="text-xl font-bold text-gray-800">School Settings</h3>
-                                <p class="text-sm text-gray-600 mt-1">Configure school information, subjects, and system preferences</p>
+                                <p class="text-sm text-gray-600 mt-1">Manage your school configuration and preferences</p>
                             </div>
-                            <div class="mt-4 sm:mt-0">
-                                <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                    <i class="fas fa-save mr-2"></i>Save All Changes
+                            <div class="mt-4 sm:mt-0 flex space-x-3">
+                                <button onclick="saveAllSettings()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                    <i class="fas fa-save mr-2"></i>Update Settings
+                                </button>
+                                <button onclick="resetSettings()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                                    <i class="fas fa-undo mr-2"></i>Reset to Default
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Settings Tabs -->
+                <!-- Settings Navigation Tabs -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="border-b border-gray-200">
-                        <nav class="flex space-x-8 px-6" aria-label="Settings Tabs">
-                            <button onclick="showSettingsTab('school')" class="settings-tab active py-4 px-1 border-b-2 border-indigo-500 font-medium text-sm text-indigo-600">
-                                <i class="fas fa-school mr-2"></i>School Info
+                    <div class="px-6 py-3">
+                        <nav class="flex flex-wrap gap-4" aria-label="Settings Tabs">
+                            <button onclick="showSettingsTab('school-profile')" class="settings-tab active whitespace-nowrap py-2 px-3 border-b-2 border-indigo-500 font-medium text-sm text-indigo-600">
+                                <i class="fas fa-school mr-1"></i>School Profile
                             </button>
-                            <button onclick="showSettingsTab('subjects')" class="settings-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                                <i class="fas fa-book mr-2"></i>Subjects
+                            <button onclick="showSettingsTab('question-bank')" class="settings-tab whitespace-nowrap py-2 px-3 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                                <i class="fas fa-question-circle mr-1"></i>Question Bank
                             </button>
-                            <button onclick="showSettingsTab('system')" class="settings-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                                <i class="fas fa-cog mr-2"></i>System
+                            <button onclick="showSettingsTab('user-management')" class="settings-tab whitespace-nowrap py-2 px-3 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                                <i class="fas fa-users mr-1"></i>User Management
                             </button>
-                            <button onclick="showSettingsTab('security')" class="settings-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                                <i class="fas fa-shield-alt mr-2"></i>Security
+                            <button onclick="showSettingsTab('notifications')" class="settings-tab whitespace-nowrap py-2 px-3 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                                <i class="fas fa-bell mr-1"></i>Notifications
+                            </button>
+                            <button onclick="showSettingsTab('system')" class="settings-tab whitespace-nowrap py-2 px-3 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                                <i class="fas fa-cogs mr-1"></i>System
                             </button>
                         </nav>
                     </div>
+                </div>
 
-                    <!-- School Information Tab -->
-                    <div id="school-settings" class="settings-content p-6">
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h4>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">School Name *</label>
-                                    <input type="text" value="<?= isset($school_name) ? esc($school_name) : 'School Name' ?>" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">School Code</label>
-                                    <input type="text" value="SCH001" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">School Type</label>
-                                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                        <option>Government</option>
-                                        <option>Private</option>
-                                        <option>Aided</option>
-                                        <option>International</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Board Affiliation</label>
-                                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                        <option>Tamil Nadu State Board</option>
-                                        <option>CBSE</option>
-                                        <option>ICSE</option>
-                                        <option>IB</option>
-                                        <option>Other</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Contact Information</h4>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
-                                    <input type="email" value="<?= isset($school_email) ? esc($school_email) : '' ?>" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                                    <input type="text" value="<?= isset($school_phone) ? esc($school_phone) : '' ?>" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Website</label>
-                                    <input type="url" placeholder="https://www.school.edu" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
-                                    <textarea class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" rows="4" placeholder="Enter complete address"><?= isset($school_address) ? esc($school_address) : '' ?></textarea>
-                                </div>
-                            </div>
+                <!-- School Profile Settings Tab -->
+                <div id="school-profile-tab" class="settings-tab-content" style="display: block;">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                        <div class="px-6 py-3 border-b border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-800">School Information</h4>
+                            <p class="text-sm text-gray-600 mt-1">Update your school's basic information and contact details</p>
                         </div>
-                    </div>
-
-                    <!-- Subjects Management Tab -->
-                    <div id="subjects-settings" class="settings-content hidden p-6">
-                        <div class="flex items-center justify-between mb-6">
-                            <h4 class="text-lg font-semibold text-gray-800">Subject Management</h4>
-                            <button onclick="showAddSubjectModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                <i class="fas fa-plus mr-2"></i>Add Subject
-                            </button>
-                        </div>
-
-                        <div id="subjects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <!-- Subjects will be loaded dynamically -->
-                            <div class="col-span-full text-center py-8">
-                                <i class="fas fa-spinner fa-spin text-3xl text-indigo-500 mb-4"></i>
-                                <p class="text-lg font-medium text-gray-700">Loading subjects...</p>
-                                <p class="text-sm text-gray-500">Please wait while we fetch subject data</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- System Settings Tab -->
-                    <div id="system-settings" class="settings-content hidden p-6">
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Question Bank Settings</h4>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Auto-approval for experienced staff</label>
-                                    <div class="flex items-center">
-                                        <input type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                        <span class="ml-2 text-sm text-gray-600">Enable auto-approval for staff with >90% approval rate</span>
+                        <div class="p-4">
+                            <form id="school-profile-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">School Name *</label>
+                                        <input type="text" id="school-name" value="<?= isset($school_name) ? esc($school_name) : '' ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Email Address <span class="text-xs text-gray-500">(Read-only)</span></label>
+                                        <input type="email" id="school-email" value="<?= isset($school_email) ? esc($school_email) : '' ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg readonly-field" readonly>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fas fa-lock mr-1"></i>Email cannot be changed after registration</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                        <input type="tel" id="school-phone" value="<?= isset($school_phone) ? esc($school_phone) : '' ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Status <span class="text-xs text-gray-500">(System Managed)</span></label>
+                                        <select id="school-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg readonly-field" disabled>
+                                            <option value="active" <?= (isset($school_status) && $school_status === 'active') ? 'selected' : '' ?>>Active</option>
+                                            <option value="inactive" <?= (isset($school_status) && $school_status === 'inactive') ? 'selected' : '' ?>>Inactive</option>
+                                            <option value="suspended" <?= (isset($school_status) && $school_status === 'suspended') ? 'selected' : '' ?>>Suspended</option>
+                                        </select>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fas fa-shield-alt mr-1"></i>Status is managed by system administrator</p>
                                     </div>
                                 </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Question review deadline</label>
-                                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                        <option>24 hours</option>
-                                        <option>48 hours</option>
-                                        <option>72 hours</option>
-                                        <option>1 week</option>
-                                    </select>
+                                <div class="mt-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">School Address</label>
+                                    <textarea id="school-address" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter complete school address"><?= isset($school_address) ? esc($school_address) : '' ?></textarea>
                                 </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maximum questions per staff per day</label>
-                                    <input type="number" value="10" min="1" max="50" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-                            </div>
-
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Notification Settings</h4>
-
-                                <div class="space-y-4">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-sm text-gray-700">Email notifications for new questions</span>
-                                        <input type="checkbox" checked class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-sm text-gray-700">SMS alerts for urgent reviews</span>
-                                        <input type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-sm text-gray-700">Daily summary reports</span>
-                                        <input type="checkbox" checked class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-sm text-gray-700">Weekly analytics reports</span>
-                                        <input type="checkbox" checked class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Security Settings Tab -->
-                    <div id="security-settings" class="settings-content hidden p-6">
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Access Control</h4>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Session timeout (minutes)</label>
-                                    <input type="number" value="60" min="15" max="480" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Password policy</label>
-                                    <div class="space-y-2">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" checked class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                            <span class="ml-2 text-sm text-gray-600">Minimum 8 characters</span>
-                                        </div>
-                                        <div class="flex items-center">
-                                            <input type="checkbox" checked class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                            <span class="ml-2 text-sm text-gray-600">Require uppercase and lowercase</span>
-                                        </div>
-                                        <div class="flex items-center">
-                                            <input type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                            <span class="ml-2 text-sm text-gray-600">Require special characters</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="space-y-6">
-                                <h4 class="text-lg font-semibold text-gray-800 mb-4">Backup & Recovery</h4>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Automatic backup frequency</label>
-                                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                        <option>Daily</option>
-                                        <option>Weekly</option>
-                                        <option>Monthly</option>
-                                    </select>
-                                </div>
-
-                                <div class="pt-4">
-                                    <button class="w-full bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors">
-                                        <i class="fas fa-download mr-2"></i>Create Manual Backup
+                                <div class="mt-4 flex justify-end">
+                                    <button type="button" onclick="updateSchoolProfile()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                        <i class="fas fa-save mr-2"></i>Update Profile
                                     </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Bank Settings Tab -->
+                <div id="question-bank-tab" class="settings-tab-content" style="display: none;">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Subject Management -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">Subject Management</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure subjects and standards for your school</p>
+                            </div>
+                            <div class="p-6">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Default Subjects</label>
+                                    <div class="space-y-2" id="subjects-list">
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                                <span class="text-sm font-medium">Mathematics</span>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-xs text-gray-500">Classes: 1-12</span>
+                                                <button class="text-indigo-600 hover:text-indigo-800 text-sm">Edit</button>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                                <span class="text-sm font-medium">Science</span>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-xs text-gray-500">Classes: 1-10</span>
+                                                <button class="text-indigo-600 hover:text-indigo-800 text-sm">Edit</button>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                                <span class="text-sm font-medium">English</span>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-xs text-gray-500">Classes: 1-12</span>
+                                                <button class="text-indigo-600 hover:text-indigo-800 text-sm">Edit</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="mt-3 w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-400 hover:text-indigo-600 transition-colors">
+                                        <i class="fas fa-plus mr-2"></i>Add New Subject
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question Approval Settings -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">Question Approval</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure question review and approval process</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Require admin approval for all questions</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Auto-approve questions from senior staff</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Send notifications for pending reviews</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Auto-approval threshold (days)</label>
+                                    <input type="number" value="7" min="1" max="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <p class="text-xs text-gray-500 mt-1">Questions pending review for this many days will be auto-approved</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Settings Tab -->
+                <div id="user-management-tab" class="settings-tab-content" style="display: none;">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- User Registration -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">User Registration</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure how new users can join your school</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Registration Method</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="admin-only">Admin Only</option>
+                                        <option value="invite-only">Invitation Only</option>
+                                        <option value="open">Open Registration</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Require email verification</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Allow users to update their own profiles</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Default Role for New Users</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="teacher">Teacher</option>
+                                        <option value="staff">Staff</option>
+                                        <option value="guest">Guest</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password Policy -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">Password Policy</h4>
+                                <p class="text-sm text-gray-600 mt-1">Set password requirements for user accounts</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Minimum Password Length</label>
+                                    <input type="number" value="8" min="6" max="20" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Require uppercase letters</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Require numbers</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Require special characters</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Password Expiry (days)</label>
+                                    <input type="number" value="90" min="30" max="365" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <p class="text-xs text-gray-500 mt-1">Set to 0 for no expiry</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Settings Tab -->
+                <div id="notifications-tab" class="settings-tab-content" style="display: none;">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Email Notifications -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">Email Notifications</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure when to send email notifications</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">New question submissions</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Question approval/rejection</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">New user registrations</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">System maintenance alerts</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Weekly activity summary</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- In-App Notifications -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">In-App Notifications</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure dashboard notification preferences</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Show notification badges</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Play notification sounds</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Desktop notifications</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Notification Retention (days)</label>
+                                    <input type="number" value="30" min="7" max="90" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <p class="text-xs text-gray-500 mt-1">How long to keep notifications in the system</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Settings Tab -->
+                <div id="system-tab" class="settings-tab-content" style="display: none;">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- General System Settings -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">General Settings</h4>
+                                <p class="text-sm text-gray-600 mt-1">Configure general system preferences</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Time Zone</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="Asia/Kolkata" selected>Asia/Kolkata (IST)</option>
+                                        <option value="UTC">UTC</option>
+                                        <option value="America/New_York">America/New_York (EST)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Date Format</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="DD/MM/YYYY" selected>DD/MM/YYYY</option>
+                                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Language</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="en" selected>English</option>
+                                        <option value="ta">Tamil</option>
+                                        <option value="hi">Hindi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Enable maintenance mode</span>
+                                    </label>
+                                    <p class="text-xs text-gray-500 mt-1">Temporarily disable access for maintenance</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data & Backup Settings -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <h4 class="text-lg font-semibold text-gray-800">Data & Backup</h4>
+                                <p class="text-sm text-gray-600 mt-1">Manage data retention and backup settings</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Data Retention Period (months)</label>
+                                    <input type="number" value="12" min="6" max="60" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <p class="text-xs text-gray-500 mt-1">How long to keep deleted items in trash</p>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-3 text-indigo-600">
+                                        <span class="text-sm">Enable automatic backups</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Backup Frequency</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="daily" selected>Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                    </select>
+                                </div>
+                                <div class="pt-4 border-t border-gray-200">
+                                    <button class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                        <i class="fas fa-download mr-2"></i>Export School Data
+                                    </button>
+                                    <p class="text-xs text-gray-500 mt-2 text-center">Download a complete backup of your school data</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
         </main>
     </div>
 
@@ -2222,8 +2385,7 @@ function showSection(sectionName, targetElement = null) {
         'questions': 'Question Review',
         'question-papers': 'Question Papers',
         'staff': 'Staff Management',
-        'subjects': 'Subject Management',
-        'settings': 'School Settings'
+        'settings': 'Settings'
     };
 
     const subtitles = {
@@ -2231,8 +2393,7 @@ function showSection(sectionName, targetElement = null) {
         'questions': 'Review and approve questions submitted by staff',
         'question-papers': 'Create and manage question papers with templates',
         'staff': 'Manage teaching staff and their assignments',
-        'subjects': 'Configure subjects and curriculum',
-        'settings': 'Configure school settings and preferences'
+        'settings': 'Configure your school preferences and system settings'
     };
 
     document.getElementById('page-title').textContent = titles[sectionName] || 'Dashboard';
@@ -2247,9 +2408,9 @@ function showSection(sectionName, targetElement = null) {
         setTimeout(() => {
             loadStaffData();
         }, 100);
-    } else if (sectionName === 'subjects') {
+    } else if (sectionName === 'settings') {
         setTimeout(() => {
-            loadSubjectsData();
+            loadSchoolSettings();
         }, 100);
     }
 }
@@ -2468,131 +2629,11 @@ function showStaffError(message) {
     `;
 }
 
-function loadSubjectsData() {
-    console.log('Loading subjects data...');
 
-    fetch('<?= site_url('schooladmin/getSubjects') ?>', {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            displaySubjects(data.subjects);
-        } else {
-            showSubjectsError('Failed to load subjects data');
-        }
-    })
-    .catch(error => {
-        console.error('Error loading subjects:', error);
-        showSubjectsError('Error loading subjects data');
-    });
-}
 
-function displaySubjects(subjects) {
-    const container = document.getElementById('subjects-main-container');
 
-    if (!subjects || subjects.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-12">
-                <i class="fas fa-book text-3xl text-gray-400 mb-4"></i>
-                <p class="text-lg font-medium text-gray-700">No subjects found</p>
-                <p class="text-sm text-gray-500">Subjects will appear here when questions are created</p>
-            </div>
-        `;
-        return;
-    }
 
-    container.innerHTML = subjects.map(subject => {
-        const icons = {
-            'Mathematics': 'fa-calculator',
-            'Physics': 'fa-atom',
-            'Chemistry': 'fa-flask',
-            'Biology': 'fa-dna',
-            'English': 'fa-book-open',
-            'Tamil': 'fa-language',
-            'Science': 'fa-microscope'
-        };
 
-        const colors = {
-            'Mathematics': 'blue',
-            'Physics': 'purple',
-            'Chemistry': 'green',
-            'Biology': 'red',
-            'English': 'indigo',
-            'Tamil': 'orange',
-            'Science': 'teal'
-        };
-
-        const icon = icons[subject.subject] || 'fa-book';
-        const color = colors[subject.subject] || 'gray';
-
-        return `
-            <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-12 h-12 bg-${color}-100 rounded-lg flex items-center justify-center">
-                            <i class="fas ${icon} text-${color}-600 text-xl"></i>
-                        </div>
-                        <div>
-                            <h5 class="text-lg font-semibold text-gray-800">${subject.subject}</h5>
-                            <p class="text-sm text-gray-600">${subject.question_count} questions available</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">Approved:</span>
-                        <span class="text-sm font-medium text-green-600">${subject.approved_count || 0}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">Pending:</span>
-                        <span class="text-sm font-medium text-yellow-600">${subject.pending_count || 0}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">Rejected:</span>
-                        <span class="text-sm font-medium text-red-600">${subject.rejected_count || 0}</span>
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-4 border-t border-gray-200">
-                    <button onclick="viewSubjectQuestions('${subject.subject}')" class="w-full bg-indigo-50 text-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-100 transition-colors">
-                        <i class="fas fa-eye mr-2"></i>View Questions
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function showSubjectsError(message) {
-    const container = document.getElementById('subjects-main-container');
-    container.innerHTML = `
-        <div class="col-span-full text-center py-12">
-            <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
-            <p class="text-lg font-medium text-gray-700">${message}</p>
-            <button onclick="loadSubjectsData()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                <i class="fas fa-sync-alt mr-2"></i>Retry
-            </button>
-        </div>
-    `;
-}
-
-function viewSubjectQuestions(subject) {
-    // Switch to questions section and filter by subject
-    showSection('questions');
-    setTimeout(() => {
-        document.getElementById('subject-filter').value = subject;
-        loadQuestionsForReview();
-    }, 100);
-}
-
-function refreshSubjects() {
-    loadSubjectsData();
-}
 
 // Initialize dashboard with Chart.js
 function initializeDashboard() {
@@ -3219,32 +3260,7 @@ function quickReject(questionId) {
     });
 }
 
-// Settings Tab Functions
-function showSettingsTab(tabName) {
-    // Hide all settings content
-    const contents = document.querySelectorAll('.settings-content');
-    contents.forEach(content => {
-        content.classList.add('hidden');
-    });
 
-    // Remove active class from all tabs
-    const tabs = document.querySelectorAll('.settings-tab');
-    tabs.forEach(tab => {
-        tab.classList.remove('active', 'border-indigo-500', 'text-indigo-600');
-        tab.classList.add('border-transparent', 'text-gray-500');
-    });
-
-    // Show selected content
-    const targetContent = document.getElementById(tabName + '-settings');
-    if (targetContent) {
-        targetContent.classList.remove('hidden');
-    }
-
-    // Update active tab
-    const activeTab = event.target;
-    activeTab.classList.add('active', 'border-indigo-500', 'text-indigo-600');
-    activeTab.classList.remove('border-transparent', 'text-gray-500');
-}
 
 // Additional utility functions
 function saveDraft() {
@@ -3316,9 +3332,7 @@ function loadTNHSCTemplate() {
     console.log('Loading TN HSC template...');
 }
 
-function showAddSubjectModal() {
-    alert('Add Subject modal would open here');
-}
+
 
 function showBulkImportModal() {
     alert('Bulk Import modal would open here');
@@ -3334,7 +3348,228 @@ function changePerPage() {
     loadQuestionsForReview();
 }
 
+// Settings functionality
+function showSettingsTab(tabName) {
+    // Hide all settings tab contents
+    const tabContents = document.querySelectorAll('.settings-tab-content');
+    tabContents.forEach(content => {
+        content.style.display = 'none';
+        content.classList.add('hidden');
+    });
 
+    // Show selected tab content
+    const targetTab = document.getElementById(tabName + '-tab');
+    if (targetTab) {
+        targetTab.style.display = 'block';
+        targetTab.classList.remove('hidden');
+    }
+
+    // Update tab navigation
+    const tabs = document.querySelectorAll('.settings-tab');
+    tabs.forEach(tab => {
+        tab.classList.remove('active', 'border-indigo-500', 'text-indigo-600');
+        tab.classList.add('border-transparent', 'text-gray-500');
+    });
+
+    // Activate selected tab
+    const activeTab = document.querySelector(`[onclick="showSettingsTab('${tabName}')"]`);
+    if (activeTab) {
+        activeTab.classList.remove('border-transparent', 'text-gray-500');
+        activeTab.classList.add('active', 'border-indigo-500', 'text-indigo-600');
+    }
+}
+
+function updateSchoolProfile() {
+    const formData = {
+        name: document.getElementById('school-name').value,
+        email: document.getElementById('school-email').value,
+        phone: document.getElementById('school-phone').value,
+        address: document.getElementById('school-address').value
+    };
+
+    // Validate required fields
+    if (!formData.name || !formData.email) {
+        showNotification('Please fill in all required fields (School Name and Email)', 'error');
+        return;
+    }
+
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+    button.disabled = true;
+
+    // Make API call
+    fetch('<?= site_url('schooladmin/updateSchoolProfile') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Reset button state
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        if (data.success) {
+            showNotification(data.message, 'success');
+            // Update the page title if school name changed
+            if (formData.name) {
+                document.querySelector('h1').textContent = formData.name;
+            }
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        // Reset button state
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        console.error('Error:', error);
+        showNotification('An error occurred while updating the profile', 'error');
+    });
+}
+
+function saveAllSettings() {
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+    button.disabled = true;
+
+    // Collect all settings data
+    const settingsData = {
+        school_profile: {
+            name: document.getElementById('school-name').value,
+            email: document.getElementById('school-email').value,
+            phone: document.getElementById('school-phone').value,
+            address: document.getElementById('school-address').value
+        },
+        // Add other settings as needed
+    };
+
+    // Make API call
+    fetch('<?= site_url('schooladmin/saveAllSettings') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settingsData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Reset button state
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        if (data.success) {
+            showNotification(data.message, 'success');
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        // Reset button state
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        console.error('Error:', error);
+        showNotification('An error occurred while saving settings', 'error');
+    });
+}
+
+function resetSettings() {
+    if (confirm('Are you sure you want to reset all settings to default values? This action cannot be undone.')) {
+        // Show loading state
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Resetting...';
+        button.disabled = true;
+
+        // Simulate API call (replace with actual API endpoint)
+        setTimeout(() => {
+            // Reset button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+
+            // Reload the page to show default values
+            location.reload();
+        }, 1500);
+    }
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm ${
+        type === 'success' ? 'bg-green-500 text-white' :
+        type === 'error' ? 'bg-red-500 text-white' :
+        type === 'warning' ? 'bg-yellow-500 text-white' :
+        'bg-blue-500 text-white'
+    }`;
+
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas ${
+                type === 'success' ? 'fa-check-circle' :
+                type === 'error' ? 'fa-exclamation-circle' :
+                type === 'warning' ? 'fa-exclamation-triangle' :
+                'fa-info-circle'
+            } mr-2"></i>
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(notification);
+
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+function loadSchoolSettings() {
+    fetch('<?= site_url('schooladmin/getSchoolSettings') ?>')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const settings = data.data;
+
+            // Populate school profile fields
+            if (settings.school_profile) {
+                document.getElementById('school-name').value = settings.school_profile.name || '';
+                document.getElementById('school-email').value = settings.school_profile.email || '';
+                document.getElementById('school-phone').value = settings.school_profile.phone || '';
+                document.getElementById('school-address').value = settings.school_profile.address || '';
+                document.getElementById('school-status').value = settings.school_profile.status || 'active';
+            }
+
+            // You can populate other settings tabs here as needed
+            console.log('Settings loaded:', settings);
+        } else {
+            console.error('Failed to load settings:', data.message);
+            showNotification('Failed to load settings', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading settings:', error);
+        showNotification('Error loading settings', 'error');
+    });
+}
+
+// Initialize settings on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Show default settings tab
+    showSettingsTab('school-profile');
+});
 
 </script>
 </body>

@@ -8,6 +8,7 @@ use App\Models\UserModel;
 use App\Models\UserProfileModel;
 use App\Models\QuestionModel;
 use App\Models\UserRoleModel;
+use App\Models\SchoolSettingsModel;
 use App\Services\EmailService;
 
 class SchoolAdmin extends BaseController
@@ -18,6 +19,7 @@ class SchoolAdmin extends BaseController
     protected $userRoleModel;
     protected $emailService;
     protected $questionModel;
+    protected $schoolSettingsModel;
     protected $schoolId;
 
     public function __construct()
@@ -29,6 +31,7 @@ class SchoolAdmin extends BaseController
         $this->userRoleModel = new UserRoleModel();
         $this->emailService = new EmailService();
         $this->questionModel = new QuestionModel();
+        $this->schoolSettingsModel = new SchoolSettingsModel();
     }
 
     public function dashboard()
@@ -738,6 +741,249 @@ class SchoolAdmin extends BaseController
         } catch (\Exception $e) {
             log_message('error', 'Error fetching subjects: ' . $e->getMessage());
             return $this->response->setJSON(['success' => false, 'message' => 'Error fetching subjects data']);
+        }
+    }
+
+    // ==================== SETTINGS METHODS ====================
+
+    /**
+     * Display settings page
+     */
+    public function settings()
+    {
+        // ✅ AUTH CHECK
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+        }
+
+        // Get school ID from session
+        $schoolId = $this->getSchoolId();
+        if (!$schoolId) {
+            return redirect()->to('/login/superadmin')->with('error', 'School information not found.');
+        }
+
+        // Get school data
+        $school = $this->schoolModel->find($schoolId);
+        if (!$school) {
+            return redirect()->to('/login/superadmin')->with('error', 'School not found.');
+        }
+
+        // Prepare data for view
+        $data = [
+            'school_name' => $school['name'],
+            'school_email' => $school['email'],
+            'school_phone' => $school['phone'] ?? '',
+            'school_address' => $school['address'] ?? '',
+            'school_status' => $school['status']
+        ];
+
+        return view('schooladmin/settings', $data);
+    }
+
+    /**
+     * Update school profile settings
+     */
+    public function updateSchoolProfile()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        // Get input data
+        $data = [
+            'name' => $this->request->getPost('name'),
+            'email' => $this->request->getPost('email'),
+            'phone' => $this->request->getPost('phone'),
+            'address' => $this->request->getPost('address')
+        ];
+
+        // Validate required fields
+        if (empty($data['name']) || empty($data['email'])) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'School name and email are required'
+            ]);
+        }
+
+        // Validate email format
+        if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Please enter a valid email address'
+            ]);
+        }
+
+        try {
+            // Update school profile
+            $updated = $this->schoolModel->update($schoolId, $data);
+
+            if ($updated) {
+                // Update session data
+                session()->set('school_name', $data['name']);
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'School profile updated successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update school profile'
+                ]);
+            }
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred while updating the profile'
+            ]);
+        }
+    }
+
+    /**
+     * Get school settings
+     */
+    public function getSchoolSettings()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            // Get school data
+            $school = $this->schoolModel->find($schoolId);
+
+            if (!$school) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School not found'
+                ]);
+            }
+
+            // Get settings from database
+            $dbSettings = $this->schoolSettingsModel->getSchoolSettings($schoolId);
+
+            // Prepare settings data with school profile
+            $settings = [
+                'school_profile' => [
+                    'name' => $school['name'],
+                    'email' => $school['email'],
+                    'phone' => $school['phone'] ?? '',
+                    'address' => $school['address'] ?? '',
+                    'status' => $school['status']
+                ]
+            ];
+
+            // Merge database settings
+            $settings = array_merge($settings, $dbSettings);
+
+            // Ensure all categories exist with defaults if not in database
+            if (!isset($settings['question_bank'])) {
+                $settings['question_bank'] = [
+                    'question_require_approval' => true,
+                    'question_auto_approve_senior' => false,
+                    'question_notification_enabled' => true,
+                    'question_auto_approval_days' => 7
+                ];
+            }
+
+            if (!isset($settings['user_management'])) {
+                $settings['user_management'] = [
+                    'user_registration_method' => 'admin-only',
+                    'user_email_verification' => true,
+                    'user_self_profile_update' => false,
+                    'user_default_role' => 'teacher'
+                ];
+            }
+
+            if (!isset($settings['notifications'])) {
+                $settings['notifications'] = [
+                    'notification_email_new_questions' => true,
+                    'notification_email_approvals' => true,
+                    'notification_email_registrations' => false,
+                    'notification_email_maintenance' => true,
+                    'notification_email_weekly_summary' => false,
+                    'notification_app_badges' => true,
+                    'notification_app_sounds' => true,
+                    'notification_app_desktop' => false,
+                    'notification_retention_days' => 30
+                ];
+            }
+
+            if (!isset($settings['system'])) {
+                $settings['system'] = [
+                    'system_timezone' => 'Asia/Kolkata',
+                    'system_date_format' => 'DD/MM/YYYY',
+                    'system_language' => 'en',
+                    'system_maintenance_mode' => false,
+                    'system_data_retention_months' => 12,
+                    'system_auto_backup' => true,
+                    'system_backup_frequency' => 'daily'
+                ];
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $settings
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching school settings: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred while fetching settings'
+            ]);
+        }
+    }
+
+    /**
+     * Save all settings
+     */
+    public function saveAllSettings()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            // Get all settings data from request
+            $settingsData = $this->request->getJSON(true);
+
+            // Update school profile if provided
+            if (isset($settingsData['school_profile'])) {
+                $profileData = $settingsData['school_profile'];
+                unset($profileData['status']); // Don't allow status changes from settings
+
+                $this->schoolModel->update($schoolId, $profileData);
+
+                // Update session
+                if (isset($profileData['name'])) {
+                    session()->set('school_name', $profileData['name']);
+                }
+            }
+
+            // Save other settings to the settings table
+            $settingsToSave = $settingsData;
+            unset($settingsToSave['school_profile']); // Remove school profile as it's handled separately
+
+            if (!empty($settingsToSave)) {
+                $this->schoolSettingsModel->updateSettings($schoolId, $settingsToSave);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'All settings saved successfully'
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Error saving school settings: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred while saving settings'
+            ]);
         }
     }
 }

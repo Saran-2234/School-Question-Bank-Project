@@ -113,14 +113,111 @@ class QuestionModel extends Model
     /**
      * Get questions for admin review
      */
-    public function getQuestionsForReview($schoolId, $status = 'pending')
+    public function getQuestionsForReview($schoolId, $status = 'pending', $subject = null)
     {
-        return $this->select('questions.*, users.name as staff_name')
-                    ->join('users', 'users.id = questions.staff_id')
-                    ->where('questions.school_id', $schoolId)
-                    ->where('questions.status', $status)
-                    ->orderBy('questions.created_at', 'ASC')
-                    ->findAll();
+        $builder = $this->select('questions.*, users.name as staff_name')
+                        ->join('users', 'users.id = questions.staff_id')
+                        ->where('questions.school_id', $schoolId);
+
+        // Handle status filter
+        if ($status !== 'all') {
+            $builder->where('questions.status', $status);
+        } else {
+            // For 'all', show all submitted questions (exclude drafts)
+            $builder->whereIn('questions.status', ['pending', 'approved', 'rejected']);
+        }
+
+        // Handle subject filter
+        if ($subject) {
+            $builder->where('questions.subject', $subject);
+        }
+
+        return $builder->orderBy('questions.reviewed_at', 'DESC')
+                      ->orderBy('questions.created_at', 'DESC')
+                      ->findAll();
+    }
+
+    /**
+     * Get questions for admin review with pagination
+     */
+    public function getQuestionsForReviewPaginated($schoolId, $filters = [], $page = 1, $perPage = 10)
+    {
+        $builder = $this->select('questions.*, COALESCE(users.name, "Unknown") as staff_name')
+                        ->join('users', 'users.id = questions.staff_id', 'left')
+                        ->where('questions.school_id', $schoolId);
+
+        // Handle status filter
+        $status = $filters['status'] ?? 'all';
+        if ($status !== 'all') {
+            $builder->where('questions.status', $status);
+        } else {
+            // For 'all', show all submitted questions (exclude drafts)
+            $builder->whereIn('questions.status', ['pending', 'approved', 'rejected']);
+        }
+
+        // Handle subject filter
+        if (!empty($filters['subject'])) {
+            $builder->where('questions.subject', $filters['subject']);
+        }
+
+        // Handle standard filter
+        if (!empty($filters['standard'])) {
+            $builder->where('questions.standard', $filters['standard']);
+        }
+
+        // Handle question type filter
+        if (!empty($filters['type'])) {
+            $builder->where('questions.question_type', $filters['type']);
+        }
+
+        // Handle search filter
+        if (!empty($filters['search'])) {
+            $searchTerm = $filters['search'];
+            $builder->groupStart()
+                    ->like('questions.question_text', $searchTerm)
+                    ->orLike('questions.chapter', $searchTerm)
+                    ->orLike('questions.chapter_name', $searchTerm)
+                    ->orLike('questions.topic_name', $searchTerm)
+                    ->orLike('users.name', $searchTerm)
+                    ->groupEnd();
+        }
+
+        // Get total count
+        $total = $builder->countAllResults(false);
+
+        // Get paginated results
+        $offset = ($page - 1) * $perPage;
+        $questions = $builder->orderBy('questions.created_at', 'DESC')
+                           ->orderBy('questions.id', 'DESC')
+                           ->limit($perPage, $offset)
+                           ->findAll();
+
+        return [
+            'questions' => $questions,
+            'total' => $total
+        ];
+    }
+
+    /**
+     * Get review statistics for admin dashboard
+     */
+    public function getReviewStats($schoolId)
+    {
+        $stats = [
+            'pending' => $this->where('school_id', $schoolId)
+                             ->where('status', 'pending')
+                             ->countAllResults(),
+            'approved' => $this->where('school_id', $schoolId)
+                              ->where('status', 'approved')
+                              ->countAllResults(),
+            'rejected' => $this->where('school_id', $schoolId)
+                              ->where('status', 'rejected')
+                              ->countAllResults()
+        ];
+
+        $stats['total'] = $stats['pending'] + $stats['approved'] + $stats['rejected'];
+
+        return $stats;
     }
 
     /**

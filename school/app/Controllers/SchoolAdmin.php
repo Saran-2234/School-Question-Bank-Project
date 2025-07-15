@@ -504,12 +504,51 @@ class SchoolAdmin extends BaseController
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
 
-        $status = $this->request->getGet('status') ?? 'pending';
-        $questions = $this->questionModel->getQuestionsForReview($this->schoolId, $status);
+        // Debug: Check if we have questions in database
+        try {
+            $totalQuestions = $this->questionModel->where('school_id', $this->schoolId)->countAllResults();
+            log_message('debug', "Total questions for school {$this->schoolId}: {$totalQuestions}");
+        } catch (\Exception $e) {
+            log_message('error', "Database error in getQuestionsForReview: " . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ]);
+        }
+
+        $status = $this->request->getGet('status') ?? 'all';
+        $subject = $this->request->getGet('subject');
+        $standard = $this->request->getGet('standard');
+        $type = $this->request->getGet('type');
+        $search = $this->request->getGet('search');
+        $page = (int)($this->request->getGet('page') ?? 1);
+        $perPage = (int)($this->request->getGet('per_page') ?? 10);
+
+        // Ensure valid pagination values
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage)); // Limit to max 100 per page
+
+        $filters = [
+            'status' => $status,
+            'subject' => $subject,
+            'standard' => $standard,
+            'type' => $type,
+            'search' => $search
+        ];
+
+        $result = $this->questionModel->getQuestionsForReviewPaginated($this->schoolId, $filters, $page, $perPage);
+
+        // Get statistics for the review center
+        $stats = $this->questionModel->getReviewStats($this->schoolId);
 
         return $this->response->setJSON([
             'success' => true,
-            'questions' => $questions
+            'questions' => $result['questions'],
+            'total' => $result['total'],
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => ceil($result['total'] / $perPage),
+            'stats' => $stats
         ]);
     }
 
@@ -611,6 +650,158 @@ class SchoolAdmin extends BaseController
                 'message' => 'Failed to reject question'
             ]);
         }
+    }
+
+    /**
+     * Revoke approval (set back to pending)
+     */
+    public function revokeApproval($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Verify question belongs to this school
+        $question = $this->questionModel->where('id', $questionId)
+                                       ->where('school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        // Check if question is approved
+        if ($question['status'] !== 'approved') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Only approved questions can have their approval revoked'
+            ]);
+        }
+
+        $feedback = $this->request->getPost('feedback') ?? 'Approval revoked by admin';
+
+        $data = [
+            'status' => 'pending',
+            'admin_feedback' => $feedback,
+            'reviewed_by' => null,
+            'reviewed_at' => null
+        ];
+
+        if ($this->questionModel->update($questionId, $data)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question approval revoked successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to revoke approval'
+            ]);
+        }
+    }
+
+    /**
+     * Bulk approve questions
+     */
+    public function bulkApproveQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        $approvedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->approveQuestion($questionId, $adminId, $feedback)) {
+                    $approvedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'approved_count' => $approvedCount,
+            'message' => "$approvedCount questions approved successfully"
+        ]);
+    }
+
+    /**
+     * Bulk reject questions
+     */
+    public function bulkRejectQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        if (empty($feedback)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Feedback is required for rejection'
+            ]);
+        }
+
+        $rejectedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->rejectQuestion($questionId, $adminId, $feedback)) {
+                    $rejectedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'rejected_count' => $rejectedCount,
+            'message' => "$rejectedCount questions rejected successfully"
+        ]);
     }
 
     /**
@@ -984,6 +1175,163 @@ class SchoolAdmin extends BaseController
                 'success' => false,
                 'message' => 'An error occurred while saving settings'
             ]);
+        }
+    }
+
+    /**
+     * Export selected questions to CSV
+     */
+    public function exportQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $questionIds = $this->request->getPost('question_ids');
+
+        if (empty($questionIds) || !is_array($questionIds)) {
+            return redirect()->back()->with('error', 'No questions selected for export');
+        }
+
+        try {
+            // Get questions with staff details
+            $questions = $this->questionModel
+                ->select('questions.*, users.name as staff_name, users.email as staff_email')
+                ->join('users', 'users.id = questions.staff_id')
+                ->whereIn('questions.id', $questionIds)
+                ->where('questions.school_id', $this->schoolId)
+                ->findAll();
+
+            if (empty($questions)) {
+                return redirect()->back()->with('error', 'No questions found for export');
+            }
+
+            // Generate CSV content
+            $csvContent = $this->generateQuestionsCsv($questions);
+
+            // Set headers for download
+            $filename = 'questions_export_' . date('Y-m-d_H-i-s') . '.csv';
+
+            return $this->response
+                ->setHeader('Content-Type', 'text/csv')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+                ->setHeader('Cache-Control', 'no-cache, must-revalidate')
+                ->setBody($csvContent);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Export questions error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to export questions');
+        }
+    }
+
+    /**
+     * Generate CSV content for questions
+     */
+    private function generateQuestionsCsv($questions)
+    {
+        $csv = [];
+
+        // CSV Headers
+        $csv[] = [
+            'ID',
+            'Question Text',
+            'Subject',
+            'Standard',
+            'Question Type',
+            'Difficulty',
+            'Marks',
+            'Chapter',
+            'Chapter Name',
+            'Topic Name',
+            'Option A',
+            'Option B',
+            'Option C',
+            'Option D',
+            'Correct Answer',
+            'Answer/Explanation',
+            'Status',
+            'Staff Name',
+            'Staff Email',
+            'Admin Feedback',
+            'Created At',
+            'Reviewed At'
+        ];
+
+        // Add question data
+        foreach ($questions as $question) {
+            $csv[] = [
+                $question['id'],
+                $this->cleanCsvField($question['question_text']),
+                $question['subject'],
+                'Class ' . $question['standard'],
+                $this->getQuestionTypeText($question['question_type']),
+                ucfirst($question['difficulty']),
+                $question['marks'],
+                $question['chapter'] ?? '',
+                $question['chapter_name'] ?? '',
+                $question['topic_name'] ?? '',
+                $this->cleanCsvField($question['option_a'] ?? ''),
+                $this->cleanCsvField($question['option_b'] ?? ''),
+                $this->cleanCsvField($question['option_c'] ?? ''),
+                $this->cleanCsvField($question['option_d'] ?? ''),
+                $question['correct_answer'] ?? '',
+                $this->cleanCsvField($question['answer'] ?? ''),
+                ucfirst($question['status']),
+                $question['staff_name'],
+                $question['staff_email'],
+                $this->cleanCsvField($question['admin_feedback'] ?? ''),
+                $question['created_at'],
+                $question['reviewed_at'] ?? ''
+            ];
+        }
+
+        // Convert to CSV string
+        $output = fopen('php://temp', 'r+');
+        foreach ($csv as $row) {
+            fputcsv($output, $row);
+        }
+        rewind($output);
+        $csvString = stream_get_contents($output);
+        fclose($output);
+
+        return $csvString;
+    }
+
+    /**
+     * Clean CSV field to prevent injection and formatting issues
+     */
+    private function cleanCsvField($field)
+    {
+        if (empty($field)) return '';
+
+        // Remove HTML tags
+        $field = strip_tags($field);
+
+        // Replace multiple spaces with single space
+        $field = preg_replace('/\s+/', ' ', $field);
+
+        // Trim whitespace
+        $field = trim($field);
+
+        return $field;
+    }
+
+    /**
+     * Get human-readable question type text
+     */
+    private function getQuestionTypeText($type)
+    {
+        switch ($type) {
+            case 'multiple_choice':
+                return 'Multiple Choice';
+            case 'short_answer':
+                return 'Short Answer';
+            case 'long_answer':
+                return 'Long Answer';
+            case 'essay':
+                return 'Essay';
+            default:
+                return ucfirst($type);
         }
     }
 }

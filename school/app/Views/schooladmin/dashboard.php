@@ -341,7 +341,7 @@
                             <button onclick="showSection('questions')" class="w-full flex items-center p-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors">
                                 <i class="fas fa-clipboard-question mr-3"></i>
                                 <span class="font-medium">Review Questions</span>
-                                <span id="quick-pending-count" class="ml-auto bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full text-xs">0</span>
+                                <span id="quick-pending-count" class="ml-auto bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full text-xs"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></span>
                             </button>
                             <button onclick="showCreatePaperModal()" class="w-full flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
                                 <i class="fas fa-file-alt mr-3"></i>
@@ -361,7 +361,7 @@
                         <div class="relative h-48">
                             <canvas id="questionStatusChart"></canvas>
                         </div>
-                        <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
                             <div>
                                 <p class="text-2xl font-bold text-green-600"><?= isset($stats['approved_questions']) ? $stats['approved_questions'] : '0' ?></p>
                                 <p class="text-sm text-gray-600">Approved</p>
@@ -370,6 +370,10 @@
                                 <p class="text-2xl font-bold text-yellow-600"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></p>
                                 <p class="text-sm text-gray-600">Pending</p>
                             </div>
+                            <div>
+                                <p class="text-2xl font-bold text-red-600"><?= isset($stats['rejected_questions']) ? $stats['rejected_questions'] : '0' ?></p>
+                                <p class="text-sm text-gray-600">Rejected</p>
+                            </div>
                         </div>
                     </div>
 
@@ -377,46 +381,42 @@
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
                         <div class="space-y-4" id="recent-activity">
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-check text-green-600 text-sm"></i>
+                            <?php if (!empty($recent_activity)): ?>
+                                <?php
+                                // Show only first 8 activities in the dashboard widget
+                                $dashboardActivities = array_slice($recent_activity, 0, 8);
+                                foreach ($dashboardActivities as $activity): ?>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-8 h-8 bg-<?= $activity['color'] ?>-100 rounded-full flex items-center justify-center">
+                                            <i class="<?= $activity['icon'] ?> text-<?= $activity['color'] ?>-600 text-sm"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-sm text-gray-900 font-medium"><?= esc($activity['title']) ?></p>
+                                            <p class="text-xs text-gray-500"><?= esc($activity['description']) ?> • <?php
+                                                $time = time() - strtotime($activity['time']);
+                                                if ($time < 60) echo 'just now';
+                                                elseif ($time < 3600) echo floor($time/60) . ' min ago';
+                                                elseif ($time < 86400) echo floor($time/3600) . ' hour' . (floor($time/3600) > 1 ? 's' : '') . ' ago';
+                                                elseif ($time < 2592000) echo floor($time/86400) . ' day' . (floor($time/86400) > 1 ? 's' : '') . ' ago';
+                                                elseif ($time < 31536000) echo floor($time/2592000) . ' month' . (floor($time/2592000) > 1 ? 's' : '') . ' ago';
+                                                else echo floor($time/31536000) . ' year' . (floor($time/31536000) > 1 ? 's' : '') . ' ago';
+                                            ?></p>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="text-center py-8">
+                                    <i class="fas fa-clock text-gray-300 text-3xl mb-3"></i>
+                                    <p class="text-gray-500 text-sm">No recent activity</p>
+                                    <p class="text-gray-400 text-xs">Activity will appear here as questions are submitted and reviewed</p>
                                 </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Question approved</p>
-                                    <p class="text-xs text-gray-500">Mathematics - Class 10 • 2 min ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-plus text-blue-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">New question submitted</p>
-                                    <p class="text-xs text-gray-500">Physics - Class 12 • 15 min ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-user text-purple-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Staff member added</p>
-                                    <p class="text-xs text-gray-500">John Doe - English • 1 hour ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-file-alt text-yellow-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Question paper created</p>
-                                    <p class="text-xs text-gray-500">Chemistry Mid-term • 2 hours ago</p>
-                                </div>
-                            </div>
+                            <?php endif; ?>
                         </div>
-                        <div class="mt-4 pt-4 border-t border-gray-200">
-                            <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View all activity</button>
-                        </div>
+                        <?php if (!empty($recent_activity)): ?>
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <button onclick="showAllActivityModal()" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View all activity</button>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -430,55 +430,33 @@
                             <option>Last 3 months</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-blue-700">Mathematics</p>
-                                    <p class="text-2xl font-bold text-blue-900">24</p>
-                                    <p class="text-xs text-blue-600">Questions</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <?php if (!empty($subject_performance)): ?>
+                            <?php foreach ($subject_performance as $subject): ?>
+                                <div class="p-4 bg-gradient-to-r from-<?= $subject['color'] ?>-50 to-<?= $subject['color'] ?>-100 rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-<?= $subject['color'] ?>-700"><?= esc($subject['name']) ?></p>
+                                            <p class="text-2xl font-bold text-<?= $subject['color'] ?>-900"><?= $subject['total_questions'] ?></p>
+                                            <p class="text-xs text-<?= $subject['color'] ?>-600">Questions</p>
+                                            <div class="mt-1 flex space-x-2 text-xs">
+                                                <span class="text-green-600"><?= $subject['approved_questions'] ?> approved</span>
+                                                <span class="text-yellow-600"><?= $subject['pending_questions'] ?> pending</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-10 h-10 bg-<?= $subject['color'] ?>-200 rounded-full flex items-center justify-center">
+                                            <i class="<?= $subject['icon'] ?> text-<?= $subject['color'] ?>-700"></i>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-calculator text-blue-700"></i>
-                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="col-span-full text-center py-8">
+                                <i class="fas fa-book text-gray-300 text-3xl mb-3"></i>
+                                <p class="text-gray-500 text-sm">No subjects with questions yet</p>
+                                <p class="text-gray-400 text-xs">Subject performance will appear here as questions are created</p>
                             </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-green-700">Science</p>
-                                    <p class="text-2xl font-bold text-green-900">18</p>
-                                    <p class="text-xs text-green-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-flask text-green-700"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-purple-700">English</p>
-                                    <p class="text-2xl font-bold text-purple-900">15</p>
-                                    <p class="text-xs text-purple-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-book-open text-purple-700"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-orange-700">Tamil</p>
-                                    <p class="text-2xl font-bold text-orange-900">12</p>
-                                    <p class="text-xs text-orange-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-language text-orange-700"></i>
-                                </div>
-                            </div>
-                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -928,12 +906,9 @@
                                 <h3 class="text-xl font-bold text-gray-800">Staff Management</h3>
                                 <p class="text-sm text-gray-600 mt-1">Manage teaching staff, assignments, and performance</p>
                             </div>
-                            <div class="mt-4 sm:mt-0 flex space-x-3">
+                            <div class="mt-4 sm:mt-0">
                                 <button onclick="showUserModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                                     <i class="fas fa-user-plus mr-2"></i>Add Staff
-                                </button>
-                                <button onclick="showBulkImportModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
-                                    <i class="fas fa-upload mr-2"></i>Bulk Import
                                 </button>
                             </div>
                         </div>
@@ -941,53 +916,46 @@
 
                     <!-- Staff Statistics -->
                     <div class="px-6 py-4 bg-gray-50">
-                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-blue-600">24</p>
+                                <p id="total-staff-count" class="text-2xl font-bold text-blue-600">0</p>
                                 <p class="text-sm text-gray-600">Total Staff</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-green-600">22</p>
+                                <p id="active-staff-count" class="text-2xl font-bold text-green-600">0</p>
                                 <p class="text-sm text-gray-600">Active</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-yellow-600">2</p>
-                                <p class="text-sm text-gray-600">On Leave</p>
+                                <p id="inactive-staff-count" class="text-2xl font-bold text-red-600">0</p>
+                                <p class="text-sm text-gray-600">Inactive</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-purple-600">18</p>
+                                <p id="teachers-count" class="text-2xl font-bold text-purple-600">0</p>
                                 <p class="text-sm text-gray-600">Teachers</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-orange-600">6</p>
-                                <p class="text-sm text-gray-600">Admin Staff</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Staff Filters and Search -->
+                <!-- Staff Filters -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
-                            <input type="text" id="staff-search" placeholder="Search by name, email..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <!-- Search Bar -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
+                        <div class="relative">
+                            <input type="text" id="staff-search" placeholder="Search by name, email, or designation..."
+                                   class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   oninput="filterStaff()">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-search text-gray-400"></i>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
-                            <select id="department-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                <option value="">All Departments</option>
-                                <option value="Mathematics">Mathematics</option>
-                                <option value="Science">Science</option>
-                                <option value="English">English</option>
-                                <option value="Tamil">Tamil</option>
-                                <option value="Social Science">Social Science</option>
-                                <option value="Administration">Administration</option>
-                            </select>
-                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Designation</label>
-                            <select id="designation-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <select id="designation-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="filterStaff()">
                                 <option value="">All Designations</option>
                                 <option value="Principal">Principal</option>
                                 <option value="Vice Principal">Vice Principal</option>
@@ -999,7 +967,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                            <select id="status-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <select id="status-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="filterStaff()">
                                 <option value="">All Status</option>
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
@@ -1009,36 +977,21 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Actions</label>
-                            <div class="flex space-x-2">
-                                <button onclick="clearStaffFilters()" class="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-times mr-1"></i>Clear
-                                </button>
-                                <button onclick="exportStaff()" class="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                                    <i class="fas fa-download mr-1"></i>Export
-                                </button>
-                            </div>
+                            <button onclick="clearStaffFilters()" class="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-times mr-1"></i>Clear Filters
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Staff Cards/Table Toggle -->
+                <!-- Staff Directory -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
                     <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-lg font-semibold text-gray-800">Staff Directory</h4>
-                            <div class="flex items-center space-x-2">
-                                <button id="card-view-btn" onclick="toggleStaffView('cards')" class="px-3 py-2 bg-indigo-100 text-indigo-700 rounded-lg transition-colors">
-                                    <i class="fas fa-th-large mr-1"></i>Cards
-                                </button>
-                                <button id="table-view-btn" onclick="toggleStaffView('table')" class="px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                                    <i class="fas fa-list mr-1"></i>Table
-                                </button>
-                            </div>
-                        </div>
+                        <h4 class="text-lg font-semibold text-gray-800">Staff Directory</h4>
                     </div>
 
                     <!-- Staff Cards View -->
-                    <div id="staff-cards-view" class="p-6">
+                    <div class="p-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="staff-cards-container">
                             <!-- Staff cards will be loaded dynamically -->
                             <div class="col-span-full text-center py-12">
@@ -1049,105 +1002,7 @@
                         </div>
                     </div>
 
-                    <!-- Staff Table View (Hidden by default) -->
-                    <div id="staff-table-view" class="hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full">
-                                <thead class="bg-gray-50">
-                                    <tr>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">
-                                            <input type="checkbox" id="select-all-staff" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                        </th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Staff Member</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Designation</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Department</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Contact</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Performance</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Status</th>
-                                        <th class="text-left py-4 px-6 font-semibold text-gray-700">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="staff-table-body" class="divide-y divide-gray-200">
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="py-4 px-6">
-                                            <input type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                        </td>
-                                        <td class="py-4 px-6">
-                                            <div class="flex items-center space-x-3">
-                                                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
-                                                    <span class="text-indigo-600 font-bold">JD</span>
-                                                </div>
-                                                <div>
-                                                    <p class="font-semibold text-gray-800">John Doe</p>
-                                                    <p class="text-sm text-gray-600">john.doe@school.edu</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="py-4 px-6">
-                                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">Mathematics Teacher</span>
-                                        </td>
-                                        <td class="py-4 px-6 text-gray-700">Mathematics</td>
-                                        <td class="py-4 px-6 text-gray-700">+91 98765 43210</td>
-                                        <td class="py-4 px-6">
-                                            <div class="flex items-center space-x-2">
-                                                <span class="text-sm text-gray-600">45 Questions</span>
-                                                <span class="text-sm text-green-600 font-medium">92% Approval</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-4 px-6">
-                                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
-                                        </td>
-                                        <td class="py-4 px-6">
-                                            <div class="flex space-x-2">
-                                                <button class="text-indigo-600 hover:text-indigo-800 p-1" title="View">
-                                                    <i class="fas fa-eye"></i>
-                                                </button>
-                                                <button class="text-green-600 hover:text-green-800 p-1" title="Edit">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                                <button class="text-red-600 hover:text-red-800 p-1" title="Deactivate">
-                                                    <i class="fas fa-user-slash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <!-- More rows would be loaded dynamically -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                    <div class="p-6">
-                        <div class="mb-4 flex flex-col sm:flex-row gap-4">
-                            <input type="text" placeholder="Search users..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option>All Roles</option>
-                                <option>Admin</option>
-                                <option>Teacher</option>
-                                <option>Student</option>
-                            </select>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full">
-                                <thead>
-                                    <tr class="border-b border-gray-200">
-                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Name</th>
-                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Email</th>
-                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Role</th>
-                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="usersTableBody">
-                                    <!-- Users will be loaded dynamically -->
-                                    <tr>
-                                        <td colspan="4" class="py-8 text-center text-gray-500">
-                                            <i class="fas fa-spinner fa-spin mr-2"></i>Loading users...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+
                 </div>
             </div>
 
@@ -2185,6 +2040,23 @@
         </div>
     </div>
 
+    <!-- All Activity Modal -->
+    <div id="allActivityModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">All Recent Activity</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideAllActivityModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4" id="all-activity-content">
+                    <!-- Activity content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 <script>
 // Sidebar toggle for mobile
@@ -2258,12 +2130,88 @@ function loadPendingCount() {
     });
 }
 
-// Initialize dashboard
-document.addEventListener('DOMContentLoaded', function() {
-    loadPendingCount();
-    // Refresh pending count every 30 seconds
-    setInterval(loadPendingCount, 30000);
-});
+// Activity Modal functions
+function showAllActivityModal() {
+    const modal = document.getElementById('allActivityModal');
+    const content = document.getElementById('all-activity-content');
+
+    // Show modal
+    modal.classList.remove('hidden');
+
+    // Load all activity data
+    loadAllActivity();
+}
+
+function hideAllActivityModal() {
+    document.getElementById('allActivityModal').classList.add('hidden');
+}
+
+function loadAllActivity() {
+    const content = document.getElementById('all-activity-content');
+    content.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin text-gray-400"></i> Loading...</div>';
+
+    // Get all activity data from PHP
+    const allActivity = <?= json_encode($recent_activity ?? []) ?>;
+
+    if (allActivity && allActivity.length > 0) {
+        let html = '';
+        allActivity.forEach(activity => {
+            const timeAgo = formatTimeAgo(activity.time);
+            html += `
+                <div class="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="w-10 h-10 bg-${activity.color}-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="${activity.icon} text-${activity.color}-600"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">${escapeHtml(activity.title)}</p>
+                        <p class="text-sm text-gray-600 mt-1">${escapeHtml(activity.description)}</p>
+                        <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                    </div>
+                </div>
+            `;
+        });
+        content.innerHTML = html;
+    } else {
+        content.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-clock text-gray-300 text-4xl mb-4"></i>
+                <p class="text-gray-500 text-lg font-medium">No recent activity</p>
+                <p class="text-gray-400 text-sm mt-2">Activity will appear here as questions are submitted and reviewed</p>
+            </div>
+        `;
+    }
+}
+
+function formatTimeAgo(datetime) {
+    const now = new Date();
+    const time = new Date(datetime);
+    const diffInSeconds = Math.floor((now - time) / 1000);
+
+    if (diffInSeconds < 60) return 'just now';
+    if (diffInSeconds < 3600) return Math.floor(diffInSeconds / 60) + ' min ago';
+    if (diffInSeconds < 86400) {
+        const hours = Math.floor(diffInSeconds / 3600);
+        return hours + ' hour' + (hours > 1 ? 's' : '') + ' ago';
+    }
+    if (diffInSeconds < 2592000) {
+        const days = Math.floor(diffInSeconds / 86400);
+        return days + ' day' + (days > 1 ? 's' : '') + ' ago';
+    }
+    if (diffInSeconds < 31536000) {
+        const months = Math.floor(diffInSeconds / 2592000);
+        return months + ' month' + (months > 1 ? 's' : '') + ' ago';
+    }
+    const years = Math.floor(diffInSeconds / 31536000);
+    return years + ' year' + (years > 1 ? 's' : '') + ' ago';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// This initialization is handled in the main DOMContentLoaded event below
 
 // Question Modal functions
 function showQuestionModal() {
@@ -2511,51 +2459,79 @@ function removeSection(button) {
 }
 
 // Staff Management Functions
-function toggleStaffView(viewType) {
-    const cardsView = document.getElementById('staff-cards-view');
-    const tableView = document.getElementById('staff-table-view');
-    const cardBtn = document.getElementById('card-view-btn');
-    const tableBtn = document.getElementById('table-view-btn');
-
-    if (viewType === 'cards') {
-        cardsView.classList.remove('hidden');
-        tableView.classList.add('hidden');
-        cardBtn.classList.add('bg-indigo-100', 'text-indigo-700');
-        cardBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
-        tableBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
-        tableBtn.classList.add('text-gray-600', 'hover:bg-gray-100');
-    } else {
-        cardsView.classList.add('hidden');
-        tableView.classList.remove('hidden');
-        tableBtn.classList.add('bg-indigo-100', 'text-indigo-700');
-        tableBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
-        cardBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
-        cardBtn.classList.add('text-gray-600', 'hover:bg-gray-100');
-    }
-}
 
 function loadStaffData() {
     console.log('Loading staff data...');
+    const url = '<?= site_url('schooladmin/getStaff') ?>';
 
-    fetch('<?= site_url('schooladmin/getStaff') ?>', {
+    fetch(url, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            displayStaffCards(data.staff);
-            updateStaffStats(data.stats);
-        } else {
-            showStaffError('Failed to load staff data');
+    .then(response => response.text())
+    .then(text => {
+        const trimmed = text.trim();
+
+        try {
+            const data = JSON.parse(trimmed);
+            console.log('Parsed data:', data);
+            if (data.success) {
+                // Store all staff data globally for filtering
+                allStaffData = data.staff;
+
+                displayStaffCards(data.staff);
+                updateStaffStats(data.stats);
+            } else {
+                console.error('Backend error:', data.message);
+                showStaffError('Failed to load staff data: ' + (data.message || 'Unknown error'));
+            }
+        } catch (e) {
+            console.error('JSON parse error:', e);
+            console.error('Error message:', e.message);
+            console.error('Response text:', text);
+            showStaffError('Invalid response from server - Check console for details');
         }
     })
     .catch(error => {
-        console.error('Error loading staff:', error);
-        showStaffError('Error loading staff data');
+        console.error('Network error loading staff:', error);
+        showStaffError('Network error loading staff data');
     });
+}
+
+function updateStaffStats(stats) {
+    console.log('Updating staff stats:', stats);
+
+    // Update total staff count
+    const totalStaffElement = document.getElementById('total-staff-count');
+    if (totalStaffElement) {
+        totalStaffElement.textContent = stats.total_staff || 0;
+    }
+
+    // Update active staff count
+    const activeStaffElement = document.getElementById('active-staff-count');
+    if (activeStaffElement) {
+        activeStaffElement.textContent = stats.active_staff || 0;
+    }
+
+    // Update inactive staff count
+    const inactiveStaffElement = document.getElementById('inactive-staff-count');
+    if (inactiveStaffElement) {
+        inactiveStaffElement.textContent = stats.inactive_staff || 0;
+    }
+
+    // Update teachers count (count staff with teacher-related designations)
+    const teachersElement = document.getElementById('teachers-count');
+    if (teachersElement && allStaffData) {
+        const teacherDesignations = ['Teacher', 'Assistant Teacher', 'Senior Teacher', 'Subject Teacher', 'HOD'];
+        const teachersCount = allStaffData.filter(staff =>
+            teacherDesignations.some(designation =>
+                (staff.designation || '').toLowerCase().includes(designation.toLowerCase())
+            )
+        ).length;
+        teachersElement.textContent = teachersCount;
+    }
 }
 
 function displayStaffCards(staff) {
@@ -2609,14 +2585,14 @@ function displayStaffCards(staff) {
                         <p class="text-xs text-gray-600">Approval</p>
                     </div>
                     <div class="flex space-x-2">
-                        <button class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" title="View Profile">
+                        <button onclick="viewStaffProfile(${member.id})" class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" title="View Profile">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Edit">
+                        <button onclick="editStaffProfile(${member.id})" class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded" title="Deactivate">
-                            <i class="fas fa-user-slash"></i>
+                        <button onclick="toggleStaffStatus(${member.id}, '${member.status}')" class="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded" title="${member.status === 'active' ? 'Deactivate' : 'Activate'}">
+                            <i class="fas fa-${member.status === 'active' ? 'user-slash' : 'user-check'}"></i>
                         </button>
                     </div>
                 </div>
@@ -3579,14 +3555,327 @@ function clearSelection() {
 
 function clearStaffFilters() {
     document.getElementById('staff-search').value = '';
-    document.getElementById('department-filter').value = '';
     document.getElementById('designation-filter').value = '';
     document.getElementById('status-filter').value = '';
+    filterStaff(); // Apply filters after clearing
 }
 
-function exportStaff() {
-    console.log('Exporting staff data...');
-    alert('Staff data exported successfully!');
+// Global variable to store all staff data for filtering
+let allStaffData = [];
+
+function filterStaff() {
+    const searchTerm = document.getElementById('staff-search').value.toLowerCase();
+    const designationFilter = document.getElementById('designation-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+
+    // Filter the staff data
+    const filteredStaff = allStaffData.filter(staff => {
+        // Search filter (name, email, designation)
+        const matchesSearch = !searchTerm ||
+            staff.name.toLowerCase().includes(searchTerm) ||
+            staff.email.toLowerCase().includes(searchTerm) ||
+            (staff.designation && staff.designation.toLowerCase().includes(searchTerm));
+
+        // Designation filter
+        const matchesDesignation = !designationFilter ||
+            (staff.designation && staff.designation === designationFilter);
+
+        // Status filter
+        const matchesStatus = !statusFilter || staff.status === statusFilter;
+
+        return matchesSearch && matchesDesignation && matchesStatus;
+    });
+
+    // Display filtered results
+    displayStaffCards(filteredStaff);
+
+    // Update stats for filtered results
+    updateFilteredStats(filteredStaff);
+}
+
+function updateFilteredStats(filteredStaff) {
+    const totalStaff = filteredStaff.length;
+    const activeStaff = filteredStaff.filter(staff => staff.status === 'active').length;
+    const inactiveStaff = totalStaff - activeStaff;
+
+    // Update the stats display
+    updateStaffStats({
+        total_staff: totalStaff,
+        active_staff: activeStaff,
+        inactive_staff: inactiveStaff
+    });
+}
+
+
+
+// Staff Profile Actions
+function viewStaffProfile(staffId) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
+
+    // Create and show staff profile modal
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-gray-800">Staff Profile</h3>
+                <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center space-x-6 mb-6">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center">
+                        <span class="text-indigo-600 font-bold text-2xl">${staff.name.split(' ').map(n => n[0]).join('').toUpperCase()}</span>
+                    </div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800">${staff.name}</h4>
+                        <p class="text-lg text-gray-600">${staff.designation || 'Staff Member'}</p>
+                        <span class="inline-block bg-${staff.status === 'active' ? 'green' : 'yellow'}-100 text-${staff.status === 'active' ? 'green' : 'yellow'}-800 px-3 py-1 rounded-full text-sm font-medium mt-2">
+                            ${staff.status === 'active' ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h5 class="font-semibold text-gray-800 border-b pb-2">Contact Information</h5>
+                        <div class="space-y-3">
+                            <p class="flex items-center"><i class="fas fa-envelope mr-3 text-gray-400 w-5"></i><span class="text-gray-700">${staff.email}</span></p>
+                            <p class="flex items-center"><i class="fas fa-phone mr-3 text-gray-400 w-5"></i><span class="text-gray-700">${staff.phone || 'Not provided'}</span></p>
+                            <p class="flex items-center"><i class="fas fa-calendar mr-3 text-gray-400 w-5"></i><span class="text-gray-700">Joined: ${new Date(staff.created_at).toLocaleDateString()}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h5 class="font-semibold text-gray-800 border-b pb-2">Performance Stats</h5>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Questions Created:</span>
+                                <span class="font-semibold text-indigo-600">${staff.question_count || 0}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Approval Rate:</span>
+                                <span class="font-semibold text-green-600">${staff.approval_rate || 0}%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Account Status:</span>
+                                <span class="font-semibold ${staff.status === 'active' ? 'text-green-600' : 'text-yellow-600'}">${staff.status === 'active' ? 'Active' : 'Inactive'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
+                    <button onclick="editStaffProfile(${staff.id}); this.closest('.fixed').remove();" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-edit mr-2"></i>Edit Profile
+                    </button>
+                    <button onclick="this.closest('.fixed').remove()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function editStaffProfile(staffId) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
+
+    // Create and show edit staff modal
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-gray-800">Edit Staff Profile</h3>
+                <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="updateStaffProfile(event, ${staff.id})" class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="edit-staff-name" value="${staff.name}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="edit-staff-email" value="${staff.email}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                        <input type="tel" id="edit-staff-phone" value="${staff.phone || ''}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                        <select id="edit-staff-designation" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <option value="">Select Designation</option>
+                            <option value="Principal" ${staff.designation === 'Principal' ? 'selected' : ''}>Principal</option>
+                            <option value="Vice Principal" ${staff.designation === 'Vice Principal' ? 'selected' : ''}>Vice Principal</option>
+                            <option value="HOD" ${staff.designation === 'HOD' ? 'selected' : ''}>HOD</option>
+                            <option value="Teacher" ${staff.designation === 'Teacher' ? 'selected' : ''}>Teacher</option>
+                            <option value="Assistant Teacher" ${staff.designation === 'Assistant Teacher' ? 'selected' : ''}>Assistant Teacher</option>
+                            <option value="Admin Staff" ${staff.designation === 'Admin Staff' ? 'selected' : ''}>Admin Staff</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select id="edit-staff-status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <option value="active" ${staff.status === 'active' ? 'selected' : ''}>Active</option>
+                            <option value="inactive" ${staff.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                            <option value="on-leave" ${staff.status === 'on-leave' ? 'selected' : ''}>On Leave</option>
+                            <option value="suspended" ${staff.status === 'suspended' ? 'selected' : ''}>Suspended</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
+                    <button type="button" onclick="this.closest('.fixed').remove()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function updateStaffProfile(event, staffId) {
+    event.preventDefault();
+
+    const formData = {
+        name: document.getElementById('edit-staff-name').value,
+        email: document.getElementById('edit-staff-email').value,
+        phone: document.getElementById('edit-staff-phone').value,
+        designation: document.getElementById('edit-staff-designation').value,
+        status: document.getElementById('edit-staff-status').value
+    };
+
+    // Show loading state
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+    submitBtn.disabled = true;
+
+    // Send update request to server
+    fetch('<?= base_url('schooladmin/updateStaff') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            staff_id: staffId,
+            ...formData
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the staff data in memory
+            const staffIndex = allStaffData.findIndex(s => s.id == staffId);
+            if (staffIndex !== -1) {
+                allStaffData[staffIndex] = { ...allStaffData[staffIndex], ...formData };
+            }
+
+            // Refresh the display
+            filterStaff();
+
+            // Close modal
+            event.target.closest('.fixed').remove();
+
+            // Show success message
+            showNotification('Staff profile updated successfully!', 'success');
+        } else {
+            // Reset button state
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+
+            // Show error message
+            showNotification(data.message || 'Failed to update staff profile!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating staff:', error);
+
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+        // Show error message
+        showNotification('Network error. Please try again.', 'error');
+    });
+}
+
+function toggleStaffStatus(staffId, currentStatus) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
+
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    const action = newStatus === 'active' ? 'activate' : 'deactivate';
+
+    if (confirm(`Are you sure you want to ${action} ${staff.name}?`)) {
+        // Send status update request to server
+        fetch('<?= base_url('schooladmin/updateStaff') ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                staff_id: staffId,
+                name: staff.name,
+                email: staff.email,
+                phone: staff.phone,
+                designation: staff.designation,
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the staff status in memory
+                const staffIndex = allStaffData.findIndex(s => s.id == staffId);
+                if (staffIndex !== -1) {
+                    allStaffData[staffIndex].status = newStatus;
+                }
+
+                // Refresh the display
+                filterStaff();
+
+                // Show success message
+                showNotification(`${staff.name} has been ${action}d successfully!`, 'success');
+            } else {
+                showNotification(data.message || `Failed to ${action} staff member!`, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating staff status:', error);
+            showNotification('Network error. Please try again.', 'error');
+        });
+    }
 }
 
 function useTemplate(templateType) {
@@ -3612,9 +3901,7 @@ function loadTNHSCTemplate() {
 
 
 
-function showBulkImportModal() {
-    alert('Bulk Import modal would open here');
-}
+
 
 function showTemplateModal() {
     alert('Template selection modal would open here');

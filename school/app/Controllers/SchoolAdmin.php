@@ -65,6 +65,8 @@ class SchoolAdmin extends BaseController
         $dashboardData = [
             'school' => $school,
             'stats' => $this->getDashboardStats($school),
+            'recent_activity' => $this->getRecentActivity($school, 20), // Get more activities for the modal
+            'subject_performance' => $this->getSubjectPerformance($school, 6),
             'school_name' => $school ? $school['name'] : 'School Dashboard',
             'school_email' => $school ? $school['email'] : '',
             'school_phone' => $school ? $school['phone'] : '',
@@ -126,8 +128,12 @@ class SchoolAdmin extends BaseController
         $stats = [
             'total_questions' => 0,
             'pending_review' => 0,
+            'approved_questions' => 0,
+            'rejected_questions' => 0,
             'active_users' => 1,
-            'success_rate' => 0
+            'success_rate' => 0,
+            'total_staff' => 0,
+            'total_subjects' => 0
         ];
 
         if ($school) {
@@ -135,20 +141,195 @@ class SchoolAdmin extends BaseController
             $questionStats = $this->questionModel->getAdminStats($school['id']);
             $stats = array_merge($stats, $questionStats);
 
-            // Get active users count
+            // Get active users count (staff members)
             $stats['active_users'] = $this->userModel->where('school_id', $school['id'])
                                                    ->where('status', 'active')
                                                    ->where('is_deleted', 0)
                                                    ->countAllResults();
+
+            // Get total staff count
+            $stats['total_staff'] = $stats['active_users'];
+
+            // Get unique subjects count
+            $stats['total_subjects'] = $this->questionModel->select('subject')
+                                                         ->where('school_id', $school['id'])
+                                                         ->groupBy('subject')
+                                                         ->countAllResults();
 
             // Calculate success rate (approved / total submitted)
             $totalSubmitted = $stats['total_questions'];
             if ($totalSubmitted > 0) {
                 $stats['success_rate'] = round(($stats['approved_questions'] / $totalSubmitted) * 100, 1);
             }
+
+            // Add pending review alias for backward compatibility
+            $stats['pending_review'] = $stats['pending_reviews'];
         }
 
         return $stats;
+    }
+
+    /**
+     * Get recent activity data for dashboard
+     */
+    private function getRecentActivity($school, $limit = 10)
+    {
+        $activities = [];
+
+        if (!$school) {
+            return $activities;
+        }
+
+        $schoolId = $school['id'];
+
+        // Get recent question activities (approved, rejected, submitted)
+        $recentQuestions = $this->questionModel->select('questions.*, users.name as staff_name')
+                                             ->join('users', 'users.id = questions.staff_id', 'left')
+                                             ->where('questions.school_id', $schoolId)
+                                             ->whereIn('questions.status', ['approved', 'rejected', 'pending'])
+                                             ->orderBy('questions.updated_at', 'DESC')
+                                             ->limit($limit)
+                                             ->findAll();
+
+        foreach ($recentQuestions as $question) {
+            $activity = [
+                'type' => 'question',
+                'status' => $question['status'],
+                'title' => '',
+                'description' => '',
+                'time' => $question['updated_at'],
+                'icon' => '',
+                'color' => ''
+            ];
+
+            switch ($question['status']) {
+                case 'approved':
+                    $activity['title'] = 'Question approved';
+                    $activity['description'] = $question['subject'] . ' - Class ' . $question['standard'];
+                    $activity['icon'] = 'fas fa-check';
+                    $activity['color'] = 'green';
+                    break;
+                case 'rejected':
+                    $activity['title'] = 'Question rejected';
+                    $activity['description'] = $question['subject'] . ' - Class ' . $question['standard'];
+                    $activity['icon'] = 'fas fa-times';
+                    $activity['color'] = 'red';
+                    break;
+                case 'pending':
+                    $activity['title'] = 'New question submitted';
+                    $activity['description'] = $question['subject'] . ' - Class ' . $question['standard'] . ' by ' . ($question['staff_name'] ?? 'Unknown');
+                    $activity['icon'] = 'fas fa-clock';
+                    $activity['color'] = 'yellow';
+                    break;
+            }
+
+            $activities[] = $activity;
+        }
+
+        // Get recent staff additions
+        $recentStaff = $this->userModel->where('school_id', $schoolId)
+                                     ->where('is_deleted', 0)
+                                     ->orderBy('created_at', 'DESC')
+                                     ->limit(3)
+                                     ->findAll();
+
+        foreach ($recentStaff as $staff) {
+            $activities[] = [
+                'type' => 'staff',
+                'status' => 'added',
+                'title' => 'Staff member added',
+                'description' => $staff['name'] . ' joined the team',
+                'time' => $staff['created_at'],
+                'icon' => 'fas fa-user-plus',
+                'color' => 'blue'
+            ];
+        }
+
+        // Sort all activities by time (most recent first)
+        usort($activities, function($a, $b) {
+            return strtotime($b['time']) - strtotime($a['time']);
+        });
+
+        // Return only the requested number of activities
+        return array_slice($activities, 0, $limit);
+    }
+
+    /**
+     * Get subject performance data for dashboard
+     */
+    private function getSubjectPerformance($school, $limit = 6)
+    {
+        $subjects = [];
+
+        if (!$school) {
+            return $subjects;
+        }
+
+        $schoolId = $school['id'];
+
+        // Get subjects with question counts
+        $subjectData = $this->questionModel->select('subject, COUNT(*) as total_questions,
+                                                   SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved_questions,
+                                                   SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending_questions,
+                                                   SUM(CASE WHEN status = "rejected" THEN 1 ELSE 0 END) as rejected_questions')
+                                          ->where('school_id', $schoolId)
+                                          ->groupBy('subject')
+                                          ->orderBy('total_questions', 'DESC')
+                                          ->limit($limit)
+                                          ->findAll();
+
+        // Define subject icons
+        $subjectIcons = [
+            'Mathematics' => 'fas fa-calculator',
+            'Math' => 'fas fa-calculator',
+            'Science' => 'fas fa-flask',
+            'Physics' => 'fas fa-atom',
+            'Chemistry' => 'fas fa-vial',
+            'Biology' => 'fas fa-dna',
+            'English' => 'fas fa-book',
+            'Tamil' => 'fas fa-language',
+            'History' => 'fas fa-landmark',
+            'Geography' => 'fas fa-globe',
+            'Computer Science' => 'fas fa-laptop-code',
+            'Economics' => 'fas fa-chart-line',
+            'Commerce' => 'fas fa-briefcase',
+            'Accountancy' => 'fas fa-calculator',
+            'Business Studies' => 'fas fa-handshake'
+        ];
+
+        // Define subject colors
+        $subjectColors = [
+            'Mathematics' => 'blue',
+            'Math' => 'blue',
+            'Science' => 'green',
+            'Physics' => 'purple',
+            'Chemistry' => 'red',
+            'Biology' => 'green',
+            'English' => 'indigo',
+            'Tamil' => 'orange',
+            'History' => 'yellow',
+            'Geography' => 'teal',
+            'Computer Science' => 'gray',
+            'Economics' => 'pink',
+            'Commerce' => 'cyan',
+            'Accountancy' => 'blue',
+            'Business Studies' => 'emerald'
+        ];
+
+        foreach ($subjectData as $subject) {
+            $subjectName = $subject['subject'];
+            $subjects[] = [
+                'name' => $subjectName,
+                'total_questions' => (int)$subject['total_questions'],
+                'approved_questions' => (int)$subject['approved_questions'],
+                'pending_questions' => (int)$subject['pending_questions'],
+                'rejected_questions' => (int)$subject['rejected_questions'],
+                'icon' => $subjectIcons[$subjectName] ?? 'fas fa-book',
+                'color' => $subjectColors[$subjectName] ?? 'gray'
+            ];
+        }
+
+        return $subjects;
     }
 
     // ==================== USER MANAGEMENT METHODS ====================
@@ -842,58 +1023,99 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Test JSON endpoint
+     */
+    public function testJson()
+    {
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'JSON test successful',
+            'timestamp' => date('Y-m-d H:i:s')
+        ]);
+    }
+
+    /**
      * Get staff data for admin dashboard
      */
     public function getStaff()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Invalid request']);
-        }
-
-        $schoolId = session()->get('school_id');
-        if (!$schoolId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
-        }
-
         try {
-            // Get all staff members for this school
-            $staff = $this->userModel->where('school_id', $schoolId)
-                                   ->where('role', 'staff')
-                                   ->where('is_deleted', 0)
-                                   ->findAll();
+            // Set proper headers
+            $this->response->setHeader('Content-Type', 'application/json');
 
-            // Get question statistics for each staff member
-            foreach ($staff as &$member) {
-                $totalQuestions = $this->questionModel->where('staff_id', $member['id'])
-                                                     ->where('school_id', $schoolId)
-                                                     ->countAllResults();
-
-                $approvedQuestions = $this->questionModel->where('staff_id', $member['id'])
-                                                        ->where('school_id', $schoolId)
-                                                        ->where('status', 'approved')
-                                                        ->countAllResults();
-
-                $member['question_count'] = $totalQuestions;
-                $member['approval_rate'] = $totalQuestions > 0 ? round(($approvedQuestions / $totalQuestions) * 100) : 0;
+            // Check authentication
+            $session = session();
+            if (!$session->get('logged_in') || $session->get('role') !== 'schooladmin') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Authentication required'
+                ]);
             }
 
-            // Get overall stats
-            $stats = [
-                'total_staff' => count($staff),
-                'active_staff' => count(array_filter($staff, function($s) { return $s['status'] === 'active'; })),
-                'inactive_staff' => count(array_filter($staff, function($s) { return $s['status'] !== 'active'; }))
-            ];
+            // Get school ID from session
+            $schoolId = $session->get('school_id');
+            if (!$schoolId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School ID not found in session'
+                ]);
+            }
 
-            return $this->response->setJSON([
+            // Get users with their profiles
+            $staff = $this->userModel->select('users.*, user_profiles.designation, user_profiles.phone')
+                                   ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
+                                   ->where('users.school_id', $schoolId)
+                                   ->where('users.is_deleted', false)
+                                   ->orderBy('users.created_at', 'DESC')
+                                   ->findAll();
+
+            // Add question statistics for each staff member
+            foreach ($staff as &$member) {
+                // Get total question count for this staff member
+                $questionCount = $this->questionModel->where('staff_id', $member['id'])
+                                                   ->where('school_id', $schoolId)
+                                                   ->countAllResults();
+
+                // Get approved questions count
+                $approvedCount = $this->questionModel->where('staff_id', $member['id'])
+                                                   ->where('school_id', $schoolId)
+                                                   ->where('status', 'approved')
+                                                   ->countAllResults();
+
+                // Calculate approval rate
+                $approvalRate = $questionCount > 0 ? round(($approvedCount / $questionCount) * 100, 1) : 0;
+
+                // Add statistics to staff member data
+                $member['question_count'] = $questionCount;
+                $member['approved_count'] = $approvedCount;
+                $member['approval_rate'] = $approvalRate;
+
+                // Ensure designation and phone are set
+                $member['designation'] = $member['designation'] ?? 'Staff';
+                $member['phone'] = $member['phone'] ?? 'N/A';
+            }
+
+            $data = [
                 'success' => true,
                 'staff' => $staff,
-                'stats' => $stats
-            ]);
+                'stats' => [
+                    'total_staff' => count($staff),
+                    'active_staff' => count(array_filter($staff, fn($s) => $s['status'] === 'active')),
+                    'inactive_staff' => count(array_filter($staff, fn($s) => $s['status'] !== 'active'))
+                ]
+            ];
+
+            return $this->response->setJSON($data);
 
         } catch (\Exception $e) {
-            log_message('error', 'Error fetching staff: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Error fetching staff data']);
+            log_message('error', 'Error in getStaff: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ]);
         }
+
+
     }
 
     /**
@@ -1332,6 +1554,143 @@ class SchoolAdmin extends BaseController
                 return 'Essay';
             default:
                 return ucfirst($type);
+        }
+    }
+
+    /**
+     * Update staff profile
+     */
+    public function updateStaff()
+    {
+        try {
+            // Set proper headers
+            $this->response->setHeader('Content-Type', 'application/json');
+
+            // Check authentication
+            if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Authentication required'
+                ]);
+            }
+
+            // Get JSON input
+            $input = $this->request->getJSON(true);
+
+            if (!$input) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Invalid input data'
+                ]);
+            }
+
+            // Validate required fields
+            $requiredFields = ['staff_id', 'name', 'email', 'designation', 'status'];
+            foreach ($requiredFields as $field) {
+                if (empty($input[$field])) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => "Field '{$field}' is required"
+                    ]);
+                }
+            }
+
+            // Validate email format
+            if (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Invalid email format'
+                ]);
+            }
+
+            // Get school ID from session
+            $schoolId = session()->get('school_id');
+            if (!$schoolId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School ID not found in session'
+                ]);
+            }
+
+            // Load user model
+            $userModel = new \App\Models\UserModel();
+
+            // Check if staff member exists and belongs to this school
+            $staff = $userModel->where('id', $input['staff_id'])
+                              ->where('school_id', $schoolId)
+                              ->where('is_deleted', false)
+                              ->first();
+
+            if (!$staff) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Staff member not found'
+                ]);
+            }
+
+            // Check if email is already taken by another user
+            $existingUser = $userModel->where('email', $input['email'])
+                                    ->where('id !=', $input['staff_id'])
+                                    ->where('is_deleted', false)
+                                    ->first();
+
+            if ($existingUser) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Email is already taken by another user'
+                ]);
+            }
+
+            // Prepare user table update data (only fields that belong to users table)
+            $userUpdateData = [
+                'name' => trim($input['name']),
+                'email' => trim($input['email']),
+                'status' => trim($input['status']),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            // Update user table
+            $userUpdated = $userModel->update($input['staff_id'], $userUpdateData);
+
+            if (!$userUpdated) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update staff profile'
+                ]);
+            }
+
+            // Prepare profile data (designation and phone belong to user_profiles table)
+            $profileData = [
+                'designation' => isset($input['designation']) ? trim($input['designation']) : null,
+                'phone' => isset($input['phone']) ? trim($input['phone']) : null,
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            // Update or create user profile
+            $profileUpdated = $this->userProfileModel->saveProfile($input['staff_id'], $schoolId, $profileData);
+
+            if ($profileUpdated) {
+                // Combine data for response
+                $responseData = array_merge($userUpdateData, $profileData);
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Staff profile updated successfully',
+                    'data' => $responseData
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update staff profile details'
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error updating staff: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Server error occurred'
+            ]);
         }
     }
 }

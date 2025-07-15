@@ -73,6 +73,11 @@ $routes->post('schooladmin/revokeApproval/(:num)', 'SchoolAdmin::revokeApproval/
 $routes->post('schooladmin/bulkApproveQuestions', 'SchoolAdmin::bulkApproveQuestions');
 $routes->post('schooladmin/bulkRejectQuestions', 'SchoolAdmin::bulkRejectQuestions');
 $routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionDetails/$1');
+$routes->post('schooladmin/exportQuestions', 'SchoolAdmin::exportQuestions');
+
+// ✅ SchoolAdmin Staff and Subject Routes
+$routes->get('schooladmin/getStaff', 'SchoolAdmin::getStaff');
+$routes->get('schooladmin/getSubjects', 'SchoolAdmin::getSubjects');
 
 
 // Staff Routes

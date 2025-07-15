@@ -495,13 +495,16 @@
                             </div>
                             <div class="mt-4 sm:mt-0 flex space-x-3">
                                 <select id="review-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
+                                    <option value="all" selected>All Questions</option>
                                     <option value="pending">Pending Review</option>
                                     <option value="approved">Approved</option>
                                     <option value="rejected">Rejected</option>
-                                    <option value="all" selected>All Questions</option>
                                 </select>
                                 <button onclick="loadQuestionsForReview(1)" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                                     <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                </button>
+                                <button onclick="exportSelectedQuestions()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors" id="export-btn" disabled>
+                                    <i class="fas fa-download mr-2"></i>Export Selected
                                 </button>
                             </div>
                         </div>
@@ -509,22 +512,30 @@
 
                     <!-- Review Statistics -->
                     <div class="px-6 py-4 bg-gray-50">
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-6">
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-yellow-600" id="pending-stats">0</p>
-                                <p class="text-sm text-gray-600">Pending</p>
+                                <div class="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-yellow-600" id="pending-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Pending</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-green-600" id="approved-stats">0</p>
-                                <p class="text-sm text-gray-600">Approved</p>
+                                <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-green-600" id="approved-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Approved</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-red-600" id="rejected-stats">0</p>
-                                <p class="text-sm text-gray-600">Rejected</p>
+                                <div class="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-red-600" id="rejected-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Rejected</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-blue-600" id="total-stats">0</p>
-                                <p class="text-sm text-gray-600">Total</p>
+                                <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-blue-600" id="total-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Total</p>
                             </div>
                         </div>
                     </div>
@@ -532,10 +543,10 @@
 
                 <!-- Enhanced Filters -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Search Questions</label>
-                            <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onkeyup="debounceSearch()">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
@@ -547,6 +558,10 @@
                                 <option value="Biology">Biology</option>
                                 <option value="Tamil">Tamil</option>
                                 <option value="English">English</option>
+                                <option value="Science">Science</option>
+                                <option value="Social Science">Social Science</option>
+                                <option value="History">History</option>
+                                <option value="Geography">Geography</option>
                             </select>
                         </div>
                         <div>
@@ -577,14 +592,11 @@
                                 <option value="essay">Essay</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Actions</label>
-                            <div class="flex space-x-2">
-                                <button onclick="clearFilters()" class="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-times mr-1"></i>Clear Filters
-                                </button>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="clearFilters()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-times mr-2"></i>Clear Filters
+                        </button>
                     </div>
                 </div>
 
@@ -2912,15 +2924,22 @@ let questionsPerPage = 10;
 function loadQuestionsForReview(page = 1) {
     currentPage = page;
     questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;
-    const statusFilter = document.getElementById('status-filter').value || 'all';
+    const statusFilter = document.getElementById('review-status-filter').value || 'all';
     const subjectFilter = document.getElementById('subject-filter').value;
+    const standardFilter = document.getElementById('standard-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    const searchQuery = document.getElementById('question-search').value;
     const tableBody = document.getElementById('questions-review-table');
 
     // Show loading
     tableBody.innerHTML = `
         <tr>
-            <td colspan="8" class="text-center py-8 text-gray-500">
-                <i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...
+            <td colspan="10" class="text-center py-8 text-gray-500">
+                <div class="flex flex-col items-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4 text-indigo-500"></i>
+                    <p class="text-lg font-medium">Loading questions...</p>
+                    <p class="text-sm">Please wait while we fetch the latest data</p>
+                </div>
             </td>
         </tr>
     `;
@@ -2932,13 +2951,36 @@ function loadQuestionsForReview(page = 1) {
     if (subjectFilter) {
         url += '&subject=' + encodeURIComponent(subjectFilter);
     }
+    if (standardFilter) {
+        url += '&standard=' + encodeURIComponent(standardFilter);
+    }
+    if (typeFilter) {
+        url += '&type=' + encodeURIComponent(typeFilter);
+    }
+    if (searchQuery) {
+        url += '&search=' + encodeURIComponent(searchQuery);
+    }
+
+    console.log('Making request to:', url);
+    console.log('Filters:', {
+        status: statusFilter,
+        subject: subjectFilter,
+        standard: standardFilter,
+        type: typeFilter,
+        search: searchQuery
+    });
 
     fetch(url, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.success) {
             // Update pagination variables
@@ -2948,13 +2990,18 @@ function loadQuestionsForReview(page = 1) {
             if (data.questions.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="text-center py-8 text-gray-500">
-                            <i class="fas fa-inbox mr-2"></i>No questions found
+                        <td colspan="10" class="text-center py-12 text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-inbox text-4xl mb-4 text-gray-400"></i>
+                                <p class="text-lg font-medium">No questions found</p>
+                                <p class="text-sm">Try adjusting your filters or search criteria</p>
+                            </div>
                         </td>
                     </tr>
                 `;
                 updatePaginationInfo();
                 updatePaginationControls();
+                updateReviewStats(data.stats || {});
                 return;
             }
 
@@ -2962,33 +3009,59 @@ function loadQuestionsForReview(page = 1) {
             data.questions.forEach(question => {
                 const statusClass = getStatusClass(question.status);
                 const statusText = getStatusText(question.status);
-                const questionText = question.question_text.length > 60 ?
-                                   question.question_text.substring(0, 60) + '...' :
+                const questionText = question.question_text.length > 50 ?
+                                   question.question_text.substring(0, 50) + '...' :
                                    question.question_text;
 
                 html += `
-                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="py-3 px-4" title="${question.question_text}">${questionText}</td>
-                        <td class="py-3 px-4">${question.staff_name || 'Unknown'}</td>
-                        <td class="py-3 px-4">
-                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">${question.subject}</span>
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="py-4 px-6">
+                            <input type="checkbox" class="question-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" value="${question.id}">
                         </td>
-                        <td class="py-3 px-4">${question.standard}</td>
-                        <td class="py-3 px-4">${getQuestionTypeText(question.question_type)}</td>
-                        <td class="py-3 px-4">${question.marks}</td>
-                        <td class="py-3 px-4">
+                        <td class="py-4 px-6" title="${question.question_text}">
+                            <div class="max-w-xs">
+                                <p class="font-medium text-gray-900">${questionText}</p>
+                                <p class="text-sm text-gray-500">${question.chapter || 'No chapter'}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="text-sm">
+                                <p class="font-medium text-gray-900">${question.staff_name || 'Unknown'}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                ${question.subject}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="text-sm font-medium text-gray-900">${question.standard}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                ${getQuestionTypeText(question.question_type)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="text-sm font-medium text-gray-900">${question.marks}</span>
+                        </td>
+                        <td class="py-4 px-6">
                             <span class="${statusClass}">${statusText}</span>
                         </td>
-                        <td class="py-3 px-4">
-                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="View Details" onclick="showQuestionDetails(${question.id})">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            ${question.status === 'pending' ? `
-                                <button class="text-green-600 hover:text-green-800 mr-3" title="Quick Approve" onclick="quickApprove(${question.id})">
-                                    <i class="fas fa-check"></i>
+                        <td class="py-4 px-6">
+                            <span class="text-sm text-gray-500">${formatDate(question.created_at)}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-indigo-600 hover:text-indigo-900 transition-colors" title="View Details" onclick="showQuestionDetails(${question.id})">
+                                    <i class="fas fa-eye"></i>
                                 </button>
-                                <button class="text-red-600 hover:text-red-800" title="Quick Reject" onclick="quickReject(${question.id})">
-                                    <i class="fas fa-times"></i>
+                                ${question.status === 'pending' ? `
+                                    <button class="text-green-600 hover:text-green-900 transition-colors" title="Approve" onclick="quickApprove(${question.id})">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="text-red-600 hover:text-red-900 transition-colors" title="Reject" onclick="quickReject(${question.id})">
+                                        <i class="fas fa-times"></i>
                                 </button>
                             ` : ''}
                         </td>
@@ -3000,10 +3073,16 @@ function loadQuestionsForReview(page = 1) {
             // Update pagination
             updatePaginationInfo();
             updatePaginationControls();
+
+            // Update review statistics
+            updateReviewStats(data.stats || {});
+
+            // Update export button state
+            updateExportButtonState();
         } else {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center py-8 text-red-500">
+                    <td colspan="10" class="text-center py-8 text-red-500">
                         <i class="fas fa-exclamation-triangle mr-2"></i>Error loading questions
                     </td>
                 </tr>
@@ -3011,11 +3090,15 @@ function loadQuestionsForReview(page = 1) {
         }
     })
     .catch(error => {
-        console.error('Error:', error);
+        console.error('Error loading questions:', error);
         tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center py-8 text-red-500">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>Error loading questions
+                <td colspan="10" class="text-center py-8 text-red-500">
+                    <div class="flex flex-col items-center">
+                        <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
+                        <p class="font-medium">Error loading questions</p>
+                        <p class="text-sm text-gray-600 mt-1">${error.message || 'Please try again'}</p>
+                    </div>
                 </td>
             </tr>
         `;
@@ -3086,6 +3169,62 @@ function getStatusClass(status) {
         case 'pending': return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs';
         case 'rejected': return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs';
         default: return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs';
+    }
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+// Select all checkbox functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all');
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+            questionCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateExportButtonState();
+        });
+    }
+
+    // Update select-all checkbox when individual checkboxes change
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('question-checkbox')) {
+            const selectAllCheckbox = document.getElementById('select-all');
+            const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+            const checkedBoxes = document.querySelectorAll('.question-checkbox:checked');
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = questionCheckboxes.length === checkedBoxes.length;
+                selectAllCheckbox.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < questionCheckboxes.length;
+            }
+            updateExportButtonState();
+        }
+    });
+});
+
+// Update export button state based on selected checkboxes
+function updateExportButtonState() {
+    const selectedCheckboxes = document.querySelectorAll('.question-checkbox:checked');
+    const exportBtn = document.getElementById('export-btn');
+
+    if (exportBtn) {
+        if (selectedCheckboxes.length > 0) {
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = `<i class="fas fa-download mr-2"></i>Export Selected (${selectedCheckboxes.length})`;
+        } else {
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<i class="fas fa-download mr-2"></i>Export Selected';
+        }
     }
 }
 
@@ -3348,6 +3487,74 @@ function clearFilters() {
     document.getElementById('standard-filter').value = '';
     document.getElementById('type-filter').value = '';
     loadQuestionsForReview(1); // Reset to first page when clearing filters
+}
+
+// Debounce search function
+let searchTimeout;
+function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        loadQuestionsForReview(1);
+    }, 500);
+}
+
+// Export selected questions functionality
+function exportSelectedQuestions() {
+    const selectedCheckboxes = document.querySelectorAll('.question-checkbox:checked');
+
+    if (selectedCheckboxes.length === 0) {
+        showNotification('Please select questions to export', 'warning');
+        return;
+    }
+
+    const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+    // Show loading state
+    const exportBtn = document.getElementById('export-btn');
+    const originalText = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Exporting...';
+    exportBtn.disabled = true;
+
+    // Create form and submit for download
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '<?= site_url('schooladmin/exportQuestions') ?>';
+    form.style.display = 'none';
+
+    // Add CSRF token
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = '<?= csrf_token() ?>';
+    csrfInput.value = '<?= csrf_hash() ?>';
+    form.appendChild(csrfInput);
+
+    // Add selected question IDs
+    selectedIds.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'question_ids[]';
+        input.value = id;
+        form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    // Reset button state
+    setTimeout(() => {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+        showNotification(`${selectedIds.length} questions exported successfully`, 'success');
+    }, 1000);
+}
+
+// Update review statistics
+function updateReviewStats(stats) {
+    document.getElementById('pending-stats').textContent = stats.pending || 0;
+    document.getElementById('approved-stats').textContent = stats.approved || 0;
+    document.getElementById('rejected-stats').textContent = stats.rejected || 0;
+    document.getElementById('total-stats').textContent = stats.total || 0;
 }
 
 

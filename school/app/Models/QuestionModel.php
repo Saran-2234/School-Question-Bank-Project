@@ -113,14 +113,66 @@ class QuestionModel extends Model
     /**
      * Get questions for admin review
      */
-    public function getQuestionsForReview($schoolId, $status = 'pending')
+    public function getQuestionsForReview($schoolId, $status = 'pending', $subject = null)
     {
-        return $this->select('questions.*, users.name as staff_name')
-                    ->join('users', 'users.id = questions.staff_id')
-                    ->where('questions.school_id', $schoolId)
-                    ->where('questions.status', $status)
-                    ->orderBy('questions.created_at', 'ASC')
-                    ->findAll();
+        $builder = $this->select('questions.*, users.name as staff_name')
+                        ->join('users', 'users.id = questions.staff_id')
+                        ->where('questions.school_id', $schoolId);
+
+        // Handle status filter
+        if ($status !== 'all') {
+            $builder->where('questions.status', $status);
+        } else {
+            // For 'all', show all submitted questions (exclude drafts)
+            $builder->whereIn('questions.status', ['pending', 'approved', 'rejected']);
+        }
+
+        // Handle subject filter
+        if ($subject) {
+            $builder->where('questions.subject', $subject);
+        }
+
+        return $builder->orderBy('questions.reviewed_at', 'DESC')
+                      ->orderBy('questions.created_at', 'DESC')
+                      ->findAll();
+    }
+
+    /**
+     * Get questions for admin review with pagination
+     */
+    public function getQuestionsForReviewPaginated($schoolId, $status = 'pending', $subject = null, $page = 1, $perPage = 10)
+    {
+        $builder = $this->select('questions.*, COALESCE(users.name, "Unknown") as staff_name')
+                        ->join('users', 'users.id = questions.staff_id', 'left')
+                        ->where('questions.school_id', $schoolId);
+
+        // Handle status filter
+        if ($status !== 'all') {
+            $builder->where('questions.status', $status);
+        } else {
+            // For 'all', show all submitted questions (exclude drafts)
+            $builder->whereIn('questions.status', ['pending', 'approved', 'rejected']);
+        }
+
+        // Handle subject filter
+        if ($subject) {
+            $builder->where('questions.subject', $subject);
+        }
+
+        // Get total count
+        $total = $builder->countAllResults(false);
+
+        // Get paginated results
+        $offset = ($page - 1) * $perPage;
+        $questions = $builder->orderBy('questions.reviewed_at', 'DESC')
+                           ->orderBy('questions.created_at', 'DESC')
+                           ->limit($perPage, $offset)
+                           ->findAll();
+
+        return [
+            'questions' => $questions,
+            'total' => $total
+        ];
     }
 
     /**

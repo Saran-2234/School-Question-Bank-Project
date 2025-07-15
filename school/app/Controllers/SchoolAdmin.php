@@ -504,12 +504,24 @@ class SchoolAdmin extends BaseController
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
 
-        $status = $this->request->getGet('status') ?? 'pending';
-        $questions = $this->questionModel->getQuestionsForReview($this->schoolId, $status);
+        $status = $this->request->getGet('status') ?? 'all';
+        $subject = $this->request->getGet('subject');
+        $page = (int)($this->request->getGet('page') ?? 1);
+        $perPage = (int)($this->request->getGet('per_page') ?? 10);
+
+        // Ensure valid pagination values
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage)); // Limit to max 100 per page
+
+        $result = $this->questionModel->getQuestionsForReviewPaginated($this->schoolId, $status, $subject, $page, $perPage);
 
         return $this->response->setJSON([
             'success' => true,
-            'questions' => $questions
+            'questions' => $result['questions'],
+            'total' => $result['total'],
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => ceil($result['total'] / $perPage)
         ]);
     }
 
@@ -611,6 +623,158 @@ class SchoolAdmin extends BaseController
                 'message' => 'Failed to reject question'
             ]);
         }
+    }
+
+    /**
+     * Revoke approval (set back to pending)
+     */
+    public function revokeApproval($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Verify question belongs to this school
+        $question = $this->questionModel->where('id', $questionId)
+                                       ->where('school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        // Check if question is approved
+        if ($question['status'] !== 'approved') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Only approved questions can have their approval revoked'
+            ]);
+        }
+
+        $feedback = $this->request->getPost('feedback') ?? 'Approval revoked by admin';
+
+        $data = [
+            'status' => 'pending',
+            'admin_feedback' => $feedback,
+            'reviewed_by' => null,
+            'reviewed_at' => null
+        ];
+
+        if ($this->questionModel->update($questionId, $data)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question approval revoked successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to revoke approval'
+            ]);
+        }
+    }
+
+    /**
+     * Bulk approve questions
+     */
+    public function bulkApproveQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        $approvedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->approveQuestion($questionId, $adminId, $feedback)) {
+                    $approvedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'approved_count' => $approvedCount,
+            'message' => "$approvedCount questions approved successfully"
+        ]);
+    }
+
+    /**
+     * Bulk reject questions
+     */
+    public function bulkRejectQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        if (empty($feedback)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Feedback is required for rejection'
+            ]);
+        }
+
+        $rejectedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->rejectQuestion($questionId, $adminId, $feedback)) {
+                    $rejectedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'rejected_count' => $rejectedCount,
+            'message' => "$rejectedCount questions rejected successfully"
+        ]);
     }
 
     /**

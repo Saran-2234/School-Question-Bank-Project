@@ -494,13 +494,13 @@
                                 <p class="text-sm text-gray-600 mt-1">Review and manage questions submitted by staff</p>
                             </div>
                             <div class="mt-4 sm:mt-0 flex space-x-3">
-                                <select id="review-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                                <select id="review-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                     <option value="pending">Pending Review</option>
                                     <option value="approved">Approved</option>
                                     <option value="rejected">Rejected</option>
-                                    <option value="all">All Questions</option>
+                                    <option value="all" selected>All Questions</option>
                                 </select>
-                                <button onclick="loadQuestionsForReview()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                <button onclick="loadQuestionsForReview(1)" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                                     <i class="fas fa-sync-alt mr-2"></i>Refresh
                                 </button>
                             </div>
@@ -539,7 +539,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
-                            <select id="subject-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="subject-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Subjects</option>
                                 <option value="Mathematics">Mathematics</option>
                                 <option value="Physics">Physics</option>
@@ -551,7 +551,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
-                            <select id="standard-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="standard-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Standards</option>
                                 <option value="1">Class 1</option>
                                 <option value="2">Class 2</option>
@@ -569,7 +569,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Question Type</label>
-                            <select id="type-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="type-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Types</option>
                                 <option value="multiple_choice">Multiple Choice</option>
                                 <option value="short_answer">Short Answer</option>
@@ -580,11 +580,8 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Actions</label>
                             <div class="flex space-x-2">
-                                <button onclick="clearFilters()" class="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-times mr-1"></i>Clear
-                                </button>
-                                <button onclick="exportQuestions()" class="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                                    <i class="fas fa-download mr-1"></i>Export
+                                <button onclick="clearFilters()" class="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-times mr-1"></i>Clear Filters
                                 </button>
                             </div>
                         </div>
@@ -2219,7 +2216,7 @@ function showSection(sectionName, targetElement = null) {
     // Load data for specific sections
     if (sectionName === 'questions') {
         setTimeout(() => {
-            loadQuestionsForReview();
+            loadQuestionsForReview(1);
         }, 100);
     }
 }
@@ -2402,7 +2399,7 @@ function showSection(sectionName, targetElement = null) {
     // Load section-specific data
     if (sectionName === 'questions') {
         setTimeout(() => {
-            loadQuestionsForReview();
+            loadQuestionsForReview(1);
         }, 100);
     } else if (sectionName === 'staff') {
         setTimeout(() => {
@@ -2905,9 +2902,17 @@ document.addEventListener('click', function(event) {
 // Global variable to store current question ID
 let currentQuestionId = null;
 
+// Pagination variables
+let currentPage = 1;
+let totalPages = 1;
+let totalQuestions = 0;
+let questionsPerPage = 10;
+
 // Load questions for review
-function loadQuestionsForReview() {
-    const statusFilter = document.getElementById('status-filter').value || 'pending';
+function loadQuestionsForReview(page = 1) {
+    currentPage = page;
+    questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;
+    const statusFilter = document.getElementById('status-filter').value || 'all';
     const subjectFilter = document.getElementById('subject-filter').value;
     const tableBody = document.getElementById('questions-review-table');
 
@@ -2922,6 +2927,8 @@ function loadQuestionsForReview() {
 
     // Build query parameters
     let url = '<?= site_url('schooladmin/getQuestionsForReview') ?>?status=' + statusFilter;
+    url += '&page=' + currentPage;
+    url += '&per_page=' + questionsPerPage;
     if (subjectFilter) {
         url += '&subject=' + encodeURIComponent(subjectFilter);
     }
@@ -2934,6 +2941,10 @@ function loadQuestionsForReview() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
+            // Update pagination variables
+            totalQuestions = data.total || 0;
+            totalPages = Math.ceil(totalQuestions / questionsPerPage);
+
             if (data.questions.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
@@ -2942,6 +2953,8 @@ function loadQuestionsForReview() {
                         </td>
                     </tr>
                 `;
+                updatePaginationInfo();
+                updatePaginationControls();
                 return;
             }
 
@@ -2983,6 +2996,10 @@ function loadQuestionsForReview() {
                 `;
             });
             tableBody.innerHTML = html;
+
+            // Update pagination
+            updatePaginationInfo();
+            updatePaginationControls();
         } else {
             tableBody.innerHTML = `
                 <tr>
@@ -3003,6 +3020,63 @@ function loadQuestionsForReview() {
             </tr>
         `;
     });
+}
+
+// Pagination functions
+function updatePaginationInfo() {
+    const startItem = totalQuestions === 0 ? 0 : ((currentPage - 1) * questionsPerPage) + 1;
+    const endItem = Math.min(currentPage * questionsPerPage, totalQuestions);
+
+    document.getElementById('pagination-info').textContent =
+        `Showing ${startItem} to ${endItem} of ${totalQuestions} questions`;
+}
+
+function updatePaginationControls() {
+    const paginationControls = document.getElementById('pagination-controls');
+
+    let html = '';
+
+    // Previous button
+    const prevDisabled = currentPage <= 1;
+    html += `
+        <button onclick="goToPage(${currentPage - 1})"
+                class="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 ${prevDisabled ? 'disabled:opacity-50 disabled:cursor-not-allowed' : ''}"
+                ${prevDisabled ? 'disabled' : ''}>
+            <i class="fas fa-chevron-left mr-1"></i>Previous
+        </button>
+    `;
+
+    // Page numbers
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+
+    for (let i = startPage; i <= endPage; i++) {
+        const isActive = i === currentPage;
+        html += `
+            <button onclick="goToPage(${i})"
+                    class="px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'} rounded-lg">
+                ${i}
+            </button>
+        `;
+    }
+
+    // Next button
+    const nextDisabled = currentPage >= totalPages;
+    html += `
+        <button onclick="goToPage(${currentPage + 1})"
+                class="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 ${nextDisabled ? 'disabled:opacity-50 disabled:cursor-not-allowed' : ''}"
+                ${nextDisabled ? 'disabled' : ''}>
+            Next<i class="fas fa-chevron-right ml-1"></i>
+        </button>
+    `;
+
+    paginationControls.innerHTML = html;
+}
+
+function goToPage(page) {
+    if (page >= 1 && page <= totalPages && page !== currentPage) {
+        loadQuestionsForReview(page);
+    }
 }
 
 // Helper functions
@@ -3144,7 +3218,7 @@ function approveQuestion() {
             if (data.success) {
                 alert('Question approved successfully!');
                 hideQuestionModal();
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -3183,7 +3257,7 @@ function rejectQuestion() {
             if (data.success) {
                 alert('Question rejected successfully!');
                 hideQuestionModal();
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -3212,7 +3286,7 @@ function quickApprove(questionId) {
         .then(data => {
             if (data.success) {
                 alert('Question approved successfully!');
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -3249,7 +3323,7 @@ function quickReject(questionId) {
     .then(data => {
         if (data.success) {
             alert('Question rejected successfully!');
-            loadQuestionsForReview();
+            loadQuestionsForReview(currentPage);
         } else {
             alert('Error: ' + data.message);
         }
@@ -3273,13 +3347,10 @@ function clearFilters() {
     document.getElementById('subject-filter').value = '';
     document.getElementById('standard-filter').value = '';
     document.getElementById('type-filter').value = '';
-    loadQuestionsForReview();
+    loadQuestionsForReview(1); // Reset to first page when clearing filters
 }
 
-function exportQuestions() {
-    console.log('Exporting questions...');
-    alert('Questions exported successfully!');
-}
+
 
 function bulkApprove() {
     console.log('Bulk approving questions...');
@@ -3343,9 +3414,8 @@ function showTemplateModal() {
 }
 
 function changePerPage() {
-    const perPage = document.getElementById('per-page').value;
-    console.log('Changing per page to:', perPage);
-    loadQuestionsForReview();
+    questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;
+    loadQuestionsForReview(1); // Reset to first page when changing per-page
 }
 
 // Settings functionality

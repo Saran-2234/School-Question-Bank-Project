@@ -69,6 +69,9 @@ $routes->post('schooladmin/saveAllSettings', 'SchoolAdmin::saveAllSettings');
 $routes->get('schooladmin/getQuestionsForReview', 'SchoolAdmin::getQuestionsForReview');
 $routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestion/$1');
 $routes->post('schooladmin/rejectQuestion/(:num)', 'SchoolAdmin::rejectQuestion/$1');
+$routes->post('schooladmin/revokeApproval/(:num)', 'SchoolAdmin::revokeApproval/$1');
+$routes->post('schooladmin/bulkApproveQuestions', 'SchoolAdmin::bulkApproveQuestions');
+$routes->post('schooladmin/bulkRejectQuestions', 'SchoolAdmin::bulkRejectQuestions');
 $routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionDetails/$1');
 
 

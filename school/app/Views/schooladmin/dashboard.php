@@ -92,12 +92,7 @@
                     <span>Question Papers</span>
                 </a>
 
-                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('staff', this)">
-                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-chalkboard-teacher text-green-600 text-sm"></i>
-                    </div>
-                    <span>Staff Management</span>
-                </a>
+
 
                 <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
@@ -354,16 +349,13 @@
                             <button onclick="showSection('questions')" class="w-full flex items-center p-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors">
                                 <i class="fas fa-clipboard-question mr-3"></i>
                                 <span class="font-medium">Review Questions</span>
-                                <span id="quick-pending-count" class="ml-auto bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full text-xs">0</span>
+                                <span id="quick-pending-count" class="ml-auto bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full text-xs"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></span>
                             </button>
                             <button onclick="showCreatePaperModal()" class="w-full flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
                                 <i class="fas fa-file-alt mr-3"></i>
                                 <span class="font-medium">Create Question Paper</span>
                             </button>
-                            <button onclick="showSection('staff')" class="w-full flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
-                                <i class="fas fa-user-plus mr-3"></i>
-                                <span class="font-medium">Add Staff Member</span>
-                            </button>
+
 
                         </div>
                     </div>
@@ -374,7 +366,7 @@
                         <div class="relative h-48">
                             <canvas id="questionStatusChart"></canvas>
                         </div>
-                        <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
                             <div>
                                 <p class="text-2xl font-bold text-green-600"><?= isset($stats['approved_questions']) ? $stats['approved_questions'] : '0' ?></p>
                                 <p class="text-sm text-gray-600">Approved</p>
@@ -383,6 +375,10 @@
                                 <p class="text-2xl font-bold text-yellow-600"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></p>
                                 <p class="text-sm text-gray-600">Pending</p>
                             </div>
+                            <div>
+                                <p class="text-2xl font-bold text-red-600"><?= isset($stats['rejected_questions']) ? $stats['rejected_questions'] : '0' ?></p>
+                                <p class="text-sm text-gray-600">Rejected</p>
+                            </div>
                         </div>
                     </div>
 
@@ -390,46 +386,42 @@
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
                         <div class="space-y-4" id="recent-activity">
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-check text-green-600 text-sm"></i>
+                            <?php if (!empty($recent_activity)): ?>
+                                <?php
+                                // Show only first 8 activities in the dashboard widget
+                                $dashboardActivities = array_slice($recent_activity, 0, 8);
+                                foreach ($dashboardActivities as $activity): ?>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-8 h-8 bg-<?= $activity['color'] ?>-100 rounded-full flex items-center justify-center">
+                                            <i class="<?= $activity['icon'] ?> text-<?= $activity['color'] ?>-600 text-sm"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-sm text-gray-900 font-medium"><?= esc($activity['title']) ?></p>
+                                            <p class="text-xs text-gray-500"><?= esc($activity['description']) ?> • <?php
+                                                $time = time() - strtotime($activity['time']);
+                                                if ($time < 60) echo 'just now';
+                                                elseif ($time < 3600) echo floor($time/60) . ' min ago';
+                                                elseif ($time < 86400) echo floor($time/3600) . ' hour' . (floor($time/3600) > 1 ? 's' : '') . ' ago';
+                                                elseif ($time < 2592000) echo floor($time/86400) . ' day' . (floor($time/86400) > 1 ? 's' : '') . ' ago';
+                                                elseif ($time < 31536000) echo floor($time/2592000) . ' month' . (floor($time/2592000) > 1 ? 's' : '') . ' ago';
+                                                else echo floor($time/31536000) . ' year' . (floor($time/31536000) > 1 ? 's' : '') . ' ago';
+                                            ?></p>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="text-center py-8">
+                                    <i class="fas fa-clock text-gray-300 text-3xl mb-3"></i>
+                                    <p class="text-gray-500 text-sm">No recent activity</p>
+                                    <p class="text-gray-400 text-xs">Activity will appear here as questions are submitted and reviewed</p>
                                 </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Question approved</p>
-                                    <p class="text-xs text-gray-500">Mathematics - Class 10 • 2 min ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-plus text-blue-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">New question submitted</p>
-                                    <p class="text-xs text-gray-500">Physics - Class 12 • 15 min ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-user text-purple-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Staff member added</p>
-                                    <p class="text-xs text-gray-500">John Doe - English • 1 hour ago</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-3">
-                                <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-file-alt text-yellow-600 text-sm"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900 font-medium">Question paper created</p>
-                                    <p class="text-xs text-gray-500">Chemistry Mid-term • 2 hours ago</p>
-                                </div>
-                            </div>
+                            <?php endif; ?>
                         </div>
-                        <div class="mt-4 pt-4 border-t border-gray-200">
-                            <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View all activity</button>
-                        </div>
+                        <?php if (!empty($recent_activity)): ?>
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <button onclick="showAllActivityModal()" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View all activity</button>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -443,55 +435,33 @@
                             <option>Last 3 months</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-blue-700">Mathematics</p>
-                                    <p class="text-2xl font-bold text-blue-900">24</p>
-                                    <p class="text-xs text-blue-600">Questions</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <?php if (!empty($subject_performance)): ?>
+                            <?php foreach ($subject_performance as $subject): ?>
+                                <div class="p-4 bg-gradient-to-r from-<?= $subject['color'] ?>-50 to-<?= $subject['color'] ?>-100 rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-<?= $subject['color'] ?>-700"><?= esc($subject['name']) ?></p>
+                                            <p class="text-2xl font-bold text-<?= $subject['color'] ?>-900"><?= $subject['total_questions'] ?></p>
+                                            <p class="text-xs text-<?= $subject['color'] ?>-600">Questions</p>
+                                            <div class="mt-1 flex space-x-2 text-xs">
+                                                <span class="text-green-600"><?= $subject['approved_questions'] ?> approved</span>
+                                                <span class="text-yellow-600"><?= $subject['pending_questions'] ?> pending</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-10 h-10 bg-<?= $subject['color'] ?>-200 rounded-full flex items-center justify-center">
+                                            <i class="<?= $subject['icon'] ?> text-<?= $subject['color'] ?>-700"></i>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-calculator text-blue-700"></i>
-                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="col-span-full text-center py-8">
+                                <i class="fas fa-book text-gray-300 text-3xl mb-3"></i>
+                                <p class="text-gray-500 text-sm">No subjects with questions yet</p>
+                                <p class="text-gray-400 text-xs">Subject performance will appear here as questions are created</p>
                             </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-green-700">Science</p>
-                                    <p class="text-2xl font-bold text-green-900">18</p>
-                                    <p class="text-xs text-green-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-flask text-green-700"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-purple-700">English</p>
-                                    <p class="text-2xl font-bold text-purple-900">15</p>
-                                    <p class="text-xs text-purple-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-book-open text-purple-700"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-medium text-orange-700">Tamil</p>
-                                    <p class="text-2xl font-bold text-orange-900">12</p>
-                                    <p class="text-xs text-orange-600">Questions</p>
-                                </div>
-                                <div class="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-language text-orange-700"></i>
-                                </div>
-                            </div>
-                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -922,130 +892,19 @@
                 </div>
             </div>
 
-            <!-- Staff Management Section -->
-            <?= $this->include('schooladmin/partials/staff_management') ?>
-
-        <!-- User Management Section -->
-        <div id="users-section" class="section hidden">
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-xl font-bold text-gray-800">User Management</h3>
-                    <p class="text-sm text-gray-600 mt-1">Manage system users and their permissions</p>
-                </div>
-                <div class="p-6">
-                    <div class="mb-4 flex flex-col sm:flex-row gap-4">
-                        <input type="text" placeholder="Search users..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <option>All Roles</option>
-                            <option>Admin</option>
-                            <option>Teacher</option>
-                            <option>Student</option>
-                        </select>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full">
-                            <thead>
-                                <tr class="border-b border-gray-200">
-                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Name</th>
-                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Email</th>
-                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Role</th>
-                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="usersTableBody">
-                                <!-- Users will be loaded dynamically -->
-                                <tr>
-                                    <td colspan="4" class="py-8 text-center text-gray-500">
-                                        <i class="fas fa-spinner fa-spin mr-2"></i>Loading users...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
 
 
 
 
 
 
-<!-- User Modal (for adding new users) -->
-<div id="userModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-            <h3 class="text-lg font-semibold text-gray-800">Register New User</h3>
-            <button class="text-gray-500 hover:text-gray-700" onclick="hideUserModal()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="p-6">
-            <form id="addUserForm" onsubmit="submitUserForm(event)">
-                <div class="space-y-4">
-                    <div>
-                        <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                        <input type="text" id="fullName" name="fullName" required 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="John Doe">
-                    </div>
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                        <input type="email" id="email" name="email" required 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="john@example.com">
-                    </div>
-                    <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                        <input type="password" id="password" name="password" required 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="••••••••">
-                    </div>
-                    <div>
-                        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="••••••••">
-                    </div>
-                    <div>
-                        <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                        <select id="userRole" name="userRole" required
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <option value="">Select Designation</option>
-                            <option value="Principal">Principal</option>
-                            <option value="Vice Principal">Vice Principal</option>
-                            <option value="HOD">HOD</option>
-                            <option value="Teacher">Teacher</option>
-                            <option value="Assistant Teacher">Assistant Teacher</option>
-                            <option value="Admin Staff">Admin Staff</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                        <input type="tel" id="phone" name="phone"
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="1234567890">
-                    </div>
-                    <div class="flex items-center">
-                        <input type="checkbox" id="isActive" name="isActive" checked
-                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                        <label for="isActive" class="ml-2 block text-sm text-gray-700">Active User</label>
-                    </div>
-                </div>
-                <div class="mt-6 flex justify-end space-x-3">
-                    <button type="button" onclick="hideUserModal()" 
-                            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                        Cancel
-                    </button>
-                    <button type="submit" 
-                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                        Add User
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-            </div>
+
+
+
+
+
+
+
 
             <!-- Enhanced Settings Section -->
             <div id="settings-section" class="section hidden animate-fade-in" style="min-height: 200px; max-width: 100%; overflow-x: hidden; padding: 0 20px;">
@@ -2000,6 +1859,23 @@
         </div>
     </div>
 
+    <!-- All Activity Modal -->
+    <div id="allActivityModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">All Recent Activity</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideAllActivityModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4" id="all-activity-content">
+                    <!-- Activity content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 <script>
 // Sidebar toggle for mobile
@@ -2073,12 +1949,88 @@ function loadPendingCount() {
     });
 }
 
-// Initialize dashboard
-document.addEventListener('DOMContentLoaded', function() {
-    loadPendingCount();
-    // Refresh pending count every 30 seconds
-    setInterval(loadPendingCount, 30000);
-});
+// Activity Modal functions
+function showAllActivityModal() {
+    const modal = document.getElementById('allActivityModal');
+    const content = document.getElementById('all-activity-content');
+
+    // Show modal
+    modal.classList.remove('hidden');
+
+    // Load all activity data
+    loadAllActivity();
+}
+
+function hideAllActivityModal() {
+    document.getElementById('allActivityModal').classList.add('hidden');
+}
+
+function loadAllActivity() {
+    const content = document.getElementById('all-activity-content');
+    content.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin text-gray-400"></i> Loading...</div>';
+
+    // Get all activity data from PHP
+    const allActivity = <?= json_encode($recent_activity ?? []) ?>;
+
+    if (allActivity && allActivity.length > 0) {
+        let html = '';
+        allActivity.forEach(activity => {
+            const timeAgo = formatTimeAgo(activity.time);
+            html += `
+                <div class="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="w-10 h-10 bg-${activity.color}-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="${activity.icon} text-${activity.color}-600"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">${escapeHtml(activity.title)}</p>
+                        <p class="text-sm text-gray-600 mt-1">${escapeHtml(activity.description)}</p>
+                        <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                    </div>
+                </div>
+            `;
+        });
+        content.innerHTML = html;
+    } else {
+        content.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-clock text-gray-300 text-4xl mb-4"></i>
+                <p class="text-gray-500 text-lg font-medium">No recent activity</p>
+                <p class="text-gray-400 text-sm mt-2">Activity will appear here as questions are submitted and reviewed</p>
+            </div>
+        `;
+    }
+}
+
+function formatTimeAgo(datetime) {
+    const now = new Date();
+    const time = new Date(datetime);
+    const diffInSeconds = Math.floor((now - time) / 1000);
+
+    if (diffInSeconds < 60) return 'just now';
+    if (diffInSeconds < 3600) return Math.floor(diffInSeconds / 60) + ' min ago';
+    if (diffInSeconds < 86400) {
+        const hours = Math.floor(diffInSeconds / 3600);
+        return hours + ' hour' + (hours > 1 ? 's' : '') + ' ago';
+    }
+    if (diffInSeconds < 2592000) {
+        const days = Math.floor(diffInSeconds / 86400);
+        return days + ' day' + (days > 1 ? 's' : '') + ' ago';
+    }
+    if (diffInSeconds < 31536000) {
+        const months = Math.floor(diffInSeconds / 2592000);
+        return months + ' month' + (months > 1 ? 's' : '') + ' ago';
+    }
+    const years = Math.floor(diffInSeconds / 31536000);
+    return years + ' year' + (years > 1 ? 's' : '') + ' ago';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// This initialization is handled in the main DOMContentLoaded event below
 
 // Question Modal functions
 function showQuestionModal() {
@@ -2107,14 +2059,7 @@ function hideUserDetailsModal() {
     document.getElementById('userDetailsModal').classList.add('hidden');
 }
 
-// User Modal functions (for adding new users)
-function showUserModal() {
-    document.getElementById('userModal').classList.remove('hidden');
-}
 
-function hideUserModal() {
-    document.getElementById('userModal').classList.add('hidden');
-}
 
 // Make responsive sidebar work on mobile
 window.addEventListener('resize', function() {
@@ -2216,7 +2161,6 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
         'question-papers': 'Question Papers',
-        'staff': 'Staff Management',
         'settings': 'Settings'
     };
 
@@ -2224,7 +2168,6 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
         'question-papers': 'Create and manage question papers with templates',
-        'staff': 'Manage teaching staff and their assignments',
         'settings': 'Configure your school preferences and system settings'
     };
 
@@ -2235,10 +2178,6 @@ function showSection(sectionName, targetElement = null) {
     if (sectionName === 'questions') {
         setTimeout(() => {
             loadQuestionsForReview();
-        }, 100);
-    } else if (sectionName === 'staff') {
-        setTimeout(() => {
-            loadStaffData();
         }, 100);
     } else if (sectionName === 'settings') {
         setTimeout(() => {
@@ -2333,149 +2272,9 @@ function removeSection(button) {
     button.closest('.section-item').remove();
 }
 
-// Staff Management Functions
-function toggleStaffView(viewType) {
-    const cardsView = document.getElementById('staff-cards-view');
-    const tableView = document.getElementById('staff-table-view');
-    const cardBtn = document.getElementById('card-view-btn');
-    const tableBtn = document.getElementById('table-view-btn');
 
-    if (viewType === 'cards') {
-        cardsView.classList.remove('hidden');
-        tableView.classList.add('hidden');
-        cardBtn.classList.add('bg-indigo-100', 'text-indigo-700');
-        cardBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
-        tableBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
-        tableBtn.classList.add('text-gray-600', 'hover:bg-gray-100');
-    } else {
-        cardsView.classList.add('hidden');
-        tableView.classList.remove('hidden');
-        tableBtn.classList.add('bg-indigo-100', 'text-indigo-700');
-        tableBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
-        cardBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
-        cardBtn.classList.add('text-gray-600', 'hover:bg-gray-100');
-    }
-}
 
-function loadStaffData() {
-    console.log('Loading staff data...');
 
-    fetch('<?= site_url('schooladmin/getStaff') ?>', {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            displayStaffCards(data.staff);
-            updateStaffStats(data.stats);
-        } else {
-            showStaffError('Failed to load staff data');
-        }
-    })
-    .catch(error => {
-        console.error('Error loading staff:', error);
-        showStaffError('Error loading staff data');
-    });
-}
-
-// Update staff statistics
-function updateStaffStats(stats) {
-    if (!stats) return;
-
-    document.getElementById('total-staff-count').textContent = stats.total_staff || 0;
-    document.getElementById('active-staff-count').textContent = stats.active_staff || 0;
-    document.getElementById('inactive-staff-count').textContent = stats.inactive_staff || 0;
-
-    // Calculate teacher and admin staff counts (you can modify this logic based on your data)
-    const teacherCount = Math.floor((stats.active_staff || 0) * 0.75); // Assuming 75% are teachers
-    const adminCount = (stats.active_staff || 0) - teacherCount;
-
-    document.getElementById('teacher-count').textContent = teacherCount;
-    document.getElementById('admin-staff-count').textContent = adminCount;
-}
-
-function displayStaffCards(staff) {
-    const container = document.getElementById('staff-cards-container');
-
-    if (!staff || staff.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-12">
-                <i class="fas fa-users text-3xl text-gray-400 mb-4"></i>
-                <p class="text-lg font-medium text-gray-700">No staff members found</p>
-                <p class="text-sm text-gray-500">Add staff members to get started</p>
-                <button onclick="showUserModal()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                    <i class="fas fa-plus mr-2"></i>Add First Staff Member
-                </button>
-            </div>
-        `;
-        return;
-    }
-
-    container.innerHTML = staff.map(member => {
-        const initials = member.name.split(' ').map(n => n[0]).join('').toUpperCase();
-        const colors = ['indigo', 'purple', 'blue', 'green', 'yellow', 'red'];
-        const color = colors[member.id % colors.length];
-
-        return `
-            <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
-                <div class="flex items-center space-x-4 mb-4">
-                    <div class="w-12 h-12 bg-${color}-100 rounded-full flex items-center justify-center">
-                        <span class="text-${color}-600 font-bold text-lg">${initials}</span>
-                    </div>
-                    <div class="flex-1">
-                        <h5 class="font-semibold text-gray-800">${member.name}</h5>
-                        <p class="text-sm text-gray-600">${member.designation || 'Staff Member'}</p>
-                        <span class="inline-block bg-${member.status === 'active' ? 'green' : 'yellow'}-100 text-${member.status === 'active' ? 'green' : 'yellow'}-800 px-2 py-1 rounded-full text-xs font-medium mt-1">
-                            ${member.status === 'active' ? 'Active' : 'Inactive'}
-                        </span>
-                    </div>
-                </div>
-                <div class="space-y-2 text-sm text-gray-600 mb-4">
-                    <p><i class="fas fa-envelope mr-2 text-gray-400"></i>${member.email}</p>
-                    <p><i class="fas fa-phone mr-2 text-gray-400"></i>${member.phone || 'Not provided'}</p>
-                    <p><i class="fas fa-calendar mr-2 text-gray-400"></i>Joined: ${new Date(member.created_at).toLocaleDateString()}</p>
-                </div>
-                <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                    <div class="text-center">
-                        <p class="text-lg font-bold text-indigo-600">${member.question_count || 0}</p>
-                        <p class="text-xs text-gray-600">Questions</p>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-lg font-bold text-green-600">${member.approval_rate || 0}%</p>
-                        <p class="text-xs text-gray-600">Approval</p>
-                    </div>
-                    <div class="flex space-x-2">
-                        <button class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" title="View Profile">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded" title="Deactivate">
-                            <i class="fas fa-user-slash"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function showStaffError(message) {
-    const container = document.getElementById('staff-cards-container');
-    container.innerHTML = `
-        <div class="col-span-full text-center py-12">
-            <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
-            <p class="text-lg font-medium text-gray-700">${message}</p>
-            <button onclick="loadStaffData()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                <i class="fas fa-sync-alt mr-2"></i>Retry
-            </button>
-        </div>
-    `;
-}
 
 
 
@@ -2575,7 +2374,7 @@ function loadUsers() {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="4" class="py-8 text-center text-gray-500">
-                            No users found. <a href="#" onclick="showUserModal()" class="text-blue-600 hover:underline">Add the first user</a>
+                            No users found.
                         </td>
                     </tr>
                 `;
@@ -2661,78 +2460,7 @@ function deleteUser(userId) {
     }
 }
 
-// Function to handle form submission
-function submitUserForm(event) {
-    event.preventDefault();
 
-    // Get form values
-    const form = document.getElementById('addUserForm');
-    const formData = new FormData(form);
-
-    // Simple validation - check if passwords match
-    if (formData.get('password') !== formData.get('confirmPassword')) {
-        alert('Passwords do not match!');
-        return;
-    }
-
-    // Prepare data for API
-    const userData = {
-        name: formData.get('fullName'),
-        email: formData.get('email'),
-        password: formData.get('password'),
-        designation: formData.get('userRole'), // Using userRole as designation
-        phone: formData.get('phone') || ''
-    };
-
-    // Send to backend
-    fetch('<?= base_url('schooladmin/addUser') ?>', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams(userData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            // Close modal
-            hideUserModal();
-
-            // Show success message
-            alert('User added successfully!');
-
-            // Refresh user list
-            loadUsers();
-
-            // Reset form
-            form.reset();
-        } else {
-            // Show error message
-            if (data.errors) {
-                let errorMsg = 'Validation errors:\n';
-                for (let field in data.errors) {
-                    errorMsg += `${field}: ${data.errors[field]}\n`;
-                }
-                alert(errorMsg);
-            } else {
-                alert(data.message || 'Failed to add user');
-            }
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred while adding the user');
-    });
-}
-
-// Add these functions if not already present in your script
-function showUserModal() {
-    document.getElementById('userModal').classList.remove('hidden');
-}
-
-function hideUserModal() {
-    document.getElementById('userModal').classList.add('hidden');
-}
 
 // User menu dropdown functionality
 document.getElementById('userMenuBtn').addEventListener('click', function() {
@@ -3147,19 +2875,14 @@ function clearSelection() {
     document.getElementById('bulk-actions').classList.add('hidden');
 }
 
-function clearStaffFilters() {
-    document.getElementById('staff-search').value = '';
-    document.getElementById('department-filter').value = '';
-    document.getElementById('designation-filter').value = '';
-    document.getElementById('status-filter').value = '';
-}
 
-function exportStaff() {
-    console.log('Exporting staff data...');
-    alert('Staff data exported successfully!');
-}
+
+
+
+
 
 function useTemplate(templateType) {
+
     if (templateType === 'tn-sslc') {
         loadTNSSLCTemplate();
     } else if (templateType === 'tn-hsc') {
@@ -3182,9 +2905,7 @@ function loadTNHSCTemplate() {
 
 
 
-function showBulkImportModal() {
-    alert('Bulk Import modal would open here');
-}
+
 
 function showTemplateModal() {
     alert('Template selection modal would open here');

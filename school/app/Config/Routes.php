@@ -26,6 +26,7 @@ $routes->get('auth/logout', 'Auth::logout');
 // ✅ Dashboard routes
 $routes->get('superadmin/dashboard', 'SuperAdmin::dashboard');
 $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard');
+$routes->get('schooladmin/question-papers', 'SchoolAdmin::questionPapers');
 
 // 💳 Subscription Routes
 $routes->group('subscription', function($routes) {

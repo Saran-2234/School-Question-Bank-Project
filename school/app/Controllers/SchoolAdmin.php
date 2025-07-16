@@ -78,6 +78,47 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Question Papers Management
+     */
+    public function questionPapers()
+    {
+        // ✅ AUTH CHECK
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+        }
+
+        // Get school ID from session
+        $schoolId = session()->get('school_id');
+
+        // If no school_id in session, try to get it from user data
+        if (!$schoolId) {
+            $school = $this->schoolModel->where('status', 'active')->first();
+            if ($school) {
+                $schoolId = $school['id'];
+                session()->set('school_id', $schoolId);
+            }
+        }
+
+        // Get school data
+        $school = null;
+        if ($schoolId) {
+            $school = $this->schoolModel->find($schoolId);
+        }
+
+        // Prepare question papers data
+        $questionPapersData = [
+            'school' => $school,
+            'school_name' => $school ? $school['name'] : 'School Dashboard',
+            'school_email' => $school ? $school['email'] : '',
+            'school_phone' => $school ? $school['phone'] : '',
+            'school_address' => $school ? $school['address'] : '',
+            'school_status' => $school ? $school['status'] : 'active'
+        ];
+
+        return view('schooladmin/question_papers', $questionPapersData);
+    }
+
+    /**
      * Helper method to get and set school ID
      */
     private function getSchoolId()

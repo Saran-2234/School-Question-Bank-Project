@@ -398,7 +398,7 @@
                         { name: 'Part IV', type: 'Essay Type', questions: 4, marksEach: 7, totalMarks: 28, instruction: 'Answer all questions' }
                     ]
                 },
-                tmil: {
+                tamil: {
                     duration: '2.5 Hours',
                     totalMarks: 100,
                     sections: [

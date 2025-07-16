@@ -6,11 +6,6 @@
     <title><?= isset($school_name) ? esc($school_name) : 'School Question Bank' ?> - Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="<?= base_url('assets/css/staff-management.css') ?>" rel="stylesheet">
-    <script>
-        // Define BASE_URL for JavaScript
-        const BASE_URL = '<?= base_url() ?>';
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         .sidebar-transition { transition: transform 0.3s ease-in-out; }
@@ -92,7 +87,12 @@
                     <span>Question Papers</span>
                 </a>
 
-
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('staff', this)">
+                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-chalkboard-teacher text-green-600 text-sm"></i>
+                    </div>
+                    <span>Staff Management</span>
+                </a>
 
                 <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
@@ -105,23 +105,15 @@
 
         <!-- User Profile Section -->
         <div class="p-4 border-t border-gray-200 flex-shrink-0">
-            <div class="flex items-center space-x-3 mb-3">
+            <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
-                    <span class="text-white font-bold text-sm">
-                        <?= strtoupper(substr(session()->get('school_name') ?? 'SA', 0, 2)) ?>
-                    </span>
+                    <span class="text-white font-bold text-sm">A</span>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">
-                        <?= esc(session()->get('school_name') ?? 'School Admin') ?>
-                    </p>
+                    <p class="text-sm font-medium text-gray-900 truncate">Admin User</p>
                     <p class="text-xs text-gray-500 truncate">School Administrator</p>
                 </div>
             </div>
-            <!-- Logout Button -->
-            <a href="<?= site_url('logout') ?>" class="w-full bg-red-600 text-white py-2 px-3 rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center text-sm">
-                <i class="fas fa-sign-out-alt mr-2"></i>Logout
-            </a>
         </div>
     </div>
 
@@ -355,7 +347,10 @@
                                 <i class="fas fa-file-alt mr-3"></i>
                                 <span class="font-medium">Create Question Paper</span>
                             </button>
-
+                            <button onclick="showSection('staff')" class="w-full flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                                <i class="fas fa-user-plus mr-3"></i>
+                                <span class="font-medium">Add Staff Member</span>
+                            </button>
 
                         </div>
                     </div>
@@ -477,14 +472,17 @@
                                 <p class="text-sm text-gray-600 mt-1">Review and manage questions submitted by staff</p>
                             </div>
                             <div class="mt-4 sm:mt-0 flex space-x-3">
-                                <select id="review-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                                <select id="review-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
+                                    <option value="all" selected>All Questions</option>
                                     <option value="pending">Pending Review</option>
                                     <option value="approved">Approved</option>
                                     <option value="rejected">Rejected</option>
-                                    <option value="all">All Questions</option>
                                 </select>
-                                <button onclick="loadQuestionsForReview()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                <button onclick="loadQuestionsForReview(1)" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                                     <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                </button>
+                                <button onclick="exportSelectedQuestions()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors" id="export-btn" disabled>
+                                    <i class="fas fa-download mr-2"></i>Export Selected
                                 </button>
                             </div>
                         </div>
@@ -492,22 +490,30 @@
 
                     <!-- Review Statistics -->
                     <div class="px-6 py-4 bg-gray-50">
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-6">
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-yellow-600" id="pending-stats">0</p>
-                                <p class="text-sm text-gray-600">Pending</p>
+                                <div class="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-yellow-600" id="pending-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Pending</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-green-600" id="approved-stats">0</p>
-                                <p class="text-sm text-gray-600">Approved</p>
+                                <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-green-600" id="approved-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Approved</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-red-600" id="rejected-stats">0</p>
-                                <p class="text-sm text-gray-600">Rejected</p>
+                                <div class="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-red-600" id="rejected-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Rejected</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-2xl font-bold text-blue-600" id="total-stats">0</p>
-                                <p class="text-sm text-gray-600">Total</p>
+                                <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-2xl font-bold text-blue-600" id="total-stats">0</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700">Total</p>
                             </div>
                         </div>
                     </div>
@@ -515,14 +521,14 @@
 
                 <!-- Enhanced Filters -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Search Questions</label>
-                            <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onkeyup="debounceSearch()">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
-                            <select id="subject-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="subject-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Subjects</option>
                                 <option value="Mathematics">Mathematics</option>
                                 <option value="Physics">Physics</option>
@@ -530,11 +536,15 @@
                                 <option value="Biology">Biology</option>
                                 <option value="Tamil">Tamil</option>
                                 <option value="English">English</option>
+                                <option value="Science">Science</option>
+                                <option value="Social Science">Social Science</option>
+                                <option value="History">History</option>
+                                <option value="Geography">Geography</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
-                            <select id="standard-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="standard-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Standards</option>
                                 <option value="1">Class 1</option>
                                 <option value="2">Class 2</option>
@@ -552,7 +562,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Question Type</label>
-                            <select id="type-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview()">
+                            <select id="type-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
                                 <option value="">All Types</option>
                                 <option value="multiple_choice">Multiple Choice</option>
                                 <option value="short_answer">Short Answer</option>
@@ -560,17 +570,11 @@
                                 <option value="essay">Essay</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Actions</label>
-                            <div class="flex space-x-2">
-                                <button onclick="clearFilters()" class="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-times mr-1"></i>Clear
-                                </button>
-                                <button onclick="exportQuestions()" class="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                                    <i class="fas fa-download mr-1"></i>Export
-                                </button>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="clearFilters()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-times mr-2"></i>Clear Filters
+                        </button>
                     </div>
                 </div>
 
@@ -892,19 +896,196 @@
                 </div>
             </div>
 
+            <!-- Enhanced Staff Management Section -->
+            <div id="staff-section" class="section hidden animate-fade-in">
+                <!-- Staff Management Header -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">Staff Management</h3>
+                                <p class="text-sm text-gray-600 mt-1">Manage teaching staff, assignments, and performance</p>
+                            </div>
+                            <div class="mt-4 sm:mt-0">
+                                <button onclick="showUserModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                    <i class="fas fa-user-plus mr-2"></i>Add Staff
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Staff Statistics -->
+                    <div class="px-6 py-4 bg-gray-50">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <p id="total-staff-count" class="text-2xl font-bold text-blue-600">0</p>
+                                <p class="text-sm text-gray-600">Total Staff</p>
+                            </div>
+                            <div class="text-center">
+                                <p id="active-staff-count" class="text-2xl font-bold text-green-600">0</p>
+                                <p class="text-sm text-gray-600">Active</p>
+                            </div>
+                            <div class="text-center">
+                                <p id="inactive-staff-count" class="text-2xl font-bold text-red-600">0</p>
+                                <p class="text-sm text-gray-600">Inactive</p>
+                            </div>
+                            <div class="text-center">
+                                <p id="teachers-count" class="text-2xl font-bold text-purple-600">0</p>
+                                <p class="text-sm text-gray-600">Teachers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Filters -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                    <!-- Search Bar -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
+                        <div class="relative">
+                            <input type="text" id="staff-search" placeholder="Search by name, email, or designation..."
+                                   class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   oninput="filterStaff()">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-search text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                            <select id="designation-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="filterStaff()">
+                                <option value="">All Designations</option>
+                                <option value="Principal">Principal</option>
+                                <option value="Vice Principal">Vice Principal</option>
+                                <option value="HOD">HOD</option>
+                                <option value="Teacher">Teacher</option>
+                                <option value="Assistant Teacher">Assistant Teacher</option>
+                                <option value="Admin Staff">Admin Staff</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <select id="status-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="filterStaff()">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="on-leave">On Leave</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Actions</label>
+                            <button onclick="clearStaffFilters()" class="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-times mr-1"></i>Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Directory -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h4 class="text-lg font-semibold text-gray-800">Staff Directory</h4>
+                    </div>
+
+                    <!-- Staff Cards View -->
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="staff-cards-container">
+                            <!-- Staff cards will be loaded dynamically -->
+                            <div class="col-span-full text-center py-12">
+                                <i class="fas fa-spinner fa-spin text-3xl text-indigo-500 mb-4"></i>
+                                <p class="text-lg font-medium text-gray-700">Loading staff...</p>
+                                <p class="text-sm text-gray-500">Please wait while we fetch staff data</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
 
 
 
 
 
 
-
-
-
-
-
-
-
+<!-- User Modal (for adding new users) -->
+<div id="userModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-800">Register New User</h3>
+            <button class="text-gray-500 hover:text-gray-700" onclick="hideUserModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="addUserForm" onsubmit="submitUserForm(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="John Doe">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" id="email" name="email" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="john@example.com">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="password" name="password" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="••••••••">
+                    </div>
+                    <div>
+                        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="••••••••">
+                    </div>
+                    <div>
+                        <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                        <select id="userRole" name="userRole" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select Designation</option>
+                            <option value="Principal">Principal</option>
+                            <option value="Vice Principal">Vice Principal</option>
+                            <option value="HOD">HOD</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Assistant Teacher">Assistant Teacher</option>
+                            <option value="Admin Staff">Admin Staff</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <input type="tel" id="phone" name="phone"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="1234567890">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="isActive" name="isActive" checked
+                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="isActive" class="ml-2 block text-sm text-gray-700">Active User</label>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" onclick="hideUserModal()" 
+                            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        Add User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+            </div>
 
             <!-- Enhanced Settings Section -->
             <div id="settings-section" class="section hidden animate-fade-in" style="min-height: 200px; max-width: 100%; overflow-x: hidden; padding: 0 20px;">
@@ -1919,7 +2100,7 @@ function showSection(sectionName, targetElement = null) {
     // Load data for specific sections
     if (sectionName === 'questions') {
         setTimeout(() => {
-            loadQuestionsForReview();
+            loadQuestionsForReview(1);
         }, 100);
     }
 }
@@ -2059,7 +2240,14 @@ function hideUserDetailsModal() {
     document.getElementById('userDetailsModal').classList.add('hidden');
 }
 
+// User Modal functions (for adding new users)
+function showUserModal() {
+    document.getElementById('userModal').classList.remove('hidden');
+}
 
+function hideUserModal() {
+    document.getElementById('userModal').classList.add('hidden');
+}
 
 // Make responsive sidebar work on mobile
 window.addEventListener('resize', function() {
@@ -2148,19 +2336,12 @@ function showSection(sectionName, targetElement = null) {
         }
     }
 
-    // Initialize section-specific functionality
-    if (sectionName === 'staff') {
-        // Initialize staff management if the function exists
-        if (typeof initializeStaffManagement === 'function') {
-            initializeStaffManagement();
-        }
-    }
-
     // Update page title and subtitle
     const titles = {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
         'question-papers': 'Question Papers',
+        'staff': 'Staff Management',
         'settings': 'Settings'
     };
 
@@ -2168,6 +2349,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
         'question-papers': 'Create and manage question papers with templates',
+        'staff': 'Manage teaching staff and their assignments',
         'settings': 'Configure your school preferences and system settings'
     };
 
@@ -2177,7 +2359,11 @@ function showSection(sectionName, targetElement = null) {
     // Load section-specific data
     if (sectionName === 'questions') {
         setTimeout(() => {
-            loadQuestionsForReview();
+            loadQuestionsForReview(1);
+        }, 100);
+    } else if (sectionName === 'staff') {
+        setTimeout(() => {
+            loadStaffData();
         }, 100);
     } else if (sectionName === 'settings') {
         setTimeout(() => {
@@ -2272,9 +2458,161 @@ function removeSection(button) {
     button.closest('.section-item').remove();
 }
 
+// Staff Management Functions
 
+function loadStaffData() {
+    console.log('Loading staff data...');
+    const url = '<?= site_url('schooladmin/getStaff') ?>';
 
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(text => {
+        const trimmed = text.trim();
 
+        try {
+            const data = JSON.parse(trimmed);
+            console.log('Parsed data:', data);
+            if (data.success) {
+                // Store all staff data globally for filtering
+                allStaffData = data.staff;
+
+                displayStaffCards(data.staff);
+                updateStaffStats(data.stats);
+            } else {
+                console.error('Backend error:', data.message);
+                showStaffError('Failed to load staff data: ' + (data.message || 'Unknown error'));
+            }
+        } catch (e) {
+            console.error('JSON parse error:', e);
+            console.error('Error message:', e.message);
+            console.error('Response text:', text);
+            showStaffError('Invalid response from server - Check console for details');
+        }
+    })
+    .catch(error => {
+        console.error('Network error loading staff:', error);
+        showStaffError('Network error loading staff data');
+    });
+}
+
+function updateStaffStats(stats) {
+    console.log('Updating staff stats:', stats);
+
+    // Update total staff count
+    const totalStaffElement = document.getElementById('total-staff-count');
+    if (totalStaffElement) {
+        totalStaffElement.textContent = stats.total_staff || 0;
+    }
+
+    // Update active staff count
+    const activeStaffElement = document.getElementById('active-staff-count');
+    if (activeStaffElement) {
+        activeStaffElement.textContent = stats.active_staff || 0;
+    }
+
+    // Update inactive staff count
+    const inactiveStaffElement = document.getElementById('inactive-staff-count');
+    if (inactiveStaffElement) {
+        inactiveStaffElement.textContent = stats.inactive_staff || 0;
+    }
+
+    // Update teachers count (count staff with teacher-related designations)
+    const teachersElement = document.getElementById('teachers-count');
+    if (teachersElement && allStaffData) {
+        const teacherDesignations = ['Teacher', 'Assistant Teacher', 'Senior Teacher', 'Subject Teacher', 'HOD'];
+        const teachersCount = allStaffData.filter(staff =>
+            teacherDesignations.some(designation =>
+                (staff.designation || '').toLowerCase().includes(designation.toLowerCase())
+            )
+        ).length;
+        teachersElement.textContent = teachersCount;
+    }
+}
+
+function displayStaffCards(staff) {
+    const container = document.getElementById('staff-cards-container');
+
+    if (!staff || staff.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12">
+                <i class="fas fa-users text-3xl text-gray-400 mb-4"></i>
+                <p class="text-lg font-medium text-gray-700">No staff members found</p>
+                <p class="text-sm text-gray-500">Add staff members to get started</p>
+                <button onclick="showUserModal()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add First Staff Member
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = staff.map(member => {
+        const initials = member.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        const colors = ['indigo', 'purple', 'blue', 'green', 'yellow', 'red'];
+        const color = colors[member.id % colors.length];
+
+        return `
+            <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-12 h-12 bg-${color}-100 rounded-full flex items-center justify-center">
+                        <span class="text-${color}-600 font-bold text-lg">${initials}</span>
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-semibold text-gray-800">${member.name}</h5>
+                        <p class="text-sm text-gray-600">${member.designation || 'Staff Member'}</p>
+                        <span class="inline-block bg-${member.status === 'active' ? 'green' : 'yellow'}-100 text-${member.status === 'active' ? 'green' : 'yellow'}-800 px-2 py-1 rounded-full text-xs font-medium mt-1">
+                            ${member.status === 'active' ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                </div>
+                <div class="space-y-2 text-sm text-gray-600 mb-4">
+                    <p><i class="fas fa-envelope mr-2 text-gray-400"></i>${member.email}</p>
+                    <p><i class="fas fa-phone mr-2 text-gray-400"></i>${member.phone || 'Not provided'}</p>
+                    <p><i class="fas fa-calendar mr-2 text-gray-400"></i>Joined: ${new Date(member.created_at).toLocaleDateString()}</p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                    <div class="text-center">
+                        <p class="text-lg font-bold text-indigo-600">${member.question_count || 0}</p>
+                        <p class="text-xs text-gray-600">Questions</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-lg font-bold text-green-600">${member.approval_rate || 0}%</p>
+                        <p class="text-xs text-gray-600">Approval</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="viewStaffProfile(${member.id})" class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" title="View Profile">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editStaffProfile(${member.id})" class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="toggleStaffStatus(${member.id}, '${member.status}')" class="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded" title="${member.status === 'active' ? 'Deactivate' : 'Activate'}">
+                            <i class="fas fa-${member.status === 'active' ? 'user-slash' : 'user-check'}"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function showStaffError(message) {
+    const container = document.getElementById('staff-cards-container');
+    container.innerHTML = `
+        <div class="col-span-full text-center py-12">
+            <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
+            <p class="text-lg font-medium text-gray-700">${message}</p>
+            <button onclick="loadStaffData()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                <i class="fas fa-sync-alt mr-2"></i>Retry
+            </button>
+        </div>
+    `;
+}
 
 
 
@@ -2374,7 +2712,7 @@ function loadUsers() {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="4" class="py-8 text-center text-gray-500">
-                            No users found.
+                            No users found. <a href="#" onclick="showUserModal()" class="text-blue-600 hover:underline">Add the first user</a>
                         </td>
                     </tr>
                 `;
@@ -2460,7 +2798,78 @@ function deleteUser(userId) {
     }
 }
 
+// Function to handle form submission
+function submitUserForm(event) {
+    event.preventDefault();
 
+    // Get form values
+    const form = document.getElementById('addUserForm');
+    const formData = new FormData(form);
+
+    // Simple validation - check if passwords match
+    if (formData.get('password') !== formData.get('confirmPassword')) {
+        alert('Passwords do not match!');
+        return;
+    }
+
+    // Prepare data for API
+    const userData = {
+        name: formData.get('fullName'),
+        email: formData.get('email'),
+        password: formData.get('password'),
+        designation: formData.get('userRole'), // Using userRole as designation
+        phone: formData.get('phone') || ''
+    };
+
+    // Send to backend
+    fetch('<?= base_url('schooladmin/addUser') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(userData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Close modal
+            hideUserModal();
+
+            // Show success message
+            alert('User added successfully!');
+
+            // Refresh user list
+            loadUsers();
+
+            // Reset form
+            form.reset();
+        } else {
+            // Show error message
+            if (data.errors) {
+                let errorMsg = 'Validation errors:\n';
+                for (let field in data.errors) {
+                    errorMsg += `${field}: ${data.errors[field]}\n`;
+                }
+                alert(errorMsg);
+            } else {
+                alert(data.message || 'Failed to add user');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while adding the user');
+    });
+}
+
+// Add these functions if not already present in your script
+function showUserModal() {
+    document.getElementById('userModal').classList.remove('hidden');
+}
+
+function hideUserModal() {
+    document.getElementById('userModal').classList.add('hidden');
+}
 
 // User menu dropdown functionality
 document.getElementById('userMenuBtn').addEventListener('click', function() {
@@ -2481,43 +2890,94 @@ document.addEventListener('click', function(event) {
 // Global variable to store current question ID
 let currentQuestionId = null;
 
+// Pagination variables
+let currentPage = 1;
+let totalPages = 1;
+let totalQuestions = 0;
+let questionsPerPage = 10;
+
 // Load questions for review
-function loadQuestionsForReview() {
-    const statusFilter = document.getElementById('status-filter').value || 'pending';
+function loadQuestionsForReview(page = 1) {
+    currentPage = page;
+    questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;
+    const statusFilter = document.getElementById('review-status-filter').value || 'all';
     const subjectFilter = document.getElementById('subject-filter').value;
+    const standardFilter = document.getElementById('standard-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    const searchQuery = document.getElementById('question-search').value;
     const tableBody = document.getElementById('questions-review-table');
 
     // Show loading
     tableBody.innerHTML = `
         <tr>
-            <td colspan="8" class="text-center py-8 text-gray-500">
-                <i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...
+            <td colspan="10" class="text-center py-8 text-gray-500">
+                <div class="flex flex-col items-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4 text-indigo-500"></i>
+                    <p class="text-lg font-medium">Loading questions...</p>
+                    <p class="text-sm">Please wait while we fetch the latest data</p>
+                </div>
             </td>
         </tr>
     `;
 
     // Build query parameters
     let url = '<?= site_url('schooladmin/getQuestionsForReview') ?>?status=' + statusFilter;
+    url += '&page=' + currentPage;
+    url += '&per_page=' + questionsPerPage;
     if (subjectFilter) {
         url += '&subject=' + encodeURIComponent(subjectFilter);
     }
+    if (standardFilter) {
+        url += '&standard=' + encodeURIComponent(standardFilter);
+    }
+    if (typeFilter) {
+        url += '&type=' + encodeURIComponent(typeFilter);
+    }
+    if (searchQuery) {
+        url += '&search=' + encodeURIComponent(searchQuery);
+    }
+
+    console.log('Making request to:', url);
+    console.log('Filters:', {
+        status: statusFilter,
+        subject: subjectFilter,
+        standard: standardFilter,
+        type: typeFilter,
+        search: searchQuery
+    });
 
     fetch(url, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.success) {
+            // Update pagination variables
+            totalQuestions = data.total || 0;
+            totalPages = Math.ceil(totalQuestions / questionsPerPage);
+
             if (data.questions.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="text-center py-8 text-gray-500">
-                            <i class="fas fa-inbox mr-2"></i>No questions found
+                        <td colspan="10" class="text-center py-12 text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-inbox text-4xl mb-4 text-gray-400"></i>
+                                <p class="text-lg font-medium">No questions found</p>
+                                <p class="text-sm">Try adjusting your filters or search criteria</p>
+                            </div>
                         </td>
                     </tr>
                 `;
+                updatePaginationInfo();
+                updatePaginationControls();
+                updateReviewStats(data.stats || {});
                 return;
             }
 
@@ -2525,33 +2985,59 @@ function loadQuestionsForReview() {
             data.questions.forEach(question => {
                 const statusClass = getStatusClass(question.status);
                 const statusText = getStatusText(question.status);
-                const questionText = question.question_text.length > 60 ?
-                                   question.question_text.substring(0, 60) + '...' :
+                const questionText = question.question_text.length > 50 ?
+                                   question.question_text.substring(0, 50) + '...' :
                                    question.question_text;
 
                 html += `
-                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="py-3 px-4" title="${question.question_text}">${questionText}</td>
-                        <td class="py-3 px-4">${question.staff_name || 'Unknown'}</td>
-                        <td class="py-3 px-4">
-                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">${question.subject}</span>
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="py-4 px-6">
+                            <input type="checkbox" class="question-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" value="${question.id}">
                         </td>
-                        <td class="py-3 px-4">${question.standard}</td>
-                        <td class="py-3 px-4">${getQuestionTypeText(question.question_type)}</td>
-                        <td class="py-3 px-4">${question.marks}</td>
-                        <td class="py-3 px-4">
+                        <td class="py-4 px-6" title="${question.question_text}">
+                            <div class="max-w-xs">
+                                <p class="font-medium text-gray-900">${questionText}</p>
+                                <p class="text-sm text-gray-500">${question.chapter || 'No chapter'}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="text-sm">
+                                <p class="font-medium text-gray-900">${question.staff_name || 'Unknown'}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                ${question.subject}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="text-sm font-medium text-gray-900">${question.standard}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                ${getQuestionTypeText(question.question_type)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="text-sm font-medium text-gray-900">${question.marks}</span>
+                        </td>
+                        <td class="py-4 px-6">
                             <span class="${statusClass}">${statusText}</span>
                         </td>
-                        <td class="py-3 px-4">
-                            <button class="text-blue-600 hover:text-blue-800 mr-3" title="View Details" onclick="showQuestionDetails(${question.id})">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            ${question.status === 'pending' ? `
-                                <button class="text-green-600 hover:text-green-800 mr-3" title="Quick Approve" onclick="quickApprove(${question.id})">
-                                    <i class="fas fa-check"></i>
+                        <td class="py-4 px-6">
+                            <span class="text-sm text-gray-500">${formatDate(question.created_at)}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-indigo-600 hover:text-indigo-900 transition-colors" title="View Details" onclick="showQuestionDetails(${question.id})">
+                                    <i class="fas fa-eye"></i>
                                 </button>
-                                <button class="text-red-600 hover:text-red-800" title="Quick Reject" onclick="quickReject(${question.id})">
-                                    <i class="fas fa-times"></i>
+                                ${question.status === 'pending' ? `
+                                    <button class="text-green-600 hover:text-green-900 transition-colors" title="Approve" onclick="quickApprove(${question.id})">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="text-red-600 hover:text-red-900 transition-colors" title="Reject" onclick="quickReject(${question.id})">
+                                        <i class="fas fa-times"></i>
                                 </button>
                             ` : ''}
                         </td>
@@ -2559,10 +3045,20 @@ function loadQuestionsForReview() {
                 `;
             });
             tableBody.innerHTML = html;
+
+            // Update pagination
+            updatePaginationInfo();
+            updatePaginationControls();
+
+            // Update review statistics
+            updateReviewStats(data.stats || {});
+
+            // Update export button state
+            updateExportButtonState();
         } else {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center py-8 text-red-500">
+                    <td colspan="10" class="text-center py-8 text-red-500">
                         <i class="fas fa-exclamation-triangle mr-2"></i>Error loading questions
                     </td>
                 </tr>
@@ -2570,15 +3066,76 @@ function loadQuestionsForReview() {
         }
     })
     .catch(error => {
-        console.error('Error:', error);
+        console.error('Error loading questions:', error);
         tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center py-8 text-red-500">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>Error loading questions
+                <td colspan="10" class="text-center py-8 text-red-500">
+                    <div class="flex flex-col items-center">
+                        <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
+                        <p class="font-medium">Error loading questions</p>
+                        <p class="text-sm text-gray-600 mt-1">${error.message || 'Please try again'}</p>
+                    </div>
                 </td>
             </tr>
         `;
     });
+}
+
+// Pagination functions
+function updatePaginationInfo() {
+    const startItem = totalQuestions === 0 ? 0 : ((currentPage - 1) * questionsPerPage) + 1;
+    const endItem = Math.min(currentPage * questionsPerPage, totalQuestions);
+
+    document.getElementById('pagination-info').textContent =
+        `Showing ${startItem} to ${endItem} of ${totalQuestions} questions`;
+}
+
+function updatePaginationControls() {
+    const paginationControls = document.getElementById('pagination-controls');
+
+    let html = '';
+
+    // Previous button
+    const prevDisabled = currentPage <= 1;
+    html += `
+        <button onclick="goToPage(${currentPage - 1})"
+                class="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 ${prevDisabled ? 'disabled:opacity-50 disabled:cursor-not-allowed' : ''}"
+                ${prevDisabled ? 'disabled' : ''}>
+            <i class="fas fa-chevron-left mr-1"></i>Previous
+        </button>
+    `;
+
+    // Page numbers
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+
+    for (let i = startPage; i <= endPage; i++) {
+        const isActive = i === currentPage;
+        html += `
+            <button onclick="goToPage(${i})"
+                    class="px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'} rounded-lg">
+                ${i}
+            </button>
+        `;
+    }
+
+    // Next button
+    const nextDisabled = currentPage >= totalPages;
+    html += `
+        <button onclick="goToPage(${currentPage + 1})"
+                class="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 ${nextDisabled ? 'disabled:opacity-50 disabled:cursor-not-allowed' : ''}"
+                ${nextDisabled ? 'disabled' : ''}>
+            Next<i class="fas fa-chevron-right ml-1"></i>
+        </button>
+    `;
+
+    paginationControls.innerHTML = html;
+}
+
+function goToPage(page) {
+    if (page >= 1 && page <= totalPages && page !== currentPage) {
+        loadQuestionsForReview(page);
+    }
 }
 
 // Helper functions
@@ -2588,6 +3145,62 @@ function getStatusClass(status) {
         case 'pending': return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs';
         case 'rejected': return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs';
         default: return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs';
+    }
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+// Select all checkbox functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all');
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+            questionCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateExportButtonState();
+        });
+    }
+
+    // Update select-all checkbox when individual checkboxes change
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('question-checkbox')) {
+            const selectAllCheckbox = document.getElementById('select-all');
+            const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+            const checkedBoxes = document.querySelectorAll('.question-checkbox:checked');
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = questionCheckboxes.length === checkedBoxes.length;
+                selectAllCheckbox.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < questionCheckboxes.length;
+            }
+            updateExportButtonState();
+        }
+    });
+});
+
+// Update export button state based on selected checkboxes
+function updateExportButtonState() {
+    const selectedCheckboxes = document.querySelectorAll('.question-checkbox:checked');
+    const exportBtn = document.getElementById('export-btn');
+
+    if (exportBtn) {
+        if (selectedCheckboxes.length > 0) {
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = `<i class="fas fa-download mr-2"></i>Export Selected (${selectedCheckboxes.length})`;
+        } else {
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<i class="fas fa-download mr-2"></i>Export Selected';
+        }
     }
 }
 
@@ -2720,7 +3333,7 @@ function approveQuestion() {
             if (data.success) {
                 alert('Question approved successfully!');
                 hideQuestionModal();
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -2759,7 +3372,7 @@ function rejectQuestion() {
             if (data.success) {
                 alert('Question rejected successfully!');
                 hideQuestionModal();
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -2788,7 +3401,7 @@ function quickApprove(questionId) {
         .then(data => {
             if (data.success) {
                 alert('Question approved successfully!');
-                loadQuestionsForReview();
+                loadQuestionsForReview(currentPage);
             } else {
                 alert('Error: ' + data.message);
             }
@@ -2825,7 +3438,7 @@ function quickReject(questionId) {
     .then(data => {
         if (data.success) {
             alert('Question rejected successfully!');
-            loadQuestionsForReview();
+            loadQuestionsForReview(currentPage);
         } else {
             alert('Error: ' + data.message);
         }
@@ -2849,13 +3462,78 @@ function clearFilters() {
     document.getElementById('subject-filter').value = '';
     document.getElementById('standard-filter').value = '';
     document.getElementById('type-filter').value = '';
-    loadQuestionsForReview();
+    loadQuestionsForReview(1); // Reset to first page when clearing filters
 }
 
-function exportQuestions() {
-    console.log('Exporting questions...');
-    alert('Questions exported successfully!');
+// Debounce search function
+let searchTimeout;
+function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        loadQuestionsForReview(1);
+    }, 500);
 }
+
+// Export selected questions functionality
+function exportSelectedQuestions() {
+    const selectedCheckboxes = document.querySelectorAll('.question-checkbox:checked');
+
+    if (selectedCheckboxes.length === 0) {
+        showNotification('Please select questions to export', 'warning');
+        return;
+    }
+
+    const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+    // Show loading state
+    const exportBtn = document.getElementById('export-btn');
+    const originalText = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Exporting...';
+    exportBtn.disabled = true;
+
+    // Create form and submit for download
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '<?= site_url('schooladmin/exportQuestions') ?>';
+    form.style.display = 'none';
+
+    // Add CSRF token
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = '<?= csrf_token() ?>';
+    csrfInput.value = '<?= csrf_hash() ?>';
+    form.appendChild(csrfInput);
+
+    // Add selected question IDs
+    selectedIds.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'question_ids[]';
+        input.value = id;
+        form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    // Reset button state
+    setTimeout(() => {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+        showNotification(`${selectedIds.length} questions exported successfully`, 'success');
+    }, 1000);
+}
+
+// Update review statistics
+function updateReviewStats(stats) {
+    document.getElementById('pending-stats').textContent = stats.pending || 0;
+    document.getElementById('approved-stats').textContent = stats.approved || 0;
+    document.getElementById('rejected-stats').textContent = stats.rejected || 0;
+    document.getElementById('total-stats').textContent = stats.total || 0;
+}
+
+
 
 function bulkApprove() {
     console.log('Bulk approving questions...');
@@ -2875,14 +3553,332 @@ function clearSelection() {
     document.getElementById('bulk-actions').classList.add('hidden');
 }
 
+function clearStaffFilters() {
+    document.getElementById('staff-search').value = '';
+    document.getElementById('designation-filter').value = '';
+    document.getElementById('status-filter').value = '';
+    filterStaff(); // Apply filters after clearing
+}
+
+// Global variable to store all staff data for filtering
+let allStaffData = [];
+
+function filterStaff() {
+    const searchTerm = document.getElementById('staff-search').value.toLowerCase();
+    const designationFilter = document.getElementById('designation-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+
+    // Filter the staff data
+    const filteredStaff = allStaffData.filter(staff => {
+        // Search filter (name, email, designation)
+        const matchesSearch = !searchTerm ||
+            staff.name.toLowerCase().includes(searchTerm) ||
+            staff.email.toLowerCase().includes(searchTerm) ||
+            (staff.designation && staff.designation.toLowerCase().includes(searchTerm));
+
+        // Designation filter
+        const matchesDesignation = !designationFilter ||
+            (staff.designation && staff.designation === designationFilter);
+
+        // Status filter
+        const matchesStatus = !statusFilter || staff.status === statusFilter;
+
+        return matchesSearch && matchesDesignation && matchesStatus;
+    });
+
+    // Display filtered results
+    displayStaffCards(filteredStaff);
+
+    // Update stats for filtered results
+    updateFilteredStats(filteredStaff);
+}
+
+function updateFilteredStats(filteredStaff) {
+    const totalStaff = filteredStaff.length;
+    const activeStaff = filteredStaff.filter(staff => staff.status === 'active').length;
+    const inactiveStaff = totalStaff - activeStaff;
+
+    // Update the stats display
+    updateStaffStats({
+        total_staff: totalStaff,
+        active_staff: activeStaff,
+        inactive_staff: inactiveStaff
+    });
+}
 
 
 
+// Staff Profile Actions
+function viewStaffProfile(staffId) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
 
+    // Create and show staff profile modal
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-gray-800">Staff Profile</h3>
+                <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center space-x-6 mb-6">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center">
+                        <span class="text-indigo-600 font-bold text-2xl">${staff.name.split(' ').map(n => n[0]).join('').toUpperCase()}</span>
+                    </div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800">${staff.name}</h4>
+                        <p class="text-lg text-gray-600">${staff.designation || 'Staff Member'}</p>
+                        <span class="inline-block bg-${staff.status === 'active' ? 'green' : 'yellow'}-100 text-${staff.status === 'active' ? 'green' : 'yellow'}-800 px-3 py-1 rounded-full text-sm font-medium mt-2">
+                            ${staff.status === 'active' ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h5 class="font-semibold text-gray-800 border-b pb-2">Contact Information</h5>
+                        <div class="space-y-3">
+                            <p class="flex items-center"><i class="fas fa-envelope mr-3 text-gray-400 w-5"></i><span class="text-gray-700">${staff.email}</span></p>
+                            <p class="flex items-center"><i class="fas fa-phone mr-3 text-gray-400 w-5"></i><span class="text-gray-700">${staff.phone || 'Not provided'}</span></p>
+                            <p class="flex items-center"><i class="fas fa-calendar mr-3 text-gray-400 w-5"></i><span class="text-gray-700">Joined: ${new Date(staff.created_at).toLocaleDateString()}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h5 class="font-semibold text-gray-800 border-b pb-2">Performance Stats</h5>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Questions Created:</span>
+                                <span class="font-semibold text-indigo-600">${staff.question_count || 0}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Approval Rate:</span>
+                                <span class="font-semibold text-green-600">${staff.approval_rate || 0}%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Account Status:</span>
+                                <span class="font-semibold ${staff.status === 'active' ? 'text-green-600' : 'text-yellow-600'}">${staff.status === 'active' ? 'Active' : 'Inactive'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
+                    <button onclick="editStaffProfile(${staff.id}); this.closest('.fixed').remove();" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-edit mr-2"></i>Edit Profile
+                    </button>
+                    <button onclick="this.closest('.fixed').remove()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function editStaffProfile(staffId) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
+
+    // Create and show edit staff modal
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-gray-800">Edit Staff Profile</h3>
+                <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="updateStaffProfile(event, ${staff.id})" class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="edit-staff-name" value="${staff.name}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="edit-staff-email" value="${staff.email}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                        <input type="tel" id="edit-staff-phone" value="${staff.phone || ''}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                        <select id="edit-staff-designation" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <option value="">Select Designation</option>
+                            <option value="Principal" ${staff.designation === 'Principal' ? 'selected' : ''}>Principal</option>
+                            <option value="Vice Principal" ${staff.designation === 'Vice Principal' ? 'selected' : ''}>Vice Principal</option>
+                            <option value="HOD" ${staff.designation === 'HOD' ? 'selected' : ''}>HOD</option>
+                            <option value="Teacher" ${staff.designation === 'Teacher' ? 'selected' : ''}>Teacher</option>
+                            <option value="Assistant Teacher" ${staff.designation === 'Assistant Teacher' ? 'selected' : ''}>Assistant Teacher</option>
+                            <option value="Admin Staff" ${staff.designation === 'Admin Staff' ? 'selected' : ''}>Admin Staff</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select id="edit-staff-status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <option value="active" ${staff.status === 'active' ? 'selected' : ''}>Active</option>
+                            <option value="inactive" ${staff.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                            <option value="on-leave" ${staff.status === 'on-leave' ? 'selected' : ''}>On Leave</option>
+                            <option value="suspended" ${staff.status === 'suspended' ? 'selected' : ''}>Suspended</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
+                    <button type="button" onclick="this.closest('.fixed').remove()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function updateStaffProfile(event, staffId) {
+    event.preventDefault();
+
+    const formData = {
+        name: document.getElementById('edit-staff-name').value,
+        email: document.getElementById('edit-staff-email').value,
+        phone: document.getElementById('edit-staff-phone').value,
+        designation: document.getElementById('edit-staff-designation').value,
+        status: document.getElementById('edit-staff-status').value
+    };
+
+    // Show loading state
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+    submitBtn.disabled = true;
+
+    // Send update request to server
+    fetch('<?= base_url('schooladmin/updateStaff') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            staff_id: staffId,
+            ...formData
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the staff data in memory
+            const staffIndex = allStaffData.findIndex(s => s.id == staffId);
+            if (staffIndex !== -1) {
+                allStaffData[staffIndex] = { ...allStaffData[staffIndex], ...formData };
+            }
+
+            // Refresh the display
+            filterStaff();
+
+            // Close modal
+            event.target.closest('.fixed').remove();
+
+            // Show success message
+            showNotification('Staff profile updated successfully!', 'success');
+        } else {
+            // Reset button state
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+
+            // Show error message
+            showNotification(data.message || 'Failed to update staff profile!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating staff:', error);
+
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+        // Show error message
+        showNotification('Network error. Please try again.', 'error');
+    });
+}
+
+function toggleStaffStatus(staffId, currentStatus) {
+    const staff = allStaffData.find(s => s.id == staffId);
+    if (!staff) {
+        showNotification('Staff member not found!', 'error');
+        return;
+    }
+
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    const action = newStatus === 'active' ? 'activate' : 'deactivate';
+
+    if (confirm(`Are you sure you want to ${action} ${staff.name}?`)) {
+        // Send status update request to server
+        fetch('<?= base_url('schooladmin/updateStaff') ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                staff_id: staffId,
+                name: staff.name,
+                email: staff.email,
+                phone: staff.phone,
+                designation: staff.designation,
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the staff status in memory
+                const staffIndex = allStaffData.findIndex(s => s.id == staffId);
+                if (staffIndex !== -1) {
+                    allStaffData[staffIndex].status = newStatus;
+                }
+
+                // Refresh the display
+                filterStaff();
+
+                // Show success message
+                showNotification(`${staff.name} has been ${action}d successfully!`, 'success');
+            } else {
+                showNotification(data.message || `Failed to ${action} staff member!`, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating staff status:', error);
+            showNotification('Network error. Please try again.', 'error');
+        });
+    }
+}
 
 function useTemplate(templateType) {
-
     if (templateType === 'tn-sslc') {
         loadTNSSLCTemplate();
     } else if (templateType === 'tn-hsc') {
@@ -2912,9 +3908,8 @@ function showTemplateModal() {
 }
 
 function changePerPage() {
-    const perPage = document.getElementById('per-page').value;
-    console.log('Changing per page to:', perPage);
-    loadQuestionsForReview();
+    questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;
+    loadQuestionsForReview(1); // Reset to first page when changing per-page
 }
 
 // Settings functionality
@@ -3134,56 +4129,6 @@ function loadSchoolSettings() {
     });
 }
 
-// Staff filtering functionality
-function filterStaff() {
-    const searchTerm = document.getElementById('staff-search').value.toLowerCase();
-    const departmentFilter = document.getElementById('department-filter').value;
-    const designationFilter = document.getElementById('designation-filter').value;
-    const statusFilter = document.getElementById('status-filter').value;
-
-    const staffCards = document.querySelectorAll('#staff-cards-container > div');
-
-    staffCards.forEach(card => {
-        if (card.classList.contains('col-span-full')) return; // Skip empty state cards
-
-        const name = card.querySelector('.font-semibold')?.textContent.toLowerCase() || '';
-        const email = card.querySelector('.text-gray-600')?.textContent.toLowerCase() || '';
-        const designation = card.querySelector('.bg-blue-100')?.textContent || '';
-        const department = card.querySelector('[data-department]')?.getAttribute('data-department') || '';
-        const status = card.querySelector('.bg-green-100, .bg-red-100, .bg-yellow-100')?.textContent || '';
-
-        const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
-        const matchesDepartment = !departmentFilter || department === departmentFilter;
-        const matchesDesignation = !designationFilter || designation.includes(designationFilter);
-        const matchesStatus = !statusFilter || status.toLowerCase().includes(statusFilter);
-
-        if (matchesSearch && matchesDepartment && matchesDesignation && matchesStatus) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
-        }
-    });
-}
-
-function clearStaffFilters() {
-    document.getElementById('staff-search').value = '';
-    document.getElementById('department-filter').value = '';
-    document.getElementById('designation-filter').value = '';
-    document.getElementById('status-filter').value = '';
-    filterStaff();
-}
-
-function exportStaff() {
-    // Show loading notification
-    showNotification('Preparing staff export...', 'info');
-
-    // Simulate export process
-    setTimeout(() => {
-        showNotification('Staff data exported successfully!', 'success');
-        // In a real implementation, you would trigger a file download here
-    }, 2000);
-}
-
 // Initialize settings on page load
 document.addEventListener('DOMContentLoaded', function() {
     // Show default settings tab
@@ -3191,8 +4136,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
-
-<!-- Load Staff Management JavaScript -->
-<script src="<?= base_url('assets/js/staff-management.js') ?>"></script>
 </body>
 </html>

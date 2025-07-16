@@ -26,6 +26,35 @@ $routes->get('auth/logout', 'Auth::logout');
 // ✅ Dashboard routes
 $routes->get('superadmin/dashboard', 'SuperAdmin::dashboard');
 $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard');
+$routes->get('schooladmin/question-papers', 'SchoolAdmin::questionPapers');
+
+// 💳 Subscription Routes
+$routes->group('subscription', function($routes) {
+    $routes->get('plans', 'Subscription::plans');
+    $routes->post('select-plan', 'Subscription::selectPlan');
+    $routes->get('current', 'Subscription::current');
+    $routes->get('upgrade', 'Subscription::upgrade');
+    $routes->post('upgrade', 'Subscription::processUpgrade');
+    $routes->post('cancel', 'Subscription::cancel');
+    $routes->get('usage', 'Subscription::getUsage');
+});
+
+// 💰 Payment Routes
+$routes->group('payment', function($routes) {
+    $routes->get('process', 'Payment::process');
+    $routes->post('initiate', 'Payment::initiate');
+    $routes->get('success', 'Payment::success');
+    $routes->get('failure', 'Payment::failure');
+    $routes->get('history', 'Payment::history');
+    $routes->get('transaction-details/(:num)', 'Payment::transactionDetails/$1');
+    $routes->get('invoice/(:num)', 'Payment::invoice/$1');
+    $routes->post('webhook/(:segment)', 'Payment::webhook/$1');
+
+    // Development webhook testing (remove in production)
+    if (ENVIRONMENT === 'development') {
+        $routes->get('test-webhook/(:segment)', 'Payment::testWebhook/$1');
+    }
+});
 
 // 🔓 Logout
 $routes->get('logout', 'Auth::logout');

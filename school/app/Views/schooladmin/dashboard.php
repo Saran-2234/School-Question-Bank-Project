@@ -80,7 +80,7 @@
                     <span id="pending-count" class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full notification-badge hidden">0</span>
                 </a>
 
-                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-papers', this)">
+                <a href="<?= site_url('schooladmin/question-papers') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-file-alt text-blue-600 text-sm"></i>
                     </div>
@@ -139,10 +139,7 @@
                             <i class="fas fa-clipboard-question mr-1"></i>
                             Review Questions
                         </button>
-                        <button onclick="showCreatePaperModal()" class="bg-green-50 text-green-600 px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-100 transition-colors">
-                            <i class="fas fa-plus mr-1"></i>
-                            Create Paper
-                        </button>
+
                     </div>
 
                     <!-- Notifications -->
@@ -171,8 +168,8 @@
                                     <div class="flex items-start space-x-3">
                                         <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
                                         <div class="flex-1">
-                                            <p class="text-sm text-gray-800 font-medium">Question paper generated successfully</p>
-                                            <p class="text-xs text-gray-500 mt-1">Physics - Mid-term Exam • 1 hour ago</p>
+                                            <p class="text-sm text-gray-800 font-medium">Question approved successfully</p>
+                                            <p class="text-xs text-gray-500 mt-1">Physics - Chapter 5 • 1 hour ago</p>
                                         </div>
                                     </div>
                                 </div>
@@ -343,10 +340,7 @@
                                 <span class="font-medium">Review Questions</span>
                                 <span id="quick-pending-count" class="ml-auto bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full text-xs"><?= isset($stats['pending_review']) ? $stats['pending_review'] : '0' ?></span>
                             </button>
-                            <button onclick="showCreatePaperModal()" class="w-full flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
-                                <i class="fas fa-file-alt mr-3"></i>
-                                <span class="font-medium">Create Question Paper</span>
-                            </button>
+
                             <button onclick="showSection('staff')" class="w-full flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
                                 <i class="fas fa-user-plus mr-3"></i>
                                 <span class="font-medium">Add Staff Member</span>
@@ -660,241 +654,7 @@
                 </div>
             </div>
 
-            <!-- Enhanced Question Papers Section -->
-            <div id="question-papers-section" class="section hidden animate-fade-in">
-                <!-- Question Paper Header -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-xl font-bold text-gray-800">Question Paper Generator</h3>
-                                <p class="text-sm text-gray-600 mt-1">Create and manage question papers with customizable templates</p>
-                            </div>
-                            <div class="mt-4 sm:mt-0 flex space-x-3">
-                                <button onclick="showCreatePaperModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                    <i class="fas fa-plus mr-2"></i>Create New Paper
-                                </button>
-                                <button onclick="showTemplateModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
-                                    <i class="fas fa-file-alt mr-2"></i>Use Template
-                                </button>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Paper Statistics -->
-                    <div class="px-6 py-4 bg-gray-50">
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-blue-600">12</p>
-                                <p class="text-sm text-gray-600">Total Papers</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-green-600">8</p>
-                                <p class="text-sm text-gray-600">Published</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-yellow-600">3</p>
-                                <p class="text-sm text-gray-600">Draft</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-purple-600">5</p>
-                                <p class="text-sm text-gray-600">Templates</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Paper Templates -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h4 class="text-lg font-semibold text-gray-800">Quick Templates</h4>
-                        <p class="text-sm text-gray-600 mt-1">Choose from pre-designed templates to get started quickly</p>
-                    </div>
-                    <div class="p-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <!-- Tamil Nadu SSLC Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 hover:bg-indigo-50 transition-all cursor-pointer" onclick="useTemplate('tn-sslc')">
-                                <div class="text-center">
-                                    <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                                        <i class="fas fa-graduation-cap text-indigo-600 text-xl"></i>
-                                    </div>
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu SSLC</h5>
-                                    <p class="text-sm text-gray-600 mb-4">Standard format for Class 10 board exams with proper sections and marking scheme</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500">
-                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
-                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tamil Nadu HSC Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-green-400 hover:bg-green-50 transition-all cursor-pointer" onclick="useTemplate('tn-hsc')">
-                                <div class="text-center">
-                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                                        <i class="fas fa-university text-green-600 text-xl"></i>
-                                    </div>
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC</h5>
-                                    <p class="text-sm text-gray-600 mb-4">Standard format for Class 11 & 12 board exams with advanced question patterns</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500">
-                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
-                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Custom Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-purple-400 hover:bg-purple-50 transition-all cursor-pointer" onclick="showCreatePaperModal()">
-                                <div class="text-center">
-                                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                                        <i class="fas fa-plus text-purple-600 text-xl"></i>
-                                    </div>
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-2">Custom Template</h5>
-                                    <p class="text-sm text-gray-600 mb-4">Create your own template with custom sections, timing, and marking scheme</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500">
-                                        <span><i class="fas fa-cog mr-1"></i>Customizable</span>
-                                        <span><i class="fas fa-palette mr-1"></i>Flexible</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Existing Papers -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-lg font-semibold text-gray-800">Recent Question Papers</h4>
-                            <div class="flex space-x-2">
-                                <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option>All Papers</option>
-                                    <option>Published</option>
-                                    <option>Draft</option>
-                                    <option>Archived</option>
-                                </select>
-                                <button class="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
-                                    <i class="fas fa-filter mr-1"></i>Filter
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <!-- Sample Paper 1 -->
-                            <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
-                                <div class="flex items-center justify-between mb-4">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-file-alt text-blue-600"></i>
-                                        </div>
-                                        <div>
-                                            <h4 class="text-lg font-semibold text-gray-800">Mid-Term Exam 2024</h4>
-                                            <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Published</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" onclick="showPaperModal()" title="Preview">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Download">
-                                            <i class="fas fa-download"></i>
-                                        </button>
-                                        <button class="text-gray-600 hover:text-gray-800 p-2 hover:bg-gray-50 rounded" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="space-y-2 mb-4">
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-book mr-2"></i>Mathematics - Class 10</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-clock mr-2"></i>Duration: 3 Hours</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-star mr-2"></i>Total Marks: 100</p>
-                                </div>
-                                <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                                    <span class="text-sm font-medium text-gray-700">25 Questions</span>
-                                    <span class="text-sm text-gray-500">Created: 15 Dec 2024</span>
-                                </div>
-                            </div>
-
-                            <!-- Sample Paper 2 -->
-                            <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
-                                <div class="flex items-center justify-between mb-4">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-file-alt text-purple-600"></i>
-                                        </div>
-                                        <div>
-                                            <h4 class="text-lg font-semibold text-gray-800">Physics Final Exam</h4>
-                                            <span class="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">Draft</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" onclick="showPaperModal()" title="Preview">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Download">
-                                            <i class="fas fa-download"></i>
-                                        </button>
-                                        <button class="text-gray-600 hover:text-gray-800 p-2 hover:bg-gray-50 rounded" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="space-y-2 mb-4">
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-flask mr-2"></i>Physics - Class 12</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-clock mr-2"></i>Duration: 3 Hours</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-star mr-2"></i>Total Marks: 100</p>
-                                </div>
-                                <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                                    <span class="text-sm font-medium text-gray-700">30 Questions</span>
-                                    <span class="text-sm text-gray-500">Created: 10 Dec 2024</span>
-                                </div>
-                            </div>
-
-                            <!-- Sample Paper 3 -->
-                            <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all card-hover">
-                                <div class="flex items-center justify-between mb-4">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-file-alt text-green-600"></i>
-                                        </div>
-                                        <div>
-                                            <h4 class="text-lg font-semibold text-gray-800">Chemistry Unit Test</h4>
-                                            <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Published</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button class="text-indigo-600 hover:text-indigo-800 p-2 hover:bg-indigo-50 rounded" onclick="showPaperModal()" title="Preview">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded" title="Download">
-                                            <i class="fas fa-download"></i>
-                                        </button>
-                                        <button class="text-gray-600 hover:text-gray-800 p-2 hover:bg-gray-50 rounded" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="space-y-2 mb-4">
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-atom mr-2"></i>Chemistry - Class 11</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-clock mr-2"></i>Duration: 2 Hours</p>
-                                    <p class="text-gray-600 text-sm"><i class="fas fa-star mr-2"></i>Total Marks: 70</p>
-                                </div>
-                                <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                                    <span class="text-sm font-medium text-gray-700">20 Questions</span>
-                                    <span class="text-sm text-gray-500">Created: 5 Dec 2024</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Load More Button -->
-                        <div class="text-center mt-8">
-                            <button class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                                <i class="fas fa-plus mr-2"></i>Load More Papers
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- Enhanced Staff Management Section -->
             <div id="staff-section" class="section hidden animate-fade-in">
@@ -1596,362 +1356,9 @@
         </div>
     </div>
 
-    <!-- Create Question Paper Modal -->
-    <div id="createPaperModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 modal-backdrop hidden">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[95vh] overflow-y-auto">
-            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center gradient-bg text-white">
-                <div>
-                    <h3 class="text-xl font-bold">Create Question Paper</h3>
-                    <p class="text-white text-opacity-90 text-sm">Design your custom question paper with advanced options</p>
-                </div>
-                <button class="text-white hover:text-gray-200 p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors" onclick="hideCreatePaperModal()">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
-            </div>
 
-            <div class="p-6">
-                <form id="createPaperForm" class="space-y-8">
-                    <!-- Paper Basic Information -->
-                    <div class="bg-gray-50 rounded-xl p-6">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4">
-                            <i class="fas fa-info-circle text-indigo-600 mr-2"></i>Basic Information
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
-                                <input type="text" id="paper-title" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Mid-Term Examination 2024">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
-                                <select id="paper-subject" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option value="">Select Subject</option>
-                                    <option value="Mathematics">Mathematics</option>
-                                    <option value="Physics">Physics</option>
-                                    <option value="Chemistry">Chemistry</option>
-                                    <option value="Biology">Biology</option>
-                                    <option value="English">English</option>
-                                    <option value="Tamil">Tamil</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Class/Standard *</label>
-                                <select id="paper-standard" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option value="">Select Class</option>
-                                    <option value="1">Class 1</option>
-                                    <option value="2">Class 2</option>
-                                    <option value="3">Class 3</option>
-                                    <option value="4">Class 4</option>
-                                    <option value="5">Class 5</option>
-                                    <option value="6">Class 6</option>
-                                    <option value="7">Class 7</option>
-                                    <option value="8">Class 8</option>
-                                    <option value="9">Class 9</option>
-                                    <option value="10">Class 10</option>
-                                    <option value="11">Class 11</option>
-                                    <option value="12">Class 12</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Type</label>
-                                <select id="paper-type" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option value="unit-test">Unit Test</option>
-                                    <option value="mid-term">Mid-Term Exam</option>
-                                    <option value="final">Final Exam</option>
-                                    <option value="quarterly">Quarterly Exam</option>
-                                    <option value="half-yearly">Half-Yearly Exam</option>
-                                    <option value="annual">Annual Exam</option>
-                                    <option value="practice">Practice Test</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration (Hours) *</label>
-                                <input type="number" id="paper-duration" required min="0.5" max="5" step="0.5" value="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks *</label>
-                                <input type="number" id="paper-marks" required min="10" max="200" value="100" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Template Selection -->
-                    <div class="bg-blue-50 rounded-xl p-6">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4">
-                            <i class="fas fa-file-alt text-blue-600 mr-2"></i>Paper Template
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="template" value="tn-sslc" class="sr-only" onchange="selectTemplate(this.value)">
-                                <div class="border-2 border-gray-300 rounded-lg p-4 hover:border-blue-500 transition-colors template-option">
-                                    <div class="text-center">
-                                        <i class="fas fa-graduation-cap text-2xl text-blue-600 mb-2"></i>
-                                        <h5 class="font-semibold text-gray-800">Tamil Nadu SSLC</h5>
-                                        <p class="text-sm text-gray-600 mt-1">Standard board exam format</p>
-                                    </div>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="template" value="tn-hsc" class="sr-only" onchange="selectTemplate(this.value)">
-                                <div class="border-2 border-gray-300 rounded-lg p-4 hover:border-blue-500 transition-colors template-option">
-                                    <div class="text-center">
-                                        <i class="fas fa-university text-2xl text-green-600 mb-2"></i>
-                                        <h5 class="font-semibold text-gray-800">Tamil Nadu HSC</h5>
-                                        <p class="text-sm text-gray-600 mt-1">Higher secondary format</p>
-                                    </div>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="template" value="custom" class="sr-only" onchange="selectTemplate(this.value)" checked>
-                                <div class="border-2 border-blue-500 rounded-lg p-4 hover:border-blue-500 transition-colors template-option bg-blue-50">
-                                    <div class="text-center">
-                                        <i class="fas fa-cog text-2xl text-purple-600 mb-2"></i>
-                                        <h5 class="font-semibold text-gray-800">Custom Format</h5>
-                                        <p class="text-sm text-gray-600 mt-1">Design your own layout</p>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
 
-                    <!-- Question Selection Method -->
-                    <div class="bg-green-50 rounded-xl p-6">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4">
-                            <i class="fas fa-list text-green-600 mr-2"></i>Question Selection
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Selection Method</label>
-                                <div class="space-y-3">
-                                    <label class="flex items-center">
-                                        <input type="radio" name="selection-method" value="manual" class="text-indigo-600 focus:ring-indigo-500" checked onchange="toggleSelectionMethod(this.value)">
-                                        <span class="ml-3 text-sm text-gray-700">Manual Selection - Choose specific questions</span>
-                                    </label>
-                                    <label class="flex items-center">
-                                        <input type="radio" name="selection-method" value="auto" class="text-indigo-600 focus:ring-indigo-500" onchange="toggleSelectionMethod(this.value)">
-                                        <span class="ml-3 text-sm text-gray-700">Auto Selection - Based on criteria</span>
-                                    </label>
-                                    <label class="flex items-center">
-                                        <input type="radio" name="selection-method" value="mixed" class="text-indigo-600 focus:ring-indigo-500" onchange="toggleSelectionMethod(this.value)">
-                                        <span class="ml-3 text-sm text-gray-700">Mixed - Combination of both</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div id="auto-criteria" class="hidden">
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Auto Selection Criteria</label>
-                                <div class="space-y-3">
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <label class="block text-xs text-gray-600 mb-1">Easy</label>
-                                            <input type="number" id="easy-count" min="0" value="5" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs text-gray-600 mb-1">Medium</label>
-                                            <input type="number" id="medium-count" min="0" value="10" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs text-gray-600 mb-1">Hard</label>
-                                            <input type="number" id="hard-count" min="0" value="5" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <div>
-                                            <label class="block text-xs text-gray-600 mb-1">MCQ</label>
-                                            <input type="number" id="mcq-count" min="0" value="10" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs text-gray-600 mb-1">Descriptive</label>
-                                            <input type="number" id="desc-count" min="0" value="10" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Paper Structure -->
-                    <div class="bg-purple-50 rounded-xl p-6">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4">
-                            <i class="fas fa-sitemap text-purple-600 mr-2"></i>Paper Structure
-                        </h4>
-                        <div id="paper-sections">
-                            <!-- Section 1 -->
-                            <div class="border border-gray-300 rounded-lg p-4 mb-4 section-item">
-                                <div class="flex items-center justify-between mb-3">
-                                    <h5 class="font-semibold text-gray-800">Section A - Multiple Choice Questions</h5>
-                                    <button type="button" class="text-red-600 hover:text-red-800" onclick="removeSection(this)">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </div>
-                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Question Type</label>
-                                        <select class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                            <option value="multiple_choice">Multiple Choice</option>
-                                            <option value="short_answer">Short Answer</option>
-                                            <option value="long_answer">Long Answer</option>
-                                            <option value="essay">Essay</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">No. of Questions</label>
-                                        <input type="number" min="1" value="10" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Marks Each</label>
-                                        <input type="number" min="1" value="2" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Total Marks</label>
-                                        <input type="number" readonly value="20" class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-gray-100">
-                                    </div>
-                                </div>
-                                <div class="mt-3">
-                                    <label class="block text-sm text-gray-600 mb-1">Instructions</label>
-                                    <input type="text" placeholder="e.g., Choose the correct answer" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                </div>
-                            </div>
-
-                            <!-- Section 2 -->
-                            <div class="border border-gray-300 rounded-lg p-4 mb-4 section-item">
-                                <div class="flex items-center justify-between mb-3">
-                                    <h5 class="font-semibold text-gray-800">Section B - Short Answer Questions</h5>
-                                    <button type="button" class="text-red-600 hover:text-red-800" onclick="removeSection(this)">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </div>
-                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Question Type</label>
-                                        <select class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                            <option value="multiple_choice">Multiple Choice</option>
-                                            <option value="short_answer" selected>Short Answer</option>
-                                            <option value="long_answer">Long Answer</option>
-                                            <option value="essay">Essay</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">No. of Questions</label>
-                                        <input type="number" min="1" value="8" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Marks Each</label>
-                                        <input type="number" min="1" value="5" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm text-gray-600 mb-1">Total Marks</label>
-                                        <input type="number" readonly value="40" class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-gray-100">
-                                    </div>
-                                </div>
-                                <div class="mt-3">
-                                    <label class="block text-sm text-gray-600 mb-1">Instructions</label>
-                                    <input type="text" placeholder="e.g., Answer any 6 questions" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="button" onclick="addSection()" class="w-full border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-600 hover:border-indigo-400 hover:text-indigo-600 transition-colors">
-                            <i class="fas fa-plus mr-2"></i>Add New Section
-                        </button>
-                    </div>
-
-                    <!-- Form Actions -->
-                    <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-                        <button type="button" onclick="hideCreatePaperModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                            Cancel
-                        </button>
-                        <button type="button" onclick="saveDraft()" class="px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
-                            <i class="fas fa-save mr-2"></i>Save as Draft
-                        </button>
-                        <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                            <i class="fas fa-file-alt mr-2"></i>Generate Paper
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Question Paper Preview Modal -->
-    <div id="paperModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 modal-backdrop hidden">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-gray-800">Question Paper Preview</h3>
-                <button class="text-gray-500 hover:text-gray-700" onclick="hidePaperModal()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="p-6">
-                <div class="text-center mb-8 border-b border-gray-200 pb-6">
-                    <h2 class="text-2xl font-bold text-gray-800"><?= isset($school_name) ? esc($school_name) : 'School Name' ?></h2>
-                    <h3 class="text-xl font-semibold text-gray-700 mt-2">Mid-Term Examination 2024</h3>
-                    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
-                        <p><strong>Subject:</strong> Mathematics</p>
-                        <p><strong>Class:</strong> 10</p>
-                        <p><strong>Time:</strong> 3 Hours</p>
-                        <p><strong>Max Marks:</strong> 100</p>
-                        <p><strong>Date:</strong> <?= date('d/m/Y') ?></p>
-                        <p><strong>Code:</strong> MAT-10-MT-2024</p>
-                    </div>
-                </div>
-
-                <!-- Sample Questions -->
-                <div class="space-y-8">
-                    <div>
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4 bg-gray-100 p-3 rounded">Section A - Multiple Choice Questions (20 Marks)</h4>
-                        <p class="text-sm text-gray-600 mb-4 italic">Choose the correct answer for each question. Each question carries 2 marks.</p>
-                        <div class="space-y-4">
-                            <div class="pl-4">
-                                <h5 class="font-medium mb-2">1. Solve the equation: 2x + 5 = 15</h5>
-                                <div class="ml-4 space-y-1">
-                                    <p class="text-gray-700">a) x = 5</p>
-                                    <p class="text-gray-700">b) x = 10</p>
-                                    <p class="text-gray-700">c) x = 7</p>
-                                    <p class="text-gray-700">d) x = 3</p>
-                                </div>
-                            </div>
-                            <div class="pl-4">
-                                <h5 class="font-medium mb-2">2. Calculate the area of a circle with radius 7cm (π = 22/7)</h5>
-                                <div class="ml-4 space-y-1">
-                                    <p class="text-gray-700">a) 154 cm²</p>
-                                    <p class="text-gray-700">b) 44 cm²</p>
-                                    <p class="text-gray-700">c) 22 cm²</p>
-                                    <p class="text-gray-700">d) 77 cm²</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h4 class="text-lg font-semibold text-gray-800 mb-4 bg-gray-100 p-3 rounded">Section B - Short Answer Questions (40 Marks)</h4>
-                        <p class="text-sm text-gray-600 mb-4 italic">Answer any 6 questions. Each question carries 5 marks.</p>
-                        <div class="space-y-4">
-                            <div class="pl-4">
-                                <h5 class="font-medium">3. Find the roots of the quadratic equation x² - 5x + 6 = 0</h5>
-                            </div>
-                            <div class="pl-4">
-                                <h5 class="font-medium">4. Prove that the sum of angles in a triangle is 180°</h5>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-8 flex justify-between items-center pt-6 border-t border-gray-200">
-                    <div class="text-sm text-gray-600">
-                        <p>Generated on: <?= date('d/m/Y H:i') ?></p>
-                        <p>Paper ID: MAT-10-MT-2024-001</p>
-                    </div>
-                    <div class="flex space-x-3">
-                        <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                            <i class="fas fa-edit mr-2"></i>Edit Paper
-                        </button>
-                        <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                            <i class="fas fa-download mr-2"></i>Download PDF
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- User Details Modal -->
     <div id="userDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
@@ -2222,14 +1629,7 @@ function hideQuestionModal() {
     document.getElementById('questionModal').classList.add('hidden');
 }
 
-// Question Paper Modal functions
-function showPaperModal() {
-    document.getElementById('paperModal').classList.remove('hidden');
-}
 
-function hidePaperModal() {
-    document.getElementById('paperModal').classList.add('hidden');
-}
 
 // User Details Modal functions
 function showUserDetailsModal() {
@@ -2340,7 +1740,6 @@ function showSection(sectionName, targetElement = null) {
     const titles = {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
-        'question-papers': 'Question Papers',
         'staff': 'Staff Management',
         'settings': 'Settings'
     };
@@ -2348,7 +1747,6 @@ function showSection(sectionName, targetElement = null) {
     const subtitles = {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
-        'question-papers': 'Create and manage question papers with templates',
         'staff': 'Manage teaching staff and their assignments',
         'settings': 'Configure your school preferences and system settings'
     };
@@ -2372,91 +1770,9 @@ function showSection(sectionName, targetElement = null) {
     }
 }
 
-// Question Paper Functions
-function showCreatePaperModal() {
-    document.getElementById('createPaperModal').classList.remove('hidden');
-}
 
-function hideCreatePaperModal() {
-    document.getElementById('createPaperModal').classList.add('hidden');
-}
 
-function selectTemplate(templateType) {
-    const options = document.querySelectorAll('.template-option');
-    options.forEach(option => {
-        option.classList.remove('border-blue-500', 'bg-blue-50');
-        option.classList.add('border-gray-300');
-    });
 
-    const selectedOption = document.querySelector(`input[value="${templateType}"]`).parentElement.querySelector('.template-option');
-    selectedOption.classList.remove('border-gray-300');
-    selectedOption.classList.add('border-blue-500', 'bg-blue-50');
-
-    // Load template-specific settings
-    if (templateType === 'tn-sslc') {
-        loadTNSSLCTemplate();
-    } else if (templateType === 'tn-hsc') {
-        loadTNHSCTemplate();
-    }
-}
-
-function toggleSelectionMethod(method) {
-    const autoCriteria = document.getElementById('auto-criteria');
-    if (method === 'auto' || method === 'mixed') {
-        autoCriteria.classList.remove('hidden');
-    } else {
-        autoCriteria.classList.add('hidden');
-    }
-}
-
-function addSection() {
-    const sectionsContainer = document.getElementById('paper-sections');
-    const sectionCount = sectionsContainer.children.length;
-
-    const newSection = document.createElement('div');
-    newSection.className = 'border border-gray-300 rounded-lg p-4 mb-4 section-item';
-    newSection.innerHTML = `
-        <div class="flex items-center justify-between mb-3">
-            <h5 class="font-semibold text-gray-800">Section ${String.fromCharCode(65 + sectionCount)} - New Section</h5>
-            <button type="button" class="text-red-600 hover:text-red-800" onclick="removeSection(this)">
-                <i class="fas fa-trash"></i>
-            </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-                <label class="block text-sm text-gray-600 mb-1">Question Type</label>
-                <select class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-                    <option value="multiple_choice">Multiple Choice</option>
-                    <option value="short_answer">Short Answer</option>
-                    <option value="long_answer">Long Answer</option>
-                    <option value="essay">Essay</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm text-gray-600 mb-1">No. of Questions</label>
-                <input type="number" min="1" value="5" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-            </div>
-            <div>
-                <label class="block text-sm text-gray-600 mb-1">Marks Each</label>
-                <input type="number" min="1" value="2" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-            </div>
-            <div>
-                <label class="block text-sm text-gray-600 mb-1">Total Marks</label>
-                <input type="number" readonly value="10" class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-gray-100">
-            </div>
-        </div>
-        <div class="mt-3">
-            <label class="block text-sm text-gray-600 mb-1">Instructions</label>
-            <input type="text" placeholder="e.g., Answer all questions" class="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-        </div>
-    `;
-
-    sectionsContainer.appendChild(newSection);
-}
-
-function removeSection(button) {
-    button.closest('.section-item').remove();
-}
 
 // Staff Management Functions
 
@@ -3452,10 +2768,6 @@ function quickReject(questionId) {
 
 
 // Additional utility functions
-function saveDraft() {
-    console.log('Saving paper as draft...');
-    alert('Paper saved as draft successfully!');
-}
 
 function clearFilters() {
     document.getElementById('question-search').value = '';
@@ -3878,34 +3190,15 @@ function toggleStaffStatus(staffId, currentStatus) {
     }
 }
 
-function useTemplate(templateType) {
-    if (templateType === 'tn-sslc') {
-        loadTNSSLCTemplate();
-    } else if (templateType === 'tn-hsc') {
-        loadTNHSCTemplate();
-    }
-    showCreatePaperModal();
-}
-
-function loadTNSSLCTemplate() {
-    document.getElementById('paper-duration').value = '3';
-    document.getElementById('paper-marks').value = '100';
-    console.log('Loading TN SSLC template...');
-}
-
-function loadTNHSCTemplate() {
-    document.getElementById('paper-duration').value = '3';
-    document.getElementById('paper-marks').value = '100';
-    console.log('Loading TN HSC template...');
-}
 
 
 
 
 
-function showTemplateModal() {
-    alert('Template selection modal would open here');
-}
+
+
+
+
 
 function changePerPage() {
     questionsPerPage = parseInt(document.getElementById('per-page').value) || 10;

@@ -46,7 +46,7 @@ class Subscription extends BaseController
         }
 
         $planId = $this->request->getPost('plan_id');
-        $billingCycle = $this->request->getPost('billing_cycle', 'monthly');
+        $billingCycle = $this->request->getPost('billing_cycle') ?? 'monthly';
 
         // Validation
         if (!$planId) {
@@ -163,7 +163,7 @@ class Subscription extends BaseController
 
         $schoolId = session()->get('school_id');
         $newPlanId = $this->request->getPost('plan_id');
-        $billingCycle = $this->request->getPost('billing_cycle', 'monthly');
+        $billingCycle = $this->request->getPost('billing_cycle') ?? 'monthly';
 
         // Validation
         if (!$newPlanId) {
@@ -232,7 +232,7 @@ class Subscription extends BaseController
         }
 
         $schoolId = session()->get('school_id');
-        $reason = $this->request->getPost('reason', 'User requested cancellation');
+        $reason = $this->request->getPost('reason') ?? 'User requested cancellation';
 
         // Cancel subscription
         $result = $this->subscriptionService->cancelSubscription($schoolId, $reason);

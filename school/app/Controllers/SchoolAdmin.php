@@ -685,12 +685,51 @@ class SchoolAdmin extends BaseController
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
 
-        $status = $this->request->getGet('status') ?? 'pending';
-        $questions = $this->questionModel->getQuestionsForReview($this->schoolId, $status);
+        // Debug: Check if we have questions in database
+        try {
+            $totalQuestions = $this->questionModel->where('school_id', $this->schoolId)->countAllResults();
+            log_message('debug', "Total questions for school {$this->schoolId}: {$totalQuestions}");
+        } catch (\Exception $e) {
+            log_message('error', "Database error in getQuestionsForReview: " . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ]);
+        }
+
+        $status = $this->request->getGet('status') ?? 'all';
+        $subject = $this->request->getGet('subject');
+        $standard = $this->request->getGet('standard');
+        $type = $this->request->getGet('type');
+        $search = $this->request->getGet('search');
+        $page = (int)($this->request->getGet('page') ?? 1);
+        $perPage = (int)($this->request->getGet('per_page') ?? 10);
+
+        // Ensure valid pagination values
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage)); // Limit to max 100 per page
+
+        $filters = [
+            'status' => $status,
+            'subject' => $subject,
+            'standard' => $standard,
+            'type' => $type,
+            'search' => $search
+        ];
+
+        $result = $this->questionModel->getQuestionsForReviewPaginated($this->schoolId, $filters, $page, $perPage);
+
+        // Get statistics for the review center
+        $stats = $this->questionModel->getReviewStats($this->schoolId);
 
         return $this->response->setJSON([
             'success' => true,
-            'questions' => $questions
+            'questions' => $result['questions'],
+            'total' => $result['total'],
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => ceil($result['total'] / $perPage),
+            'stats' => $stats
         ]);
     }
 
@@ -792,6 +831,158 @@ class SchoolAdmin extends BaseController
                 'message' => 'Failed to reject question'
             ]);
         }
+    }
+
+    /**
+     * Revoke approval (set back to pending)
+     */
+    public function revokeApproval($questionId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Validate question ID
+        if (!is_numeric($questionId) || $questionId <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid question ID'
+            ]);
+        }
+
+        // Verify question belongs to this school
+        $question = $this->questionModel->where('id', $questionId)
+                                       ->where('school_id', $this->schoolId)
+                                       ->first();
+
+        if (!$question) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+
+        // Check if question is approved
+        if ($question['status'] !== 'approved') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Only approved questions can have their approval revoked'
+            ]);
+        }
+
+        $feedback = $this->request->getPost('feedback') ?? 'Approval revoked by admin';
+
+        $data = [
+            'status' => 'pending',
+            'admin_feedback' => $feedback,
+            'reviewed_by' => null,
+            'reviewed_at' => null
+        ];
+
+        if ($this->questionModel->update($questionId, $data)) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question approval revoked successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to revoke approval'
+            ]);
+        }
+    }
+
+    /**
+     * Bulk approve questions
+     */
+    public function bulkApproveQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        $approvedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->approveQuestion($questionId, $adminId, $feedback)) {
+                    $approvedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'approved_count' => $approvedCount,
+            'message' => "$approvedCount questions approved successfully"
+        ]);
+    }
+
+    /**
+     * Bulk reject questions
+     */
+    public function bulkRejectQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        // Get question IDs and feedback
+        $questionIds = json_decode($this->request->getPost('question_ids'), true);
+        $feedback = $this->request->getPost('feedback');
+
+        if (!is_array($questionIds) || empty($questionIds)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+        }
+
+        if (empty($feedback)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Feedback is required for rejection'
+            ]);
+        }
+
+        $rejectedCount = 0;
+        $adminId = session()->get('user_id');
+
+        foreach ($questionIds as $questionId) {
+            // Verify question belongs to this school
+            $question = $this->questionModel->where('id', $questionId)
+                                          ->where('school_id', $this->schoolId)
+                                          ->first();
+
+            if ($question && $question['status'] === 'pending') {
+                if ($this->questionModel->rejectQuestion($questionId, $adminId, $feedback)) {
+                    $rejectedCount++;
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'rejected_count' => $rejectedCount,
+            'message' => "$rejectedCount questions rejected successfully"
+        ]);
     }
 
     /**
@@ -925,313 +1116,6 @@ class SchoolAdmin extends BaseController
         }
 
 
-    }
-
-    /**
-     * Helper method to determine department from designation
-     */
-    private function getDepartmentFromDesignation($designation)
-    {
-        $designation = strtolower($designation);
-
-        if (strpos($designation, 'math') !== false) {
-            return 'Mathematics';
-        } elseif (strpos($designation, 'science') !== false || strpos($designation, 'physics') !== false ||
-                 strpos($designation, 'chemistry') !== false || strpos($designation, 'biology') !== false) {
-            return 'Science';
-        } elseif (strpos($designation, 'english') !== false || strpos($designation, 'language') !== false) {
-            return 'Languages';
-        } elseif (strpos($designation, 'social') !== false || strpos($designation, 'history') !== false ||
-                 strpos($designation, 'geography') !== false) {
-            return 'Social Studies';
-        } elseif (strpos($designation, 'computer') !== false || strpos($designation, 'it') !== false) {
-            return 'Computer Science';
-        } elseif (strpos($designation, 'principal') !== false || strpos($designation, 'head') !== false ||
-                 strpos($designation, 'admin') !== false) {
-            return 'Administration';
-        } else {
-            return 'General';
-        }
-    }
-
-    /**
-     * Helper method to get question count for a staff member
-     */
-    private function getQuestionCount($staffId)
-    {
-        return $this->questionModel->where('staff_id', $staffId)->countAllResults() ?? 0;
-    }
-
-    /**
-     * Helper method to get approval rate for a staff member
-     */
-    private function getApprovalRate($staffId)
-    {
-        $totalQuestions = $this->questionModel->where('staff_id', $staffId)->countAllResults();
-        if ($totalQuestions === 0) {
-            return 0;
-        }
-
-        $approvedQuestions = $this->questionModel->where('staff_id', $staffId)
-                                               ->where('status', 'approved')
-                                               ->countAllResults();
-
-        return round(($approvedQuestions / $totalQuestions) * 100);
-    }
-
-    /**
-     * Helper method to calculate staff statistics
-     */
-    private function calculateStaffStats($staff)
-    {
-        $total = count($staff);
-        $active = count(array_filter($staff, function($s) { return $s['status'] === 'active'; }));
-
-        return [
-            'total_staff' => $total,
-            'active_staff' => $active,
-            'inactive_staff' => $total - $active,
-            'departments' => $this->countDepartments($staff)
-        ];
-    }
-
-    /**
-     * Helper method to count staff by department
-     */
-    private function countDepartments($staff)
-    {
-        $departments = [];
-        foreach ($staff as $member) {
-            $dept = $member['department'];
-            if (!isset($departments[$dept])) {
-                $departments[$dept] = 0;
-            }
-            $departments[$dept]++;
-        }
-
-        return $departments;
-    }
-
-    /**
-     * Get single staff member details
-     */
-    public function getStaffMember($staffId)
-    {
-        // ✅ AUTH CHECK
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        }
-
-        $schoolId = $this->getSchoolId();
-        if (!$schoolId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
-        }
-
-        try {
-            // Get staff member
-            $staff = $this->userModel->where('id', $staffId)
-                                   ->where('school_id', $schoolId)
-                                   ->where('is_deleted', false)
-                                   ->first();
-
-            if (!$staff) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Staff member not found']);
-            }
-
-            // Get profile information
-            $profile = $this->userProfileModel->where('user_id', $staffId)->first();
-
-            // Enhanced staff data
-            $staffData = [
-                'id' => $staff['id'],
-                'name' => $staff['name'],
-                'email' => $staff['email'],
-                'phone' => $profile['phone'] ?? '',
-                'designation' => $profile['designation'] ?? 'Staff Member',
-                'department' => $this->getDepartmentFromDesignation($profile['designation'] ?? ''),
-                'status' => $staff['status'] ?? 'active',
-                'created_at' => $staff['created_at'],
-                'updated_at' => $staff['updated_at'],
-                'question_count' => $this->getQuestionCount($staff['id']),
-                'approval_rate' => $this->getApprovalRate($staff['id']),
-                'profile' => $profile
-            ];
-
-            return $this->response->setJSON([
-                'success' => true,
-                'staff' => $staffData
-            ]);
-
-        } catch (\Exception $e) {
-            log_message('error', 'Error getting staff member: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Error retrieving staff member']);
-        }
-    }
-
-    /**
-     * Update staff member
-     */
-    public function updateStaffMember($staffId)
-    {
-        // ✅ AUTH CHECK
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        }
-
-        $schoolId = $this->getSchoolId();
-        if (!$schoolId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
-        }
-
-        // Validation rules
-        $validation = \Config\Services::validation();
-        $validation->setRules([
-            'name' => 'required|min_length[3]|max_length[255]',
-            'email' => "required|valid_email|is_unique[users.email,id,{$staffId}]",
-            'designation' => 'permit_empty|max_length[255]',
-            'phone' => 'permit_empty|min_length[10]|max_length[20]'
-        ]);
-
-        if (!$validation->withRequest($this->request)->run()) {
-            return $this->response->setJSON([
-                'success' => false,
-                'errors' => $validation->getErrors()
-            ]);
-        }
-
-        try {
-            // Verify staff member belongs to this school
-            $staff = $this->userModel->where('id', $staffId)
-                                   ->where('school_id', $schoolId)
-                                   ->where('is_deleted', false)
-                                   ->first();
-
-            if (!$staff) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Staff member not found']);
-            }
-
-            // Update user data
-            $userData = [
-                'name' => $this->request->getPost('name'),
-                'email' => $this->request->getPost('email')
-            ];
-
-            $this->userModel->update($staffId, $userData);
-
-            // Update or create profile
-            $profileData = [
-                'designation' => $this->request->getPost('designation'),
-                'phone' => $this->request->getPost('phone'),
-                'updated_at' => date('Y-m-d H:i:s')
-            ];
-
-            $existingProfile = $this->userProfileModel->where('user_id', $staffId)->first();
-
-            if ($existingProfile) {
-                $this->userProfileModel->update($existingProfile['id'], $profileData);
-            } else {
-                $profileData['user_id'] = $staffId;
-                $profileData['school_id'] = $schoolId;
-                $profileData['created_at'] = date('Y-m-d H:i:s');
-                $this->userProfileModel->insert($profileData);
-            }
-
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Staff member updated successfully'
-            ]);
-
-        } catch (\Exception $e) {
-            log_message('error', 'Error updating staff member: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Error updating staff member']);
-        }
-    }
-
-    /**
-     * Toggle staff member status
-     */
-    public function toggleStaffStatus($staffId)
-    {
-        // ✅ AUTH CHECK
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        }
-
-        $schoolId = $this->getSchoolId();
-        if (!$schoolId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
-        }
-
-        try {
-            // Verify staff member belongs to this school
-            $staff = $this->userModel->where('id', $staffId)
-                                   ->where('school_id', $schoolId)
-                                   ->where('is_deleted', false)
-                                   ->first();
-
-            if (!$staff) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Staff member not found']);
-            }
-
-            // Toggle status
-            $newStatus = ($staff['status'] === 'active') ? 'inactive' : 'active';
-
-            $this->userModel->update($staffId, ['status' => $newStatus]);
-
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => "Staff member has been {$newStatus}d successfully",
-                'new_status' => $newStatus
-            ]);
-
-        } catch (\Exception $e) {
-            log_message('error', 'Error toggling staff status: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Error updating staff status']);
-        }
-    }
-
-    /**
-     * Delete staff member (soft delete)
-     */
-    public function deleteStaffMember($staffId)
-    {
-        // ✅ AUTH CHECK
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        }
-
-        $schoolId = $this->getSchoolId();
-        if (!$schoolId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
-        }
-
-        try {
-            // Verify staff member belongs to this school
-            $staff = $this->userModel->where('id', $staffId)
-                                   ->where('school_id', $schoolId)
-                                   ->where('is_deleted', false)
-                                   ->first();
-
-            if (!$staff) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Staff member not found']);
-            }
-
-            // Soft delete the staff member
-            $this->userModel->update($staffId, [
-                'is_deleted' => true,
-                'deleted_at' => date('Y-m-d H:i:s'),
-                'status' => 'inactive'
-            ]);
-
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Staff member deleted successfully'
-            ]);
-
-        } catch (\Exception $e) {
-            log_message('error', 'Error deleting staff member: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Error deleting staff member']);
-        }
     }
 
     /**

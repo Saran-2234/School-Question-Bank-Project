@@ -302,7 +302,7 @@
                 <div class="bg-gray-50 p-8 rounded-xl border-2 border-gray-200">
                     <div class="text-center">
                         <h3 class="text-2xl font-bold mb-4">Free Trial</h3>
-                        <div class="text-4xl font-bold text-gray-800 mb-2">$0</div>
+                        <div class="text-4xl font-bold text-gray-800 mb-2">₹0</div>
                         <p class="text-gray-600 mb-6">30 days free trial</p>
                         <ul class="text-left space-y-3 mb-8">
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 questions</li>
@@ -321,7 +321,7 @@
                     </div>
                     <div class="text-center">
                         <h3 class="text-2xl font-bold mb-4">Professional</h3>
-                        <div class="text-4xl font-bold text-indigo-600 mb-2">$49</div>
+                        <div class="text-4xl font-bold text-indigo-600 mb-2">₹2,999</div>
                         <p class="text-gray-600 mb-6">per school/month</p>
                         <ul class="text-left space-y-3 mb-8">
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited questions</li>

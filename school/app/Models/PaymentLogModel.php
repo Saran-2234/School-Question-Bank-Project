@@ -101,17 +101,69 @@ class PaymentLogModel extends Model
     }
 
     /**
-     * Get school payment history
+     * Get school payment history with filters
      */
-    public function getSchoolPaymentHistory($schoolId, $limit = 50)
+    public function getSchoolPaymentHistory($schoolId, $status = null, $dateFrom = null, $dateTo = null, $limit = 50)
     {
-        return $this->select('payment_logs.*, subscriptions.billing_cycle, plans.display_name as plan_name')
-                   ->join('subscriptions', 'subscriptions.id = payment_logs.subscription_id')
-                   ->join('plans', 'plans.id = subscriptions.plan_id')
-                   ->where('payment_logs.school_id', $schoolId)
-                   ->orderBy('payment_logs.created_at', 'DESC')
-                   ->limit($limit)
-                   ->findAll();
+        $builder = $this->select('payment_logs.*, subscriptions.billing_cycle, plans.display_name as plan_name')
+                        ->join('subscriptions', 'subscriptions.id = payment_logs.subscription_id')
+                        ->join('plans', 'plans.id = subscriptions.plan_id')
+                        ->where('payment_logs.school_id', $schoolId);
+
+        // Apply filters
+        if ($status) {
+            $builder->where('payment_logs.status', $status);
+        }
+
+        if ($dateFrom) {
+            $builder->where('payment_logs.created_at >=', $dateFrom . ' 00:00:00');
+        }
+
+        if ($dateTo) {
+            $builder->where('payment_logs.created_at <=', $dateTo . ' 23:59:59');
+        }
+
+        return $builder->orderBy('payment_logs.created_at', 'DESC')
+                      ->limit($limit)
+                      ->findAll();
+    }
+
+    /**
+     * Get payment summary for a school
+     */
+    public function getPaymentSummary($schoolId)
+    {
+        $summary = $this->select('
+            COUNT(*) as total_transactions,
+            SUM(CASE WHEN status = "completed" THEN amount ELSE 0 END) as total_paid,
+            MAX(CASE WHEN status = "completed" THEN processed_at ELSE NULL END) as last_payment
+        ')
+        ->where('school_id', $schoolId)
+        ->first();
+
+        return [
+            'total_transactions' => (int)($summary['total_transactions'] ?? 0),
+            'total_paid' => (float)($summary['total_paid'] ?? 0),
+            'last_payment' => $summary['last_payment']
+        ];
+    }
+
+    /**
+     * Get transaction details with related data
+     */
+    public function getTransactionDetails($transactionId, $schoolId)
+    {
+        return $this->select('
+            payment_logs.*,
+            subscriptions.billing_cycle,
+            plans.display_name as plan_name,
+            plans.name as plan_code
+        ')
+        ->join('subscriptions', 'subscriptions.id = payment_logs.subscription_id')
+        ->join('plans', 'plans.id = subscriptions.plan_id')
+        ->where('payment_logs.id', $transactionId)
+        ->where('payment_logs.school_id', $schoolId)
+        ->first();
     }
 
     /**

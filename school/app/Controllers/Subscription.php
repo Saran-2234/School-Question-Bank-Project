@@ -91,13 +91,26 @@ class Subscription extends BaseController
     public function current()
     {
         // Check authentication
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-            return redirect()->to('/login');
+        $session = session();
+        $isLoggedIn = $session->get('logged_in');
+        $userRole = $session->get('role');
+        $schoolId = $session->get('school_id');
+
+        if (!$isLoggedIn || $userRole !== 'schooladmin') {
+            return redirect()->to('/login/schooladmin')->with('error', 'Please login to view subscription details');
         }
 
-        $schoolId = session()->get('school_id');
         if (!$schoolId) {
-            return redirect()->to('/login');
+            // Try to get school ID from database as fallback
+            $schoolModel = new \App\Models\SchoolModel();
+            $school = $schoolModel->where('email', $session->get('email'))->first();
+
+            if ($school) {
+                $schoolId = $school['id'];
+                $session->set('school_id', $schoolId);
+            } else {
+                return redirect()->to('/login/schooladmin')->with('error', 'School information not found. Please login again');
+            }
         }
 
         // Get current subscription

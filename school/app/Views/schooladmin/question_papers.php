@@ -56,7 +56,7 @@
                 <span>Dashboard</span>
             </a>
 
-            <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
+            <a href="<?= site_url('schooladmin/dashboard') ?>#questions" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
                 <div class="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
                     <i class="fas fa-clipboard-question text-yellow-600 text-sm"></i>
                 </div>
@@ -70,14 +70,21 @@
                 <span>Question Papers</span>
             </a>
 
-            <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
+            <a href="<?= site_url('schooladmin/dashboard') ?>#staff" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
                 <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
                     <i class="fas fa-chalkboard-teacher text-green-600 text-sm"></i>
                 </div>
                 <span>Staff Management</span>
             </a>
 
-            <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
+            <a href="<?= site_url('schooladmin/dashboard') ?>#subscription" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-credit-card text-orange-600 text-sm"></i>
+                </div>
+                <span>Subscription</span>
+            </a>
+
+            <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium hover:bg-gray-100">
                 <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
                     <i class="fas fa-cog text-purple-600 text-sm"></i>
                 </div>
@@ -106,9 +113,14 @@
             <div class="flex items-center justify-between px-6 py-4">
                 <div class="flex items-center">
                     <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center">
+                            <i class="fas fa-school text-white text-lg"></i>
+                        </div>
                         <div>
                             <h1 id="page-title" class="text-2xl font-bold text-gray-800">Question Papers</h1>
-                            <p id="page-subtitle" class="text-sm text-gray-600 mt-1">Create and manage question papers</p>
+                            <p id="page-subtitle" class="text-sm text-gray-600 mt-1">
+                                <?= isset($school_name) ? esc($school_name) : 'School' ?> - Create and manage question papers
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -124,6 +136,24 @@
         <!-- Page Content -->
         <main class="p-6">
             <div class="animate-fade-in">
+                <!-- Welcome Banner -->
+                <div class="gradient-bg rounded-xl p-6 mb-8 text-white relative overflow-hidden">
+                    <div class="absolute inset-0 bg-black opacity-10"></div>
+                    <div class="relative">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl font-bold mb-2">Question Papers Management</h1>
+                                <p class="text-white text-opacity-90">Create professional question papers for <?= isset($school_name) ? esc($school_name) : 'your school' ?></p>
+                            </div>
+                            <div class="hidden md:block">
+                                <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-file-alt text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Quick Stats -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
@@ -950,6 +980,22 @@
                 }, 300);
             }, 5000);
         }
+
+        // Handle navigation to dashboard sections
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for navigation links that go to dashboard sections
+            const navLinks = document.querySelectorAll('a[href*="#"]');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href.includes('schooladmin/dashboard#')) {
+                        // Let the browser handle the navigation normally
+                        // The dashboard will handle the hash section switching
+                        return true;
+                    }
+                });
+            });
+        });
     </script>
 </body>
 </html>

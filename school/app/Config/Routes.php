@@ -39,10 +39,11 @@ $routes->group('subscription', function($routes) {
     $routes->get('usage', 'Subscription::getUsage');
 });
 
-// 💰 Payment Routes
+// 💰 Payment Routes (Razorpay Integration)
 $routes->group('payment', function($routes) {
     $routes->get('process', 'Payment::process');
     $routes->post('initiate', 'Payment::initiate');
+    $routes->post('verify', 'Payment::verify');
     $routes->get('success', 'Payment::success');
     $routes->get('failure', 'Payment::failure');
     $routes->get('history', 'Payment::history');

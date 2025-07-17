@@ -84,8 +84,15 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Page Header -->
         <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">School Settings</h1>
-            <p class="text-gray-600 mt-2">Manage your school configuration and preferences</p>
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-cog text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">School Settings</h1>
+                    <p class="text-gray-600 mt-1"><?= isset($school_name) ? esc($school_name) : 'School' ?> - Configuration and preferences</p>
+                </div>
+            </div>
         </div>
 
         <!-- Settings Layout -->

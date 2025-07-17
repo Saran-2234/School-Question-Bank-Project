@@ -94,6 +94,13 @@
                     <span>Staff Management</span>
                 </a>
 
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('subscription', this)">
+                    <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-credit-card text-orange-600 text-sm"></i>
+                    </div>
+                    <span>Subscription</span>
+                </a>
+
                 <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-cog text-purple-600 text-sm"></i>
@@ -102,6 +109,16 @@
                 </a>
             </div>
         </nav>
+
+        <!-- Logout Button at Bottom -->
+        <div class="px-3 pb-4">
+            <a href="<?= site_url('logout') ?>" class="nav-item flex items-center px-4 py-3 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors">
+                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
+                </div>
+                <span>Logout</span>
+            </a>
+        </div>
 
         <!-- User Profile Section -->
         <div class="p-4 border-t border-gray-200 flex-shrink-0">
@@ -845,6 +862,142 @@
             </form>
         </div>
     </div>
+            </div>
+
+            <!-- Subscription Section -->
+            <div id="subscription-section" class="section hidden animate-fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Subscription Management</h2>
+                                <p class="text-gray-600 text-sm mt-1">Manage your school's subscription plan and billing</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-1 bg-green-100 text-green-800 text-sm font-medium rounded-full">Active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <!-- Current Plan -->
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-lg p-6 border border-indigo-200">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">Current Plan</h3>
+                                    <i class="fas fa-crown text-indigo-600 text-xl"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-indigo-600 mb-2">Professional</div>
+                                <div class="text-gray-600 mb-4">₹999/month</div>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-check text-green-500 mr-2"></i>
+                                        <span>Unlimited questions</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-check text-green-500 mr-2"></i>
+                                        <span>Up to 50 users</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-check text-green-500 mr-2"></i>
+                                        <span>Priority support</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Usage Statistics</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Questions Created</span>
+                                            <span>45 / Unlimited</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Active Users</span>
+                                            <span>12 / 50</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-blue-500 h-2 rounded-full" style="width: 24%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Subjects</span>
+                                            <span>8 / Unlimited</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-purple-500 h-2 rounded-full" style="width: 80%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plan Comparison -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Available Plans</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <!-- Free Trial -->
+                                <div class="border border-gray-200 rounded-lg p-6">
+                                    <div class="text-center">
+                                        <h4 class="text-lg font-semibold mb-2">Free Trial</h4>
+                                        <div class="text-2xl font-bold text-gray-800 mb-2">₹0</div>
+                                        <p class="text-gray-600 mb-4">30 days free trial</p>
+                                        <ul class="text-left space-y-2 mb-6 text-sm">
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 questions</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>5 subjects maximum</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>5 users maximum</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
+                                        </ul>
+                                        <button class="w-full bg-gray-400 text-white py-2 rounded-lg cursor-not-allowed" disabled>
+                                            Current Plan
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Professional -->
+                                <div class="border-2 border-indigo-500 bg-indigo-50 rounded-lg p-6 relative">
+                                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                        <span class="bg-indigo-500 text-white px-3 py-1 rounded-full text-xs font-semibold">Current</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <h4 class="text-lg font-semibold mb-2">Professional</h4>
+                                        <div class="text-2xl font-bold text-indigo-600 mb-2">₹999</div>
+                                        <p class="text-gray-600 mb-4">per school/month</p>
+                                        <ul class="text-left space-y-2 mb-6 text-sm">
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited questions</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited subjects</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 users</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Export & Print</li>
+                                            <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
+                                        </ul>
+                                        <button onclick="redirectToPayment()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+                                            Manage Billing
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Billing History -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Transactions</h3>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="text-center text-gray-500 py-8">
+                                    <i class="fas fa-receipt text-3xl mb-4"></i>
+                                    <p>No transactions yet</p>
+                                    <p class="text-sm">Your billing history will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Enhanced Settings Section -->
@@ -1741,6 +1894,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
         'staff': 'Staff Management',
+        'subscription': 'Subscription Management',
         'settings': 'Settings'
     };
 
@@ -1748,6 +1902,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
         'staff': 'Manage teaching staff and their assignments',
+        'subscription': 'Manage your subscription plan and billing',
         'settings': 'Configure your school preferences and system settings'
     };
 
@@ -1763,6 +1918,10 @@ function showSection(sectionName, targetElement = null) {
         setTimeout(() => {
             loadStaffData();
         }, 100);
+    } else if (sectionName === 'subscription') {
+        setTimeout(() => {
+            loadSubscriptionData();
+        }, 100);
     } else if (sectionName === 'settings') {
         setTimeout(() => {
             loadSchoolSettings();
@@ -1773,6 +1932,53 @@ function showSection(sectionName, targetElement = null) {
 
 
 
+
+// Subscription Management Functions
+function loadSubscriptionData() {
+    // This would typically fetch subscription data from the server
+    console.log('Loading subscription data...');
+
+    // For now, we'll use static data
+    // In a real implementation, you would fetch this from your backend
+    const subscriptionData = {
+        current_plan: 'Professional',
+        status: 'active',
+        next_billing: '2025-08-16',
+        amount: 999,
+        currency: 'INR'
+    };
+
+    // Update the subscription display
+    updateSubscriptionDisplay(subscriptionData);
+}
+
+function redirectToPayment() {
+    // Redirect to payment process with Professional plan
+    const planId = 2; // Professional plan ID
+    const billingCycle = 'monthly';
+
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+    button.disabled = true;
+
+    // Redirect to payment process
+    window.location.href = `<?= base_url() ?>/payment/process?plan_id=${planId}&billing_cycle=${billingCycle}`;
+}
+
+function updateSubscriptionDisplay(data) {
+    // Update plan name and status
+    const planElements = document.querySelectorAll('[data-plan-name]');
+    planElements.forEach(el => el.textContent = data.current_plan);
+
+    const statusElements = document.querySelectorAll('[data-plan-status]');
+    statusElements.forEach(el => el.textContent = data.status);
+
+    // Update billing information
+    const amountElements = document.querySelectorAll('[data-plan-amount]');
+    amountElements.forEach(el => el.textContent = `₹${data.amount}`);
+}
 
 // Staff Management Functions
 
@@ -1969,7 +2175,16 @@ function initializeDashboard() {
 
 // Initialize the dashboard
 document.addEventListener('DOMContentLoaded', function() {
-    showSection('dashboard');
+    // Check for hash in URL to show specific section
+    const hash = window.location.hash.substring(1); // Remove the # symbol
+    const validSections = ['dashboard', 'questions', 'staff', 'subscription', 'settings'];
+
+    if (hash && validSections.includes(hash)) {
+        showSection(hash);
+    } else {
+        showSection('dashboard');
+    }
+
     loadPendingCount();
     initializeDashboard();
 

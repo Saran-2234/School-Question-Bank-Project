@@ -15,6 +15,7 @@ $routes->post('/register/send-otp', 'Register::sendOtp');
 $routes->post('/register/verify-otp', 'Register::verifyOtp');
 
 // ✅ Combined login logic
+$routes->get('login', 'Auth::schooladminLogin'); // Default login redirects to school admin login
 $routes->get('login/superadmin', 'Auth::superadminLogin');
 $routes->get('login/schooladmin', 'Auth::schooladminLogin');
 $routes->post('auth/login', 'Auth::login');
@@ -58,9 +59,6 @@ $routes->group('payment', function($routes) {
         $routes->get('debugSession', 'Payment::debugSession');
     }
 });
-
-// 🔓 Logout
-$routes->get('logout', 'Auth::logout');
 
 // ✅ SuperAdmin AJAX approve/reject group
 $routes->group('superadmin', ['filter' => 'auth'], function($routes) {

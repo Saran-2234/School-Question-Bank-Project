@@ -270,7 +270,7 @@ class Staff extends BaseController
         session()->destroy();
 
         // Redirect to homepage with logout success message
-        return redirect()->to('/')->with('logout_success', true);
+        return redirect()->to('/?logout=success');
     }
 
     /**

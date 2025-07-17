@@ -593,61 +593,19 @@
     </div>
 </div>
 
-    <!-- Logout Success Popup -->
-    <div id="logoutPopup" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 text-center">
-            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">Logged Out Successfully</h3>
-            <p class="text-gray-600 mb-6">You have been securely logged out of your account.</p>
-            <button id="closeLogoutPopup" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-300">
-                OK
-            </button>
-        </div>
-    </div>
+
 
     <script>
-        // Check for logout message and show popup
-        <?php if (session()->getFlashdata('logout_success')): ?>
+        // Check for logout message and show alert
+        <?php if (session()->getFlashdata('logout_success') || (isset($_GET['logout']) && $_GET['logout'] === 'success')): ?>
         document.addEventListener('DOMContentLoaded', function() {
-            showLogoutPopup();
+            alert('Logged out successfully!');
         });
         <?php endif; ?>
 
-        function showLogoutPopup() {
-            const popup = document.getElementById('logoutPopup');
-            popup.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        // Close logout popup
-        document.getElementById('closeLogoutPopup').addEventListener('click', function() {
-            const popup = document.getElementById('logoutPopup');
-            popup.classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        });
-
-        // Close popup when clicking outside
-        document.getElementById('logoutPopup').addEventListener('click', function(e) {
-            if (e.target === this) {
-                this.classList.add('hidden');
-                document.body.style.overflow = 'auto';
-            }
-        });
-
-        // Close popup with Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                const popup = document.getElementById('logoutPopup');
-                if (!popup.classList.contains('hidden')) {
-                    popup.classList.add('hidden');
-                    document.body.style.overflow = 'auto';
-                }
-            }
-        });
+        // Debug: Check if logout_success exists
+        console.log('Logout success flash data:', <?= json_encode(session()->getFlashdata('logout_success')) ?>);
+        console.log('Logout URL parameter:', <?= json_encode($_GET['logout'] ?? null) ?>);
 
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {

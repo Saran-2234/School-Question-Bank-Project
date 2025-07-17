@@ -354,31 +354,39 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
-                                    <select id="subject" name="subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
-                                        <option value="">Select Subject</option>
-                                        <!-- Options will be populated based on standard selection -->
-                                    </select>
+                                    <div class="space-y-2">
+                                        <select id="subject" name="subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" onchange="toggleCustomSubject()" required>
+                                            <option value="">Select Subject</option>
+                                            <!-- Options will be populated based on standard selection -->
+                                            <option value="custom">Other (Enter Custom Subject)</option>
+                                        </select>
+                                        <input type="text" id="custom_subject" name="custom_subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 hidden" placeholder="Enter custom subject name">
+                                    </div>
                                     <button type="button" onclick="testSubjects()" class="mt-1 text-xs text-blue-600">Test Subjects</button>
                                 </div>
                             </div>
 
-                            <!-- Chapter and Topic Selection (Optional) -->
+                            <!-- Chapter and Topic Selection -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter <span class="text-gray-400">(Optional)</span></label>
-                                    <select id="chapter" name="chapter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                                        <option value="">Select Chapter</option>
-                                        <!-- Options will be populated based on subject selection -->
-                                    </select>
-                                    <p class="text-xs text-gray-500 mt-1">Select the chapter this question belongs to</p>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter</label>
+                                    <div class="space-y-2">
+                                        <select id="chapter" name="chapter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" onchange="toggleCustomChapter()">
+                                            <option value="">Select Chapter</option>
+                                            <!-- Options will be populated based on subject selection -->
+                                            <option value="custom">Other (Enter Custom Chapter)</option>
+                                        </select>
+                                        <input type="text" id="custom_chapter" name="custom_chapter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 hidden" placeholder="Enter custom chapter name">
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Select from dropdown or enter custom chapter</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter Name <span class="text-gray-400">(Optional)</span></label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter Name</label>
                                     <input type="text" id="chapter_name" name="chapter_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter chapter name">
-                                    <p class="text-xs text-gray-500 mt-1">Custom chapter name if not in dropdown</p>
+                                    <p class="text-xs text-gray-500 mt-1">Display name for the chapter</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Topic Name <span class="text-gray-400">(Optional)</span></label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Topic Name</label>
                                     <input type="text" id="topic_name" name="topic_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter topic name">
                                     <p class="text-xs text-gray-500 mt-1">Specific topic within the chapter</p>
                                 </div>
@@ -841,171 +849,96 @@ const subjectsByStandard = {
 
 // Chapter data by subject (Tamil Nadu curriculum)
 const chaptersBySubject = {
+    'Tamil': {
+        '1': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '2': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '3': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '4': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '5': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '6': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '7': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '8': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '9': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '10': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'English': {
+        '1': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '2': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '3': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '4': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '5': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '6': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '7': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '8': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '9': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '10': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
     'Mathematics': {
-        '10': [
-            'Real Numbers',
-            'Polynomials',
-            'Pair of Linear Equations in Two Variables',
-            'Quadratic Equations',
-            'Arithmetic Progressions',
-            'Triangles',
-            'Coordinate Geometry',
-            'Introduction to Trigonometry',
-            'Some Applications of Trigonometry',
-            'Circles',
-            'Areas Related to Circles',
-            'Surface Areas and Volumes',
-            'Statistics',
-            'Probability'
-        ],
-        '11': [
-            'Sets',
-            'Relations and Functions',
-            'Trigonometric Functions',
-            'Principle of Mathematical Induction',
-            'Complex Numbers and Quadratic Equations',
-            'Linear Inequalities',
-            'Permutations and Combinations',
-            'Binomial Theorem',
-            'Sequences and Series',
-            'Straight Lines',
-            'Conic Sections',
-            'Introduction to Three Dimensional Geometry',
-            'Limits and Derivatives',
-            'Mathematical Reasoning',
-            'Statistics',
-            'Probability'
-        ],
-        '12': [
-            'Relations and Functions',
-            'Inverse Trigonometric Functions',
-            'Matrices',
-            'Determinants',
-            'Continuity and Differentiability',
-            'Applications of Derivatives',
-            'Integrals',
-            'Applications of Integrals',
-            'Differential Equations',
-            'Vector Algebra',
-            'Three Dimensional Geometry',
-            'Linear Programming',
-            'Probability'
-        ]
+        '1': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '2': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '3': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '4': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '5': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '6': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '7': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '8': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '9': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '10': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Science': {
+        '6': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '7': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '8': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '9': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '10': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Social Science': {
+        '6': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '7': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '8': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '9': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '10': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
     },
     'Physics': {
-        '11': [
-            'Physical World',
-            'Units and Measurements',
-            'Motion in a Straight Line',
-            'Motion in a Plane',
-            'Laws of Motion',
-            'Work, Energy and Power',
-            'System of Particles and Rotational Motion',
-            'Gravitation',
-            'Mechanical Properties of Solids',
-            'Mechanical Properties of Fluids',
-            'Thermal Properties of Matter',
-            'Thermodynamics',
-            'Kinetic Theory',
-            'Oscillations',
-            'Waves'
-        ],
-        '12': [
-            'Electric Charges and Fields',
-            'Electrostatic Potential and Capacitance',
-            'Current Electricity',
-            'Moving Charges and Magnetism',
-            'Magnetism and Matter',
-            'Electromagnetic Induction',
-            'Alternating Current',
-            'Electromagnetic Waves',
-            'Ray Optics and Optical Instruments',
-            'Wave Optics',
-            'Dual Nature of Radiation and Matter',
-            'Atoms',
-            'Nuclei',
-            'Semiconductor Electronics'
-        ]
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
     },
     'Chemistry': {
-        '11': [
-            'Some Basic Concepts of Chemistry',
-            'Structure of Atom',
-            'Classification of Elements and Periodicity in Properties',
-            'Chemical Bonding and Molecular Structure',
-            'States of Matter',
-            'Thermodynamics',
-            'Equilibrium',
-            'Redox Reactions',
-            'Hydrogen',
-            'The s-Block Elements',
-            'The p-Block Elements',
-            'Organic Chemistry - Some Basic Principles and Techniques',
-            'Hydrocarbons',
-            'Environmental Chemistry'
-        ],
-        '12': [
-            'The Solid State',
-            'Solutions',
-            'Electrochemistry',
-            'Chemical Kinetics',
-            'Surface Chemistry',
-            'General Principles and Processes of Isolation of Elements',
-            'The p-Block Elements',
-            'The d and f Block Elements',
-            'Coordination Compounds',
-            'Haloalkanes and Haloarenes',
-            'Alcohols, Phenols and Ethers',
-            'Aldehydes, Ketones and Carboxylic Acids',
-            'Amines',
-            'Biomolecules',
-            'Polymers',
-            'Chemistry in Everyday Life'
-        ]
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
     },
     'Biology': {
-        '11': [
-            'The Living World',
-            'Biological Classification',
-            'Plant Kingdom',
-            'Animal Kingdom',
-            'Morphology of Flowering Plants',
-            'Anatomy of Flowering Plants',
-            'Structural Organisation in Animals',
-            'Cell: The Unit of Life',
-            'Biomolecules',
-            'Cell Cycle and Cell Division',
-            'Transport in Plants',
-            'Mineral Nutrition',
-            'Photosynthesis in Higher Plants',
-            'Respiration in Plants',
-            'Plant Growth and Development',
-            'Digestion and Absorption',
-            'Breathing and Exchange of Gases',
-            'Body Fluids and Circulation',
-            'Excretory Products and their Elimination',
-            'Locomotion and Movement',
-            'Neural Control and Coordination',
-            'Chemical Coordination and Integration'
-        ],
-        '12': [
-            'Reproduction in Organisms',
-            'Sexual Reproduction in Flowering Plants',
-            'Human Reproduction',
-            'Reproductive Health',
-            'Principles of Inheritance and Variation',
-            'Molecular Basis of Inheritance',
-            'Evolution',
-            'Human Health and Disease',
-            'Strategies for Enhancement in Food Production',
-            'Microbes in Human Welfare',
-            'Biotechnology: Principles and Processes',
-            'Biotechnology and its Applications',
-            'Organisms and Populations',
-            'Ecosystem',
-            'Biodiversity and Conservation',
-            'Environmental Issues'
-        ]
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Computer Science': {
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Accountancy': {
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Business Studies': {
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Economics': {
+        '11': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '12': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
+    },
+    'Environmental Science': {
+        '1': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '2': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '3': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '4': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15'],
+        '5': ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Chapter 9', 'Chapter 10', 'Chapter 11', 'Chapter 12', 'Chapter 13', 'Chapter 14', 'Chapter 15']
     }
 };
 
@@ -1052,6 +985,12 @@ function populateSubjects() {
                         option.textContent = subject.name;
                         subjectSelect.appendChild(option);
                     });
+
+                    // Always add the custom option at the end
+                    const customOption = document.createElement('option');
+                    customOption.value = 'custom';
+                    customOption.textContent = 'Other (Enter Custom Subject)';
+                    subjectSelect.appendChild(customOption);
                 }
             })
             .catch(error => {
@@ -1077,6 +1016,12 @@ function populateSubjectsFallback(selectedStandard) {
     } else {
         console.log('No subjects found for standard:', selectedStandard);
     }
+
+    // Always add the custom option at the end
+    const customOption = document.createElement('option');
+    customOption.value = 'custom';
+    customOption.textContent = 'Other (Enter Custom Subject)';
+    subjectSelect.appendChild(customOption);
 }
 
 // Chapter dropdown population
@@ -1121,6 +1066,12 @@ function populateChapters() {
             option.textContent = 'General Topics';
             chapterSelect.appendChild(option);
         }
+
+        // Always add the custom option at the end
+        const customOption = document.createElement('option');
+        customOption.value = 'custom';
+        customOption.textContent = 'Other (Enter Custom Chapter)';
+        chapterSelect.appendChild(customOption);
     }
 }
 
@@ -1153,13 +1104,28 @@ function submitQuestion() {
     console.log('editId:', editId);
     console.log('Form data:', Object.fromEntries(formData));
 
+    // Handle custom subject input
+    const subjectSelect = document.getElementById('subject');
+    const customSubjectInput = document.getElementById('custom_subject');
+    if (subjectSelect && subjectSelect.value === 'custom' && customSubjectInput && customSubjectInput.value.trim()) {
+        formData.set('subject', customSubjectInput.value.trim());
+        console.log('Using custom subject:', customSubjectInput.value.trim());
+    }
+
+    // Handle custom chapter input
+    const chapterSelect = document.getElementById('chapter');
+    const customChapterInput = document.getElementById('custom_chapter');
+    if (chapterSelect && chapterSelect.value === 'custom' && customChapterInput && customChapterInput.value.trim()) {
+        formData.set('chapter', customChapterInput.value.trim());
+        console.log('Using custom chapter:', customChapterInput.value.trim());
+    }
+
     // Debug chapter and topic fields specifically
     console.log('Chapter:', formData.get('chapter'));
     console.log('Chapter Name:', formData.get('chapter_name'));
     console.log('Topic Name:', formData.get('topic_name'));
 
     // Additional debugging for form fields
-    const chapterSelect = document.getElementById('chapter');
     const chapterNameInput = document.getElementById('chapter_name');
     const topicNameInput = document.getElementById('topic_name');
 
@@ -1254,6 +1220,20 @@ function saveAsDraft() {
     const form = document.getElementById('questionForm');
     const formData = new FormData(form);
     const editId = form.getAttribute('data-edit-id');
+
+    // Handle custom subject input
+    const subjectSelect = document.getElementById('subject');
+    const customSubjectInput = document.getElementById('custom_subject');
+    if (subjectSelect && subjectSelect.value === 'custom' && customSubjectInput && customSubjectInput.value.trim()) {
+        formData.set('subject', customSubjectInput.value.trim());
+    }
+
+    // Handle custom chapter input
+    const chapterSelect = document.getElementById('chapter');
+    const customChapterInput = document.getElementById('custom_chapter');
+    if (chapterSelect && chapterSelect.value === 'custom' && customChapterInput && customChapterInput.value.trim()) {
+        formData.set('chapter', customChapterInput.value.trim());
+    }
 
     // Determine if this is create or update
     const isEdit = editId && editId !== 'null';
@@ -2093,6 +2073,40 @@ function testSubjects() {
     if (standardSelect) {
         standardSelect.value = '10';
         populateSubjects();
+    }
+}
+
+// Toggle custom subject input
+function toggleCustomSubject() {
+    const subjectSelect = document.getElementById('subject');
+    const customSubjectInput = document.getElementById('custom_subject');
+
+    if (subjectSelect && customSubjectInput) {
+        if (subjectSelect.value === 'custom') {
+            customSubjectInput.classList.remove('hidden');
+            customSubjectInput.required = true;
+            customSubjectInput.focus();
+        } else {
+            customSubjectInput.classList.add('hidden');
+            customSubjectInput.required = false;
+            customSubjectInput.value = '';
+        }
+    }
+}
+
+// Toggle custom chapter input
+function toggleCustomChapter() {
+    const chapterSelect = document.getElementById('chapter');
+    const customChapterInput = document.getElementById('custom_chapter');
+
+    if (chapterSelect && customChapterInput) {
+        if (chapterSelect.value === 'custom') {
+            customChapterInput.classList.remove('hidden');
+            customChapterInput.focus();
+        } else {
+            customChapterInput.classList.add('hidden');
+            customChapterInput.value = '';
+        }
     }
 }
 

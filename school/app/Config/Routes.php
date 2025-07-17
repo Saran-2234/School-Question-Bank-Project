@@ -108,6 +108,18 @@ $routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestio
 $routes->post('schooladmin/rejectQuestion/(:num)', 'SchoolAdmin::rejectQuestion/$1');
 $routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionDetails/$1');
 
+// ✅ SchoolAdmin Question Paper Creation Routes
+$routes->get('schooladmin/getApprovedQuestions', 'SchoolAdmin::getApprovedQuestions');
+$routes->post('schooladmin/createQuestionPaper', 'SchoolAdmin::createQuestionPaper');
+$routes->get('schooladmin/getQuestionPapers', 'SchoolAdmin::getQuestionPapers');
+$routes->get('schooladmin/getQuestionPaper/(:num)', 'SchoolAdmin::getQuestionPaper/$1');
+$routes->delete('schooladmin/deleteQuestionPaper/(:num)', 'SchoolAdmin::deleteQuestionPaper/$1');
+$routes->get('schooladmin/testSession', 'SchoolAdmin::testSession');
+$routes->post('schooladmin/downloadQuestionPaperPDF', 'SchoolAdmin::downloadQuestionPaperPDF');
+$routes->get('schooladmin/downloadQuestionPaperPDF/(:num)', 'SchoolAdmin::downloadQuestionPaperPDF/$1');
+$routes->get('schooladmin/getQuestionPaperForEdit/(:num)', 'SchoolAdmin::getQuestionPaperForEdit/$1');
+$routes->put('schooladmin/updateQuestionPaper/(:num)', 'SchoolAdmin::updateQuestionPaper/$1');
+
 
 // Staff Routes
 $routes->get('staff/login', 'Staff::login');

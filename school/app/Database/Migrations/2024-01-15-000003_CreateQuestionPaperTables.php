@@ -48,6 +48,24 @@ class CreateQuestionPaperTables extends Migration
                 'constraint' => ['draft', 'published', 'archived'],
                 'default' => 'draft',
             ],
+            'academic_year' => [
+                'type' => 'VARCHAR',
+                'constraint' => 20,
+                'null' => true,
+            ],
+            'exam_type' => [
+                'type' => 'VARCHAR',
+                'constraint' => 50,
+                'null' => true,
+            ],
+            'exam_date' => [
+                'type' => 'DATE',
+                'null' => true,
+            ],
+            'instructions' => [
+                'type' => 'TEXT',
+                'null' => true,
+            ],
             'created_by' => [
                 'type' => 'INT',
                 'constraint' => 11,

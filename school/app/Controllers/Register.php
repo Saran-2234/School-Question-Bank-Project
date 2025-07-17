@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
+use App\Services\AuditLogger;
 
 class Register extends BaseController
 {

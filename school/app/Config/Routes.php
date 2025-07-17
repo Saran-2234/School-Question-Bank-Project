@@ -67,6 +67,19 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('approve/(:num)', 'SuperAdmin::approveSchool/$1');
     $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
     $routes->get('school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
+
+    // User Management Routes
+    $routes->get('getUsers', 'SuperAdmin::getUsers');
+    $routes->get('getUserDetails/(:num)', 'SuperAdmin::getUserDetails/$1');
+    $routes->post('toggleUserStatus/(:num)', 'SuperAdmin::toggleUserStatus/$1');
+    $routes->delete('deleteUser/(:num)', 'SuperAdmin::deleteUser/$1');
+
+    // Audit Log Routes
+    $routes->get('getAuditLogs', 'SuperAdmin::getAuditLogs');
+    $routes->get('getAuditStats', 'SuperAdmin::getAuditStats');
+    $routes->get('getSuperAdminLogs', 'SuperAdmin::getSuperAdminLogs');
+    $routes->get('exportAuditLogs', 'SuperAdmin::exportAuditLogs');
+    $routes->get('getAuditFilterOptions', 'SuperAdmin::getAuditFilterOptions');
 });
 
 // ✅ School status views
@@ -129,7 +142,7 @@ $routes->post('staff/authenticate', 'Staff::authenticate');
 $routes->get('staff/dashboard', 'Staff::dashboard');
 $routes->get('staff/profile', 'Staff::profile');
 $routes->post('staff/updateProfile', 'Staff::updateProfile');
-$routes->get('staff/logout', 'Staff::logout');
+$routes->get('staff/logout', 'Auth::logout');
 
 // Staff Question Management Routes
 $routes->get('staff/getSubjects', 'Staff::getSubjects');

@@ -116,6 +116,14 @@ class Staff extends BaseController
         // Log successful login
         log_message('info', "Staff login successful: {$email} from school ID: {$user['school_id']}");
 
+        // Log audit trail for staff login
+        try {
+            $auditLogger = new \App\Services\AuditLogger();
+            $auditLogger->logLogin($user['id'], $user['school_id'], 'staff');
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to log staff login audit: ' . $e->getMessage());
+        }
+
         if ($isAjax) {
             return $this->response->setJSON([
                 'success' => true,
@@ -241,10 +249,21 @@ class Staff extends BaseController
      */
     public function logout()
     {
-        // Log logout
         $email = session()->get('email');
+        $userId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        // Log logout
         if ($email) {
             log_message('info', "Staff logout: {$email}");
+
+            // Log audit trail for staff logout
+            try {
+                $auditLogger = new \App\Services\AuditLogger();
+                $auditLogger->logLogout($userId, $schoolId, null, 'staff');
+            } catch (\Exception $e) {
+                log_message('error', 'Failed to log staff logout audit: ' . $e->getMessage());
+            }
         }
 
         // Destroy session
@@ -471,6 +490,22 @@ class Staff extends BaseController
         $questionId = $this->questionModel->insert($questionData);
 
         if ($questionId) {
+            // Log question creation
+            try {
+                $auditLogger = new \App\Services\AuditLogger();
+                $auditLogger->logCreate(
+                    'question',
+                    $questionId,
+                    substr($questionData['question_text'], 0, 50) . '...',
+                    $questionData,
+                    $userId,
+                    $schoolId,
+                    "Question created by staff: {$questionData['question_type']} for {$questionData['standard']} {$questionData['subject']}"
+                );
+            } catch (\Exception $e) {
+                log_message('error', 'Failed to log question creation: ' . $e->getMessage());
+            }
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Question submitted successfully for review!',

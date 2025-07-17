@@ -12,6 +12,7 @@ use App\Models\SchoolSettingsModel;
 use App\Models\SubscriptionModel;
 use App\Models\PaymentLogModel;
 use App\Services\EmailService;
+use App\Services\AuditLogger;
 
 class SchoolAdmin extends BaseController
 {
@@ -316,6 +317,28 @@ class SchoolAdmin extends BaseController
             }
 
             log_message('debug', 'Question paper created successfully with ID: ' . $paperId);
+
+            // Log question paper creation
+            $auditLogger = new AuditLogger();
+            $auditLogger->logCreate(
+                'question_paper',
+                $paperId,
+                $title,
+                [
+                    'title' => $title,
+                    'standard' => $standard,
+                    'subject' => $subject,
+                    'duration' => $duration,
+                    'total_marks' => $totalMarks,
+                    'questions_count' => count($questionsData),
+                    'status' => $status,
+                    'academic_year' => $academicYear,
+                    'exam_type' => $examType
+                ],
+                $userId,
+                $schoolId,
+                "Question paper created: {$title} for {$standard} {$subject}"
+            );
 
             return $this->response->setJSON([
                 'success' => true,
@@ -1054,6 +1077,24 @@ class SchoolAdmin extends BaseController
                 // Assign default role to user
                 $this->userRoleModel->assignDefaultRole($userId, $this->schoolId, 'Staff');
 
+                // Log user creation
+                $auditLogger = new AuditLogger();
+                $auditLogger->logCreate(
+                    'user',
+                    $userId,
+                    $userName,
+                    [
+                        'name' => $userName,
+                        'email' => $userEmail,
+                        'designation' => $designation,
+                        'phone' => $phone,
+                        'role' => 'Staff'
+                    ],
+                    session()->get('user_id'),
+                    $this->schoolId,
+                    "New staff member added: {$userName} ({$userEmail})"
+                );
+
                 // Send welcome email
                 $emailSent = $this->emailService->sendWelcomeEmail(
                     $userEmail,
@@ -1387,6 +1428,17 @@ class SchoolAdmin extends BaseController
         // Approve question
         $adminId = session()->get('user_id');
         if ($this->questionModel->approveQuestion($questionId, $adminId, $feedback)) {
+            // Log question approval
+            $auditLogger = new AuditLogger();
+            $auditLogger->logApproval(
+                'question',
+                $questionId,
+                $question['question_text'] ? substr($question['question_text'], 0, 50) . '...' : 'Question #' . $questionId,
+                $adminId,
+                $this->schoolId,
+                "Question approved by school admin" . ($feedback ? " with feedback: {$feedback}" : "")
+            );
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Question approved successfully'
@@ -1440,6 +1492,17 @@ class SchoolAdmin extends BaseController
         // Reject question
         $adminId = session()->get('user_id');
         if ($this->questionModel->rejectQuestion($questionId, $adminId, $feedback)) {
+            // Log question rejection
+            $auditLogger = new AuditLogger();
+            $auditLogger->logRejection(
+                'question',
+                $questionId,
+                $question['question_text'] ? substr($question['question_text'], 0, 50) . '...' : 'Question #' . $questionId,
+                $feedback,
+                $adminId,
+                $this->schoolId
+            );
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Question rejected successfully'

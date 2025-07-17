@@ -15,19 +15,34 @@ class Razorpay extends BaseConfig
     /**
      * Test API Keys (Use these for development)
      */
-    public string $testKeyId = 'rzp_test_1DP5mmOlF5G5ag';
-    public string $testKeySecret = 'thisissecretkey';
+    public string $testKeyId;
+    public string $testKeySecret;
 
     /**
      * Production API Keys (Replace with your actual keys)
      */
-    public string $liveKeyId = 'rzp_live_your_key_id';
-    public string $liveKeySecret = 'your_live_secret_key';
+    public string $liveKeyId;
+    public string $liveKeySecret;
 
     /**
      * Webhook Secret (for verifying webhook signatures)
      */
-    public string $webhookSecret = 'your_webhook_secret';
+    public string $webhookSecret;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Load from environment variables
+        $this->testKeyId = env('RAZORPAY_KEY_ID', 'rzp_test_1DP5mmOlF5G5ag');
+        $this->testKeySecret = env('RAZORPAY_KEY_SECRET', 'thisissecretkey');
+        $this->liveKeyId = env('RAZORPAY_LIVE_KEY_ID', 'rzp_live_your_key_id');
+        $this->liveKeySecret = env('RAZORPAY_LIVE_KEY_SECRET', 'your_live_secret_key');
+        $this->webhookSecret = env('RAZORPAY_WEBHOOK_SECRET', 'your_webhook_secret');
+
+        // Set test mode based on environment
+        $this->testMode = env('PAYMENT_MODE', 'development') === 'development';
+    }
 
     /**
      * Currency

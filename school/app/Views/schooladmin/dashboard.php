@@ -887,21 +887,44 @@
                                     <h3 class="text-lg font-semibold text-gray-800">Current Plan</h3>
                                     <i class="fas fa-crown text-indigo-600 text-xl"></i>
                                 </div>
-                                <div class="text-2xl font-bold text-indigo-600 mb-2">Professional</div>
-                                <div class="text-gray-600 mb-4">₹999/month</div>
+                                <div class="text-2xl font-bold text-indigo-600 mb-2">
+                                    <?= isset($current_subscription) ? $current_subscription['plan_display_name'] : 'Free Trial' ?>
+                                </div>
+                                <div class="text-gray-600 mb-4">
+                                    <?php if (isset($current_subscription)): ?>
+                                        ₹<?= number_format($current_subscription['amount']) ?>/<?= $current_subscription['billing_cycle'] ?>
+                                    <?php else: ?>
+                                        Free for 14 days
+                                    <?php endif; ?>
+                                </div>
                                 <div class="space-y-2 text-sm">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-check text-green-500 mr-2"></i>
-                                        <span>Unlimited questions</span>
-                                    </div>
-                                    <div class="flex items-center">
-                                        <i class="fas fa-check text-green-500 mr-2"></i>
-                                        <span>Up to 50 users</span>
-                                    </div>
-                                    <div class="flex items-center">
-                                        <i class="fas fa-check text-green-500 mr-2"></i>
-                                        <span>Priority support</span>
-                                    </div>
+                                    <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>Unlimited questions</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>Up to 50 users</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>Priority support</span>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>Up to 50 questions</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>5 subjects maximum</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>Email support</span>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
 
@@ -911,28 +934,64 @@
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
                                             <span>Questions Created</span>
-                                            <span>45 / Unlimited</span>
+                                            <span>
+                                                <?= isset($stats['total_questions']) ? $stats['total_questions'] : 0 ?> /
+                                                <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
+                                                    Unlimited
+                                                <?php else: ?>
+                                                    50
+                                                <?php endif; ?>
+                                            </span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
-                                            <div class="bg-green-500 h-2 rounded-full" style="width: 45%"></div>
+                                            <?php
+                                            $questionsUsed = isset($stats['total_questions']) ? $stats['total_questions'] : 0;
+                                            $questionsLimit = (isset($current_subscription) && $current_subscription['plan_name'] === 'professional') ? 100 : 50; // Use 100 as visual limit for unlimited
+                                            $questionsPercent = $questionsLimit > 0 ? min(($questionsUsed / $questionsLimit) * 100, 100) : 0;
+                                            ?>
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: <?= $questionsPercent ?>%"></div>
                                         </div>
                                     </div>
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
                                             <span>Active Users</span>
-                                            <span>12 / 50</span>
+                                            <span>
+                                                <?= isset($stats['total_users']) ? $stats['total_users'] : 0 ?> /
+                                                <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
+                                                    50
+                                                <?php else: ?>
+                                                    5
+                                                <?php endif; ?>
+                                            </span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
-                                            <div class="bg-blue-500 h-2 rounded-full" style="width: 24%"></div>
+                                            <?php
+                                            $usersUsed = isset($stats['total_users']) ? $stats['total_users'] : 0;
+                                            $usersLimit = (isset($current_subscription) && $current_subscription['plan_name'] === 'professional') ? 50 : 5;
+                                            $usersPercent = $usersLimit > 0 ? min(($usersUsed / $usersLimit) * 100, 100) : 0;
+                                            ?>
+                                            <div class="bg-blue-500 h-2 rounded-full" style="width: <?= $usersPercent ?>%"></div>
                                         </div>
                                     </div>
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
                                             <span>Subjects</span>
-                                            <span>8 / Unlimited</span>
+                                            <span>
+                                                <?= isset($stats['total_subjects']) ? $stats['total_subjects'] : 0 ?> /
+                                                <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
+                                                    Unlimited
+                                                <?php else: ?>
+                                                    5
+                                                <?php endif; ?>
+                                            </span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
-                                            <div class="bg-purple-500 h-2 rounded-full" style="width: 80%"></div>
+                                            <?php
+                                            $subjectsUsed = isset($stats['total_subjects']) ? $stats['total_subjects'] : 0;
+                                            $subjectsLimit = (isset($current_subscription) && $current_subscription['plan_name'] === 'professional') ? 20 : 5; // Use 20 as visual limit for unlimited
+                                            $subjectsPercent = $subjectsLimit > 0 ? min(($subjectsUsed / $subjectsLimit) * 100, 100) : 0;
+                                            ?>
+                                            <div class="bg-purple-500 h-2 rounded-full" style="width: <?= $subjectsPercent ?>%"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -944,28 +1003,41 @@
                             <h3 class="text-lg font-semibold text-gray-800 mb-4">Available Plans</h3>
                             <div class="grid md:grid-cols-2 gap-6">
                                 <!-- Free Trial -->
-                                <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="border <?= (!isset($current_subscription) || $current_subscription['plan_name'] === 'free') ? 'border-2 border-blue-500 bg-blue-50' : 'border-gray-200' ?> rounded-lg p-6 <?= (!isset($current_subscription) || $current_subscription['plan_name'] === 'free') ? 'relative' : '' ?>">
+                                    <?php if (!isset($current_subscription) || $current_subscription['plan_name'] === 'free'): ?>
+                                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                        <span class="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-semibold">Current</span>
+                                    </div>
+                                    <?php endif; ?>
                                     <div class="text-center">
                                         <h4 class="text-lg font-semibold mb-2">Free Trial</h4>
                                         <div class="text-2xl font-bold text-gray-800 mb-2">₹0</div>
-                                        <p class="text-gray-600 mb-4">30 days free trial</p>
+                                        <p class="text-gray-600 mb-4">14 days free trial</p>
                                         <ul class="text-left space-y-2 mb-6 text-sm">
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 questions</li>
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>5 subjects maximum</li>
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>5 users maximum</li>
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
                                         </ul>
-                                        <button class="w-full bg-gray-400 text-white py-2 rounded-lg cursor-not-allowed" disabled>
-                                            Current Plan
-                                        </button>
+                                        <?php if (!isset($current_subscription) || $current_subscription['plan_name'] === 'free'): ?>
+                                            <button class="w-full bg-gray-400 text-white py-2 rounded-lg cursor-not-allowed" disabled>
+                                                Current Plan
+                                            </button>
+                                        <?php else: ?>
+                                            <button class="w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition" onclick="alert('You cannot downgrade to Free Trial')">
+                                                Downgrade
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
 
                                 <!-- Professional -->
-                                <div class="border-2 border-indigo-500 bg-indigo-50 rounded-lg p-6 relative">
+                                <div class="border <?= (isset($current_subscription) && $current_subscription['plan_name'] === 'professional') ? 'border-2 border-indigo-500 bg-indigo-50' : 'border-gray-200' ?> rounded-lg p-6 <?= (isset($current_subscription) && $current_subscription['plan_name'] === 'professional') ? 'relative' : '' ?>">
+                                    <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
                                     <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
                                         <span class="bg-indigo-500 text-white px-3 py-1 rounded-full text-xs font-semibold">Current</span>
                                     </div>
+                                    <?php endif; ?>
                                     <div class="text-center">
                                         <h4 class="text-lg font-semibold mb-2">Professional</h4>
                                         <div class="text-2xl font-bold text-indigo-600 mb-2">₹999</div>
@@ -977,14 +1049,20 @@
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Export & Print</li>
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
                                         </ul>
-                                        <div class="space-y-2">
-                                            <button onclick="redirectToPayment()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
-                                                Manage Billing
-                                            </button>
-                                            <a href="<?= base_url() ?>/subscription/current" class="block w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition text-center">
-                                                View Subscription
+                                        <?php if (isset($current_subscription) && $current_subscription['plan_name'] === 'professional'): ?>
+                                            <div class="space-y-2">
+                                                <a href="<?= base_url() ?>/subscription/billing" class="block w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition text-center">
+                                                    Manage Billing
+                                                </a>
+                                                <a href="<?= base_url() ?>/subscription/current" class="block w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition text-center">
+                                                    View Subscription
+                                                </a>
+                                            </div>
+                                        <?php else: ?>
+                                            <a href="<?= base_url() ?>/subscription/upgrade" class="block w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition text-center">
+                                                Upgrade Now
                                             </a>
-                                        </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
@@ -994,11 +1072,45 @@
                         <div>
                             <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Transactions</h3>
                             <div class="bg-gray-50 rounded-lg p-4">
-                                <div class="text-center text-gray-500 py-8">
-                                    <i class="fas fa-receipt text-3xl mb-4"></i>
-                                    <p>No transactions yet</p>
-                                    <p class="text-sm">Your billing history will appear here</p>
-                                </div>
+                                <?php if (isset($recent_transactions) && !empty($recent_transactions)): ?>
+                                    <div class="space-y-3">
+                                        <?php foreach ($recent_transactions as $transaction): ?>
+                                        <div class="bg-white rounded-lg p-4 flex items-center justify-between">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-check text-green-600"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900">
+                                                        <?= $transaction['plan_name'] ?? 'Subscription Payment' ?>
+                                                    </div>
+                                                    <div class="text-sm text-gray-500">
+                                                        <?= date('M d, Y', strtotime($transaction['created_at'])) ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-semibold text-gray-900">₹<?= number_format($transaction['amount']) ?></div>
+                                                <div class="text-sm text-green-600 capitalize"><?= $transaction['status'] ?></div>
+                                            </div>
+                                        </div>
+                                        <?php endforeach; ?>
+                                        <div class="text-center pt-2">
+                                            <a href="<?= base_url() ?>/payment/history" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                                                View All Transactions →
+                                            </a>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="text-center text-gray-500 py-8">
+                                        <i class="fas fa-receipt text-3xl mb-4"></i>
+                                        <p>No transactions yet</p>
+                                        <p class="text-sm">Your billing history will appear here</p>
+                                        <a href="<?= base_url() ?>/subscription/upgrade" class="mt-3 inline-block bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+                                            Upgrade Plan
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -1940,21 +2052,8 @@ function showSection(sectionName, targetElement = null) {
 
 // Subscription Management Functions
 function loadSubscriptionData() {
-    // This would typically fetch subscription data from the server
-    console.log('Loading subscription data...');
-
-    // For now, we'll use static data
-    // In a real implementation, you would fetch this from your backend
-    const subscriptionData = {
-        current_plan: 'Professional',
-        status: 'active',
-        next_billing: '2025-08-16',
-        amount: 999,
-        currency: 'INR'
-    };
-
-    // Update the subscription display
-    updateSubscriptionDisplay(subscriptionData);
+    // Subscription data is now loaded from server-side PHP
+    console.log('Subscription data loaded from server');
 }
 
 function redirectToPayment() {
@@ -1972,18 +2071,7 @@ function redirectToPayment() {
     window.location.href = `<?= base_url() ?>/payment/process?plan_id=${planId}&billing_cycle=${billingCycle}`;
 }
 
-function updateSubscriptionDisplay(data) {
-    // Update plan name and status
-    const planElements = document.querySelectorAll('[data-plan-name]');
-    planElements.forEach(el => el.textContent = data.current_plan);
-
-    const statusElements = document.querySelectorAll('[data-plan-status]');
-    statusElements.forEach(el => el.textContent = data.status);
-
-    // Update billing information
-    const amountElements = document.querySelectorAll('[data-plan-amount]');
-    amountElements.forEach(el => el.textContent = `₹${data.amount}`);
-}
+// updateSubscriptionDisplay function removed - data now loaded server-side
 
 // Staff Management Functions
 

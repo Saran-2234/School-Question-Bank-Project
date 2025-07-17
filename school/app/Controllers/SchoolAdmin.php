@@ -9,6 +9,8 @@ use App\Models\UserProfileModel;
 use App\Models\QuestionModel;
 use App\Models\UserRoleModel;
 use App\Models\SchoolSettingsModel;
+use App\Models\SubscriptionModel;
+use App\Models\PaymentLogModel;
 use App\Services\EmailService;
 
 class SchoolAdmin extends BaseController
@@ -20,6 +22,8 @@ class SchoolAdmin extends BaseController
     protected $emailService;
     protected $questionModel;
     protected $schoolSettingsModel;
+    protected $subscriptionModel;
+    protected $paymentLogModel;
     protected $schoolId;
 
     public function __construct()
@@ -32,6 +36,8 @@ class SchoolAdmin extends BaseController
         $this->emailService = new EmailService();
         $this->questionModel = new QuestionModel();
         $this->schoolSettingsModel = new SchoolSettingsModel();
+        $this->subscriptionModel = new SubscriptionModel();
+        $this->paymentLogModel = new PaymentLogModel();
     }
 
     public function dashboard()
@@ -61,6 +67,14 @@ class SchoolAdmin extends BaseController
             $school = $this->schoolModel->find($schoolId);
         }
 
+        // Get subscription data
+        $currentSubscription = null;
+        $recentTransactions = [];
+        if ($schoolId) {
+            $currentSubscription = $this->subscriptionModel->getCurrentSubscription($schoolId);
+            $recentTransactions = $this->paymentLogModel->getRecentTransactions($schoolId, 5);
+        }
+
         // Prepare dashboard data
         $dashboardData = [
             'school' => $school,
@@ -71,7 +85,9 @@ class SchoolAdmin extends BaseController
             'school_email' => $school ? $school['email'] : '',
             'school_phone' => $school ? $school['phone'] : '',
             'school_address' => $school ? $school['address'] : '',
-            'school_status' => $school ? $school['status'] : 'active'
+            'school_status' => $school ? $school['status'] : 'active',
+            'current_subscription' => $currentSubscription,
+            'recent_transactions' => $recentTransactions
         ];
 
         return view('schooladmin/dashboard', $dashboardData);

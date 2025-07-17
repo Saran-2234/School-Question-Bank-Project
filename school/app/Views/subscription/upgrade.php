@@ -113,10 +113,24 @@
         </div>
 
         <!-- Plan Comparison -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <?php if (isset($plans) && !empty($plans)): ?>
-                <?php foreach ($plans as $plan): ?>
-                    <?php 
+        <?php
+        // Count visible plans
+        $visiblePlans = [];
+        if (isset($plans) && !empty($plans)) {
+            foreach ($plans as $plan) {
+                $currentPlanName = isset($current_subscription) ? $current_subscription['plan_name'] : '';
+                $shouldHidePlan = ($currentPlanName === 'professional' && $plan['name'] === 'free');
+                if (!$shouldHidePlan) {
+                    $visiblePlans[] = $plan;
+                }
+            }
+        }
+        $gridClass = count($visiblePlans) === 1 ? 'grid-cols-1 max-w-md mx-auto' : 'grid-cols-1 lg:grid-cols-2';
+        ?>
+        <div class="grid <?= $gridClass ?> gap-8 mb-8">
+            <?php if (!empty($visiblePlans)): ?>
+                <?php foreach ($visiblePlans as $plan): ?>
+                    <?php
                     $isCurrent = isset($current_subscription) && $current_subscription['plan_id'] == $plan['id'];
                     $isRecommended = $plan['name'] === 'professional';
                     ?>
@@ -175,9 +189,13 @@
                                     <?php foreach ($plan['features'] as $feature): ?>
                                         <li class="flex items-center">
                                             <i class="fas fa-check text-green-500 mr-3"></i>
-                                            <span class="text-gray-700"><?= $feature['feature_name'] ?></span>
-                                            <?php if ($feature['feature_limit']): ?>
-                                                <span class="ml-2 text-sm text-gray-500">(<?= $feature['feature_limit'] ?>)</span>
+                                            <span class="text-gray-700"><?= $feature['feature_name'] ?? 'Feature' ?></span>
+                                            <?php
+                                            // Show feature value/limit if available and not unlimited
+                                            if (isset($feature['is_unlimited']) && $feature['is_unlimited']): ?>
+                                                <span class="ml-2 text-sm text-gray-500">(Unlimited)</span>
+                                            <?php elseif (isset($feature['feature_value']) && $feature['feature_value'] && $feature['feature_value'] !== '1'): ?>
+                                                <span class="ml-2 text-sm text-gray-500">(<?= $feature['feature_value'] ?>)</span>
                                             <?php endif; ?>
                                         </li>
                                     <?php endforeach; ?>
@@ -217,6 +235,25 @@
                         </div>
                     </div>
                 <?php endforeach; ?>
+            <?php else: ?>
+                <div class="text-center py-8">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-6 max-w-lg mx-auto">
+                        <div class="flex items-center justify-center mb-4">
+                            <i class="fas fa-crown text-green-600 text-3xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-green-800 mb-2">You're on the Best Plan!</h3>
+                        <p class="text-green-600 mb-6">You're currently subscribed to our highest tier plan with all premium features unlocked.</p>
+
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                            <a href="<?= base_url() ?>/subscription/current" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-300">
+                                <i class="fas fa-eye mr-2"></i>View Current Plan
+                            </a>
+                            <a href="<?= base_url() ?>/subscription/billing" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-300">
+                                <i class="fas fa-credit-card mr-2"></i>Manage Billing
+                            </a>
+                        </div>
+                    </div>
+                </div>
             <?php endif; ?>
         </div>
 

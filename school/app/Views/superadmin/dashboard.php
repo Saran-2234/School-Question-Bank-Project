@@ -760,61 +760,174 @@
 
             <!-- Subscriptions Section -->
             <div id="subscriptions-section" class="section hidden">
-                <div class="grid lg:grid-cols-3 gap-6 mb-6">
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Active Subscriptions</h4>
-                        <p class="text-3xl font-bold text-green-600">189</p>
-                        <p class="text-sm text-gray-600">$9,261/month revenue</p>
+                <!-- Loading State -->
+                <div id="subscriptions-loading" class="text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                        <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
                     </div>
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Trial Users</h4>
-                        <p class="text-3xl font-bold text-yellow-600">43</p>
-                        <p class="text-sm text-gray-600">15 expiring this week</p>
-                    </div>
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Expired/Suspended</h4>
-                        <p class="text-3xl font-bold text-red-600">15</p>
-                        <p class="text-sm text-gray-600">Requires attention</p>
-                    </div>
+                    <p class="text-gray-600 text-lg">Loading subscription data...</p>
                 </div>
-                <div class="bg-white rounded-xl shadow-md">
-                    <div class="p-6 border-b">
-                        <h3 class="text-lg font-semibold">Subscription Details</h3>
+
+                <!-- Subscription Content -->
+                <div id="subscriptions-content" class="hidden">
+                    <!-- Statistics Cards -->
+                    <div class="grid lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-white text-xl"></i>
+                                </div>
+                                <span class="text-green-600 text-sm font-medium">Active</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Active Subscriptions</h4>
+                            <p id="active-count" class="text-3xl font-bold text-green-600">-</p>
+                            <p class="text-sm text-green-700 mt-2">Currently paying customers</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-white text-xl"></i>
+                                </div>
+                                <span class="text-yellow-600 text-sm font-medium">Trial</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Trial Users</h4>
+                            <p id="trial-count" class="text-3xl font-bold text-yellow-600">-</p>
+                            <p class="text-sm text-yellow-700 mt-2">Free trial period</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                                </div>
+                                <span class="text-red-600 text-sm font-medium">Expired</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Expired/Suspended</h4>
+                            <p id="expired-count" class="text-3xl font-bold text-red-600">-</p>
+                            <p class="text-sm text-red-700 mt-2">Requires attention</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-rupee-sign text-white text-xl"></i>
+                                </div>
+                                <span class="text-indigo-600 text-sm font-medium">Revenue</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Total Revenue</h4>
+                            <p id="total-revenue" class="text-3xl font-bold text-indigo-600">-</p>
+                            <p class="text-sm text-indigo-700 mt-2">All-time earnings</p>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">School
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Plan
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Next
-                                        Billing</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Revenue
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                <tr>
-                                    <td class="px-6 py-4">Springfield High School</td>
-                                    <td class="px-6 py-4">Professional</td>
-                                    <td class="px-6 py-4">
-                                        <span
-                                            class="status-active px-2 py-1 rounded-full text-xs font-medium">Active</span>
-                                    </td>
-                                    <td class="px-6 py-4">Dec 15, 2024</td>
-                                    <td class="px-6 py-4">$49/month</td>
-                                    <td class="px-6 py-4">
-                                        <button class="text-indigo-600 hover:text-indigo-800">Manage</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- Subscription Details Table -->
+                    <div class="bg-white rounded-xl shadow-md border border-gray-100">
+                        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-credit-card text-indigo-600"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-gray-800">Subscription Management</h3>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="refreshSubscriptionData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                    </button>
+                                    <button onclick="exportSubscriptionData()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                        <i class="fas fa-download mr-2"></i>Export
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search and Filter -->
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
+                                <div class="flex-1 max-w-md">
+                                    <div class="relative">
+                                        <input type="text" id="subscription-search" placeholder="Search schools, plans, or status..."
+                                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-search text-gray-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <select id="status-filter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Status</option>
+                                        <option value="active">Active</option>
+                                        <option value="trial">Trial</option>
+                                        <option value="pending">Pending Payment</option>
+                                        <option value="expired">Expired</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="suspended">Suspended</option>
+                                    </select>
+                                    <select id="plan-filter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Plans</option>
+                                        <option value="Free Trial">Free Trial</option>
+                                        <option value="Professional">Professional</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gradient-to-r from-gray-100 to-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-school text-gray-500"></i>
+                                                <span>School</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-tag text-gray-500"></i>
+                                                <span>Plan</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-info-circle text-gray-500"></i>
+                                                <span>Status</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-calendar text-gray-500"></i>
+                                                <span>Next Billing</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-rupee-sign text-gray-500"></i>
+                                                <span>Amount</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-cogs text-gray-500"></i>
+                                                <span>Actions</span>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subscriptions-tbody" class="divide-y divide-gray-200 bg-white">
+                                    <!-- Dynamic content will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="subscriptions-empty" class="hidden text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                                <i class="fas fa-credit-card text-gray-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">No Subscriptions Found</h3>
+                            <p class="text-gray-600">No subscription data matches your current filters.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -977,6 +1090,8 @@
 
         if (sectionName === 'schools') {
             filterSchools('all'); // Default tab
+        } else if (sectionName === 'subscriptions') {
+            loadSubscriptionData(); // Load subscription data
         }
     }
 
@@ -1159,8 +1274,220 @@
     }
     
 
+    // Subscription Management Functions
+    let subscriptionData = [];
+    let filteredSubscriptionData = [];
+
+    function loadSubscriptionData() {
+        console.log('Loading subscription data...');
+
+        // Show loading state
+        document.getElementById('subscriptions-loading').classList.remove('hidden');
+        document.getElementById('subscriptions-content').classList.add('hidden');
+
+        fetch('/superadmin/getSubscriptionData', {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Subscription data received:', data);
+            if (data.success) {
+                subscriptionData = data.subscriptions;
+                filteredSubscriptionData = [...subscriptionData];
+                updateSubscriptionStats(data.stats);
+                displaySubscriptions(filteredSubscriptionData);
+
+                // Hide loading, show content
+                document.getElementById('subscriptions-loading').classList.add('hidden');
+                document.getElementById('subscriptions-content').classList.remove('hidden');
+
+                console.log('Subscription data loaded successfully');
+            } else {
+                console.error('API Error:', data.message);
+                showSubscriptionError();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading subscription data:', error);
+            showSubscriptionError();
+        });
+    }
+
+    function updateSubscriptionStats(stats) {
+        document.getElementById('active-count').textContent = stats.active || 0;
+        document.getElementById('trial-count').textContent = stats.trial || 0;
+        document.getElementById('expired-count').textContent = (stats.expired || 0) + (stats.pending || 0);
+        document.getElementById('total-revenue').textContent = '₹' + (parseFloat(stats.total_revenue || 0).toLocaleString('en-IN'));
+
+        // Update the expired card to show pending payments
+        const expiredCard = document.querySelector('.bg-red-50');
+        if (expiredCard && stats.pending > 0) {
+            const expiredTitle = expiredCard.querySelector('h3');
+            const expiredIcon = expiredCard.querySelector('i');
+            if (expiredTitle) expiredTitle.textContent = 'Pending Payments';
+            if (expiredIcon) {
+                expiredIcon.className = 'fas fa-clock text-orange-600';
+                expiredCard.className = expiredCard.className.replace('bg-red-50', 'bg-orange-50');
+            }
+        }
+    }
+
+    function displaySubscriptions(subscriptions) {
+        const tbody = document.getElementById('subscriptions-tbody');
+        const emptyState = document.getElementById('subscriptions-empty');
+
+        if (!subscriptions || subscriptions.length === 0) {
+            tbody.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        tbody.innerHTML = subscriptions.map(subscription => `
+            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                <td class="px-6 py-4">
+                    <div class="flex flex-col">
+                        <div class="font-semibold text-gray-900">${escapeHtml(subscription.school_name)}</div>
+                        <div class="text-sm text-gray-500">${escapeHtml(subscription.school_email)}</div>
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full ${getPlanBadgeClass(subscription.plan_name)}">
+                            ${escapeHtml(subscription.plan_name)}
+                        </span>
+                        <span class="text-xs text-gray-500">${subscription.billing_cycle}</span>
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    ${getSubscriptionStatusBadge(subscription.actual_status || subscription.status)}
+                </td>
+                <td class="px-6 py-4">
+                    <div class="text-sm text-gray-900">
+                        ${subscription.expires_at ? formatDate(subscription.expires_at) : 'N/A'}
+                    </div>
+                    ${subscription.trial_ends_at ? `<div class="text-xs text-yellow-600">Trial ends: ${formatDate(subscription.trial_ends_at)}</div>` : ''}
+                </td>
+                <td class="px-6 py-4">
+                    <div class="font-semibold text-gray-900">₹${parseFloat(subscription.amount).toLocaleString('en-IN')}</div>
+                    <div class="text-xs text-gray-500">per ${subscription.billing_cycle.replace('ly', '')}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex space-x-2">
+                        <button onclick="viewSubscriptionDetails(${subscription.id})"
+                                class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button onclick="manageSubscription(${subscription.id})"
+                                class="text-green-600 hover:text-green-800 text-sm font-medium">
+                            <i class="fas fa-cog mr-1"></i>Manage
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getPlanBadgeClass(planName) {
+        switch (planName?.toLowerCase()) {
+            case 'free trial':
+                return 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+            case 'professional':
+                return 'bg-blue-100 text-blue-800 border border-blue-200';
+            default:
+                return 'bg-gray-100 text-gray-800 border border-gray-200';
+        }
+    }
+
+    function getSubscriptionStatusBadge(status) {
+        const badges = {
+            'active': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800 border border-green-200"><i class="fas fa-check-circle mr-1"></i>Active</span>',
+            'trial': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200"><i class="fas fa-clock mr-1"></i>Trial</span>',
+            'pending': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-orange-100 text-orange-800 border border-orange-200"><i class="fas fa-hourglass-half mr-1"></i>Pending Payment</span>',
+            'expired': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800 border border-red-200"><i class="fas fa-times-circle mr-1"></i>Expired</span>',
+            'cancelled': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-ban mr-1"></i>Cancelled</span>',
+            'suspended': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-orange-100 text-orange-800 border border-orange-200"><i class="fas fa-pause-circle mr-1"></i>Suspended</span>'
+        };
+        return badges[status] || '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-question-circle mr-1"></i>Unknown</span>';
+    }
+
+    function showSubscriptionError() {
+        document.getElementById('subscriptions-loading').classList.add('hidden');
+        document.getElementById('subscriptions-content').classList.add('hidden');
+        // You can add an error state here if needed
+    }
+
+    function refreshSubscriptionData() {
+        loadSubscriptionData();
+    }
+
+    function exportSubscriptionData() {
+        // Implement export functionality
+        alert('Export functionality will be implemented soon!');
+    }
+
+    function viewSubscriptionDetails(subscriptionId) {
+        // Implement view details functionality
+        alert(`View details for subscription ID: ${subscriptionId}`);
+    }
+
+    function manageSubscription(subscriptionId) {
+        // Implement manage subscription functionality
+        alert(`Manage subscription ID: ${subscriptionId}`);
+    }
+
+    // Search and filter functionality
+    function setupSubscriptionFilters() {
+        const searchInput = document.getElementById('subscription-search');
+        const statusFilter = document.getElementById('status-filter');
+        const planFilter = document.getElementById('plan-filter');
+
+        function applyFilters() {
+            let filtered = [...subscriptionData];
+
+            const searchTerm = searchInput?.value.toLowerCase() || '';
+            const statusValue = statusFilter?.value || '';
+            const planValue = planFilter?.value || '';
+
+            if (searchTerm) {
+                filtered = filtered.filter(sub =>
+                    sub.school_name.toLowerCase().includes(searchTerm) ||
+                    sub.school_email.toLowerCase().includes(searchTerm) ||
+                    sub.plan_name.toLowerCase().includes(searchTerm) ||
+                    (sub.actual_status || sub.status).toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (statusValue) {
+                filtered = filtered.filter(sub => (sub.actual_status || sub.status) === statusValue);
+            }
+
+            if (planValue) {
+                filtered = filtered.filter(sub => sub.plan_name === planValue);
+            }
+
+            filteredSubscriptionData = filtered;
+            displaySubscriptions(filteredSubscriptionData);
+        }
+
+        searchInput?.addEventListener('input', applyFilters);
+        statusFilter?.addEventListener('change', applyFilters);
+        planFilter?.addEventListener('change', applyFilters);
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         showSection('dashboard');
+        setupSubscriptionFilters();
     });
 
     // Enhanced search functionality

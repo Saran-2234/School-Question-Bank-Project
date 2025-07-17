@@ -29,7 +29,7 @@ $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard');
 $routes->get('schooladmin/question-papers', 'SchoolAdmin::questionPapers');
 
 // 💳 Subscription Routes
-$routes->group('subscription', function($routes) {
+$routes->group('subscription', ['filter' => 'auth:schooladmin'], function($routes) {
     $routes->get('plans', 'Subscription::plans');
     $routes->post('select-plan', 'Subscription::selectPlan');
     $routes->get('current', 'Subscription::current');
@@ -40,7 +40,7 @@ $routes->group('subscription', function($routes) {
 });
 
 // 💰 Payment Routes (Razorpay Integration)
-$routes->group('payment', function($routes) {
+$routes->group('payment', ['filter' => 'auth:schooladmin'], function($routes) {
     $routes->get('process', 'Payment::process');
     $routes->post('initiate', 'Payment::initiate');
     $routes->post('verify', 'Payment::verify');
@@ -68,6 +68,7 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
     $routes->get('school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
     $routes->get('getSchoolDetails/(:num)', 'SuperAdmin::getSchoolDetails/$1');
+    $routes->get('getSubscriptionData', 'SuperAdmin::getSubscriptionData');
 });
 
 // ✅ School status views

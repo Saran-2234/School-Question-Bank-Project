@@ -613,103 +613,146 @@
 
             <!-- View School Details Modal -->
             <div id="viewSchoolModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-                <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300">
                     <!-- Modal Header -->
-                    <div class="flex justify-between items-center p-6 border-b">
-                        <h2 class="text-xl font-semibold text-gray-800">School Details</h2>
-                        <button id="closeViewSchoolModal" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
-                            &times;
+                    <div class="flex justify-between items-center p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-school text-indigo-600"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">School Details</h2>
+                        </div>
+                        <button id="closeViewSchoolModal" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-all duration-200">
+                            <i class="fas fa-times text-xl"></i>
                         </button>
                     </div>
 
                     <!-- Modal Content -->
-                    <div class="p-6">
+                    <div class="p-6 bg-gray-50">
                         <!-- Loading State -->
-                        <div id="schoolDetailsLoading" class="text-center py-8">
-                            <i class="fas fa-spinner fa-spin text-2xl text-indigo-600 mb-4"></i>
-                            <p class="text-gray-600">Loading school details...</p>
+                        <div id="schoolDetailsLoading" class="text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                                <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
+                            </div>
+                            <p class="text-gray-600 text-lg">Loading school details...</p>
+                            <div class="mt-4">
+                                <div class="w-48 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
+                                    <div class="h-full bg-indigo-600 rounded-full animate-pulse"></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- School Details Content -->
                         <div id="schoolDetailsContent" class="hidden">
                             <!-- Basic Information -->
                             <div class="grid md:grid-cols-2 gap-6 mb-6">
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h3>
-                                    <div class="space-y-3">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">School Name</label>
-                                            <p id="school-name" class="text-gray-900 font-medium">-</p>
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-info-circle text-blue-600"></i>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Email Address</label>
-                                            <p id="school-email" class="text-gray-900">-</p>
+                                        <h3 class="text-lg font-semibold text-gray-800">Basic Information</h3>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="border-l-4 border-blue-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">School Name</label>
+                                            <p id="school-name" class="text-gray-900 font-semibold text-lg">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Phone Number</label>
-                                            <p id="school-phone" class="text-gray-900">-</p>
+                                        <div class="border-l-4 border-green-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                                            <p id="school-email" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Status</label>
-                                            <span id="school-status" class="inline-flex px-2 py-1 text-xs font-semibold rounded-full">-</span>
+                                        <div class="border-l-4 border-purple-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                                            <p id="school-phone" class="text-gray-900 font-medium">-</p>
+                                        </div>
+                                        <div class="border-l-4 border-yellow-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
+                                            <span id="school-status" class="inline-flex px-3 py-1 text-sm font-semibold rounded-full">-</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Additional Details</h3>
-                                    <div class="space-y-3">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Plan ID</label>
-                                            <p id="school-plan" class="text-gray-900">-</p>
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-clipboard-list text-indigo-600"></i>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Registration Date</label>
-                                            <p id="school-created" class="text-gray-900">-</p>
+                                        <h3 class="text-lg font-semibold text-gray-800">Additional Details</h3>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="border-l-4 border-indigo-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Subscription Plan</label>
+                                            <p id="school-plan" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Last Updated</label>
-                                            <p id="school-updated" class="text-gray-900">-</p>
+                                        <div class="border-l-4 border-green-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Registration Date</label>
+                                            <p id="school-created" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div id="rejection-reason-container" class="hidden">
-                                            <label class="block text-sm font-medium text-gray-600">Rejection Reason</label>
-                                            <p id="school-rejection-reason" class="text-red-600">-</p>
+                                        <div class="border-l-4 border-blue-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Last Updated</label>
+                                            <p id="school-updated" class="text-gray-900 font-medium">-</p>
+                                        </div>
+                                        <div id="rejection-reason-container" class="hidden border-l-4 border-red-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Rejection Reason</label>
+                                            <div class="bg-red-50 p-3 rounded-lg">
+                                                <p id="school-rejection-reason" class="text-red-700 font-medium">-</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Address -->
-                            <div class="bg-gray-50 p-4 rounded-lg mb-6">
-                                <h3 class="text-lg font-semibold text-gray-800 mb-3">Address</h3>
-                                <p id="school-address" class="text-gray-900">-</p>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 mb-6">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-map-marker-alt text-orange-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-800">Address Information</h3>
+                                </div>
+                                <div class="border-l-4 border-orange-500 pl-4">
+                                    <label class="block text-sm font-medium text-gray-500 mb-2">Complete Address</label>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p id="school-address" class="text-gray-900 font-medium leading-relaxed">-</p>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Action Buttons -->
-                            <div id="school-actions" class="flex justify-center space-x-3 pt-4 border-t">
+                            <div id="school-actions" class="flex justify-center space-x-4 pt-6 border-t border-gray-200">
                                 <button id="approve-school-btn" onclick="approveSchoolFromModal()"
-                                        class="hidden px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-300">
+                                        class="hidden px-8 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
                                     <i class="fas fa-check mr-2"></i>Approve School
                                 </button>
                                 <button id="reject-school-btn" onclick="rejectSchoolFromModal()"
-                                        class="hidden px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300">
+                                        class="hidden px-8 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
                                     <i class="fas fa-times mr-2"></i>Reject School
                                 </button>
                                 <button onclick="closeViewSchoolModal()"
-                                        class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                                    Close
+                                        class="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                                    <i class="fas fa-times mr-2"></i>Close
                                 </button>
                             </div>
                         </div>
 
                         <!-- Error State -->
-                        <div id="schoolDetailsError" class="hidden text-center py-8">
-                            <i class="fas fa-exclamation-triangle text-2xl text-red-600 mb-4"></i>
-                            <p class="text-red-600">Failed to load school details. Please try again.</p>
-                            <button onclick="closeViewSchoolModal()"
-                                    class="mt-4 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
-                                Close
-                            </button>
+                        <div id="schoolDetailsError" class="hidden text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                                <i class="fas fa-exclamation-triangle text-2xl text-red-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Unable to Load School Details</h3>
+                            <p class="text-gray-600 mb-6">We encountered an error while fetching the school information. Please try again.</p>
+                            <div class="space-x-3">
+                                <button onclick="fetchSchoolDetails(currentSchoolId)"
+                                        class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                                    <i class="fas fa-redo mr-2"></i>Try Again
+                                </button>
+                                <button onclick="closeViewSchoolModal()"
+                                        class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                    <i class="fas fa-times mr-2"></i>Close
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1582,56 +1625,37 @@
     document.getElementById('closeViewSchoolModal')?.addEventListener('click', closeViewSchoolModal);
 
     function fetchSchoolDetails(schoolId) {
-        // Since we don't have a specific endpoint, we'll get the data from the current table
-        // or we can create a new endpoint. For now, let's simulate fetching from existing data
+        // Show loading state
+        document.getElementById('schoolDetailsLoading').classList.remove('hidden');
+        document.getElementById('schoolDetailsContent').classList.add('hidden');
+        document.getElementById('schoolDetailsError').classList.add('hidden');
 
-        // Try to get school data from the current table
-        const schoolRows = document.querySelectorAll('#schools-tbody tr');
-        let schoolData = null;
-
-        schoolRows.forEach(row => {
-            const viewButton = row.querySelector(`button[onclick*="${schoolId}"]`);
-            if (viewButton) {
-                const cells = row.cells;
-                if (cells.length >= 6) {
-                    schoolData = {
-                        id: schoolId,
-                        name: cells[0].textContent.trim(),
-                        email: cells[1].textContent.trim(),
-                        phone: cells[2].textContent.trim(),
-                        address: cells[3].textContent.trim(),
-                        status: cells[4].querySelector('span')?.textContent.trim() || 'Unknown',
-                        created_at: cells[5].textContent.trim(),
-                        plan_id: 'N/A', // We don't have this in the table
-                        updated_at: 'N/A' // We don't have this in the table
-                    };
-                }
+        // Fetch school details from the dedicated endpoint
+        fetch(`/superadmin/getSchoolDetails/${schoolId}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
             }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success && data.school) {
+                displaySchoolDetails(data.school);
+            } else {
+                console.error('API Error:', data.message);
+                showSchoolDetailsError();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching school details:', error);
+            showSchoolDetailsError();
         });
-
-        if (schoolData) {
-            displaySchoolDetails(schoolData);
-        } else {
-            // Fallback: try to fetch from server
-            fetch(`/admin/schools/all`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const school = data.schools.find(s => s.id == schoolId);
-                        if (school) {
-                            displaySchoolDetails(school);
-                        } else {
-                            showSchoolDetailsError();
-                        }
-                    } else {
-                        showSchoolDetailsError();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching school details:', error);
-                    showSchoolDetailsError();
-                });
-        }
     }
 
     function displaySchoolDetails(school) {
@@ -1640,24 +1664,29 @@
         document.getElementById('schoolDetailsContent').classList.remove('hidden');
         document.getElementById('schoolDetailsError').classList.add('hidden');
 
-        // Populate school details
-        document.getElementById('school-name').textContent = school.name || 'N/A';
-        document.getElementById('school-email').textContent = school.email || 'N/A';
-        document.getElementById('school-phone').textContent = school.phone || 'N/A';
-        document.getElementById('school-address').textContent = school.address || 'N/A';
-        document.getElementById('school-plan').textContent = getPlanName(school.plan_id) || 'N/A';
-        document.getElementById('school-created').textContent = formatDate(school.created_at) || 'N/A';
-        document.getElementById('school-updated').textContent = formatDate(school.updated_at) || 'N/A';
+        // Populate school details with enhanced data handling
+        document.getElementById('school-name').textContent = school.name || 'Not Available';
+        document.getElementById('school-email').textContent = school.email || 'Not Available';
+        document.getElementById('school-phone').textContent = school.phone || 'Not Available';
+        document.getElementById('school-address').textContent = school.address || 'Not Available';
 
-        // Set status badge
+        // Handle plan information
+        const planText = getPlanName(school.plan_id);
+        document.getElementById('school-plan').textContent = planText;
+
+        // Format and display dates
+        document.getElementById('school-created').textContent = formatDate(school.created_at);
+        document.getElementById('school-updated').textContent = formatDate(school.updated_at);
+
+        // Set status badge with enhanced styling
         const statusElement = document.getElementById('school-status');
-        const statusBadge = getStatusBadge(school.status);
+        const statusBadge = getEnhancedStatusBadge(school.status);
         statusElement.outerHTML = '<span id="school-status">' + statusBadge + '</span>';
 
-        // Show/hide rejection reason
+        // Show/hide rejection reason with enhanced styling
         const rejectionContainer = document.getElementById('rejection-reason-container');
         const rejectionReason = document.getElementById('school-rejection-reason');
-        if (school.rejection_reason) {
+        if (school.rejection_reason && school.rejection_reason.trim() !== '') {
             rejectionReason.textContent = school.rejection_reason;
             rejectionContainer.classList.remove('hidden');
         } else {
@@ -1686,25 +1715,37 @@
     function getPlanName(planId) {
         const plans = {
             '1': 'Free Trial (30 days)',
-            '2': 'Professional ($49/month)',
-            '3': 'Enterprise ($99/month)'
+            '2': 'Professional (₹2,999/month)'
         };
-        return plans[planId] || `Plan ${planId}`;
+        return plans[planId] || (planId ? `Plan ${planId}` : 'Not Assigned');
     }
 
     function formatDate(dateString) {
-        if (!dateString || dateString === 'N/A') return 'N/A';
+        if (!dateString || dateString === 'N/A' || dateString === null) return 'Not Available';
         try {
-            return new Date(dateString).toLocaleDateString('en-US', {
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return 'Invalid Date';
+
+            return date.toLocaleDateString('en-IN', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
                 hour: '2-digit',
-                minute: '2-digit'
+                minute: '2-digit',
+                hour12: true
             });
         } catch (e) {
-            return dateString;
+            return 'Invalid Date';
         }
+    }
+
+    function getEnhancedStatusBadge(status) {
+        const badges = {
+            'active': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800 border border-green-200"><i class="fas fa-check-circle mr-1"></i>Active</span>',
+            'inactive': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200"><i class="fas fa-clock mr-1"></i>Pending Approval</span>',
+            'rejected': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800 border border-red-200"><i class="fas fa-times-circle mr-1"></i>Rejected</span>'
+        };
+        return badges[status] || '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-question-circle mr-1"></i>Unknown</span>';
     }
 
     function approveSchoolFromModal() {

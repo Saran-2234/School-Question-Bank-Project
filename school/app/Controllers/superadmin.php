@@ -81,5 +81,28 @@ public function viewSchoolDetails($id)
     return view('superadmin/view_school', ['school' => $school]);
 }
 
+public function getSchoolDetails($id)
+{
+    if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'Access denied'
+        ]);
+    }
+
+    $school = $this->schoolModel->find($id);
+
+    if (!$school) {
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'School not found'
+        ]);
+    }
+
+    return $this->response->setJSON([
+        'success' => true,
+        'school' => $school
+    ]);
+}
 
 }

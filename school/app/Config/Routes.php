@@ -67,6 +67,7 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('approve/(:num)', 'SuperAdmin::approveSchool/$1');
     $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
     $routes->get('school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
+    $routes->get('getSchoolDetails/(:num)', 'SuperAdmin::getSchoolDetails/$1');
 });
 
 // ✅ School status views

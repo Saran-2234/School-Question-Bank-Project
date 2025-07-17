@@ -48,15 +48,226 @@ class SuperAdmin extends BaseController
                                        ->where('users.is_deleted', 0)
                                        ->countAllResults();
 
+        // Get dynamic statistics
+        $totalQuestions = $this->getTotalQuestions();
+        $monthlyRevenue = $this->getMonthlyRevenue();
+        $revenueGrowth = $this->getRevenueGrowth();
+
+        // Get notification count
+        $notificationCount = $this->getNotificationCount();
+
         $data = [
             'schools' => $this->schoolModel->findAll(),
             'pendingSchools' => $this->schoolModel->where('status', 'inactive')->findAll(),
             'totalUsers' => $totalUsers,
             'schoolAdmins' => $schoolAdmins,
-            'staffMembers' => $staffMembers
+            'staffMembers' => $staffMembers,
+            'totalQuestions' => $totalQuestions,
+            'monthlyRevenue' => $monthlyRevenue,
+            'revenueGrowth' => $revenueGrowth,
+            'notificationCount' => $notificationCount
         ];
 
         return view('superadmin/dashboard', $data);
+    }
+
+    /**
+     * Schools management page
+     */
+    public function schools()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return redirect()->to('/login/superadmin')->with('error', 'Please login first.');
+        }
+
+        $data = [
+            'schools' => $this->schoolModel->orderBy('created_at', 'DESC')->findAll(),
+            'pendingSchools' => $this->schoolModel->where('status', 'inactive')->findAll(),
+            'activeSchools' => $this->schoolModel->where('status', 'active')->findAll(),
+            'rejectedSchools' => $this->schoolModel->where('status', 'rejected')->findAll()
+        ];
+
+        return view('superadmin/schools', $data);
+    }
+
+    /**
+     * Get total questions count from database
+     */
+    private function getTotalQuestions()
+    {
+        $questionModel = new \App\Models\QuestionModel();
+        return $questionModel->where('deleted_at', null)->countAllResults();
+    }
+
+    /**
+     * Get current month revenue
+     */
+    private function getMonthlyRevenue()
+    {
+        $paymentModel = new \App\Models\PaymentLogModel();
+        $currentMonth = date('Y-m');
+
+        $result = $paymentModel->select('SUM(amount) as total')
+                              ->where('status', 'completed')
+                              ->where('DATE_FORMAT(processed_at, "%Y-%m")', $currentMonth)
+                              ->first();
+
+        return $result['total'] ?? 0;
+    }
+
+    /**
+     * Get revenue growth percentage compared to last month
+     */
+    private function getRevenueGrowth()
+    {
+        $paymentModel = new \App\Models\PaymentLogModel();
+        $currentMonth = date('Y-m');
+        $lastMonth = date('Y-m', strtotime('-1 month'));
+
+        // Current month revenue
+        $currentRevenue = $paymentModel->select('SUM(amount) as total')
+                                     ->where('status', 'completed')
+                                     ->where('DATE_FORMAT(processed_at, "%Y-%m")', $currentMonth)
+                                     ->first();
+
+        // Last month revenue
+        $lastRevenue = $paymentModel->select('SUM(amount) as total')
+                                  ->where('status', 'completed')
+                                  ->where('DATE_FORMAT(processed_at, "%Y-%m")', $lastMonth)
+                                  ->first();
+
+        $current = $currentRevenue['total'] ?? 0;
+        $last = $lastRevenue['total'] ?? 0;
+
+        if ($last == 0) {
+            return $current > 0 ? 100 : 0;
+        }
+
+        return round((($current - $last) / $last) * 100, 1);
+    }
+
+    /**
+     * Get notification count for SuperAdmin
+     */
+    private function getNotificationCount()
+    {
+        $count = 0;
+
+        // Count pending school approvals
+        $pendingSchools = $this->schoolModel->where('status', 'inactive')->countAllResults();
+        $count += $pendingSchools;
+
+        // Count recent critical activities (last 24 hours)
+        $criticalLogs = $this->superAdminLogModel
+                           ->where('severity', 'critical')
+                           ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                           ->countAllResults();
+        $count += $criticalLogs;
+
+        // Count high severity activities (last 24 hours)
+        $highSeverityLogs = $this->superAdminLogModel
+                               ->where('severity', 'high')
+                               ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                               ->countAllResults();
+        $count += $highSeverityLogs;
+
+        return $count;
+    }
+
+    /**
+     * Get notifications for SuperAdmin
+     */
+    public function getNotifications()
+    {
+        try {
+            $notifications = [];
+
+            // Get pending school approvals
+            $pendingSchools = $this->schoolModel->where('status', 'inactive')
+                                               ->orderBy('created_at', 'DESC')
+                                               ->findAll();
+
+            foreach ($pendingSchools as $school) {
+                $notifications[] = [
+                    'id' => 'school_' . $school['id'],
+                    'type' => 'school_approval',
+                    'title' => 'School Approval Pending',
+                    'message' => $school['name'] . ' is waiting for approval',
+                    'time' => $school['created_at'],
+                    'icon' => 'fas fa-school',
+                    'color' => 'orange',
+                    'priority' => 'high',
+                    'action_url' => '/superadmin/schools',
+                    'section' => 'schools'
+                ];
+            }
+
+            // Get recent critical activities
+            $criticalLogs = $this->superAdminLogModel
+                               ->where('severity', 'critical')
+                               ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                               ->orderBy('created_at', 'DESC')
+                               ->limit(5)
+                               ->findAll();
+
+            foreach ($criticalLogs as $log) {
+                $notifications[] = [
+                    'id' => 'critical_' . $log['id'],
+                    'type' => 'critical_alert',
+                    'title' => 'Critical System Alert',
+                    'message' => $log['description'] ?: $this->formatLogDescription($log),
+                    'time' => $log['created_at'],
+                    'icon' => 'fas fa-exclamation-triangle',
+                    'color' => 'red',
+                    'priority' => 'critical',
+                    'action_url' => '#audit',
+                    'section' => 'audit'
+                ];
+            }
+
+            // Get high severity activities
+            $highSeverityLogs = $this->superAdminLogModel
+                                   ->where('severity', 'high')
+                                   ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                                   ->orderBy('created_at', 'DESC')
+                                   ->limit(3)
+                                   ->findAll();
+
+            foreach ($highSeverityLogs as $log) {
+                $notifications[] = [
+                    'id' => 'high_' . $log['id'],
+                    'type' => 'high_alert',
+                    'title' => 'High Priority Alert',
+                    'message' => $log['description'] ?: $this->formatLogDescription($log),
+                    'time' => $log['created_at'],
+                    'icon' => 'fas fa-exclamation-circle',
+                    'color' => 'yellow',
+                    'priority' => 'high',
+                    'section' => 'audit'
+                ];
+            }
+
+            // Sort by time (most recent first)
+            usort($notifications, function($a, $b) {
+                return strtotime($b['time']) - strtotime($a['time']);
+            });
+
+            // Limit to 10 most recent notifications
+            $notifications = array_slice($notifications, 0, 10);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'notifications' => $notifications,
+                'count' => count($notifications)
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to get notifications: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON([
+                'success' => false,
+                'message' => 'Failed to load notifications'
+            ]);
+        }
     }
 
     // In app/Controllers/SuperAdmin.php
@@ -609,6 +820,171 @@ public function viewSchoolDetails($id)
                 'message' => 'Failed to fetch filter options: ' . $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * Get recent activities for SuperAdmin dashboard
+     */
+    public function getRecentActivities()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        try {
+            // Get recent super admin logs
+            $recentLogs = $this->superAdminLogModel->getRecentSuperAdminLogs(10);
+
+            // Get recent school registrations
+            $recentSchools = $this->schoolModel->select('id, name, created_at, status')
+                                              ->orderBy('created_at', 'DESC')
+                                              ->limit(5)
+                                              ->findAll();
+
+            // Get recent user registrations
+            $recentUsers = $this->userModel->select('users.id, users.name, users.email, users.created_at, schools.name as school_name')
+                                          ->join('schools', 'schools.id = users.school_id', 'left')
+                                          ->where('users.is_deleted', 0)
+                                          ->orderBy('users.created_at', 'DESC')
+                                          ->limit(5)
+                                          ->findAll();
+
+            $activities = [];
+
+            // Process super admin logs
+            foreach ($recentLogs as $log) {
+                $activities[] = [
+                    'type' => 'admin_action',
+                    'title' => $this->formatLogTitle($log['action']),
+                    'description' => $log['description'] ?: $this->formatLogDescription($log),
+                    'time' => $log['created_at'],
+                    'icon' => $this->getLogIcon($log['action']),
+                    'color' => $this->getLogColor($log['severity']),
+                    'severity' => $log['severity']
+                ];
+            }
+
+            // Process recent schools
+            foreach ($recentSchools as $school) {
+                $activities[] = [
+                    'type' => 'school',
+                    'title' => 'New school registered',
+                    'description' => $school['name'] . ' joined the platform',
+                    'time' => $school['created_at'],
+                    'icon' => 'fas fa-school',
+                    'color' => 'blue',
+                    'severity' => 'medium'
+                ];
+            }
+
+            // Process recent users
+            foreach ($recentUsers as $user) {
+                $activities[] = [
+                    'type' => 'user',
+                    'title' => 'New user registered',
+                    'description' => $user['name'] . ' joined ' . ($user['school_name'] ?: 'the platform'),
+                    'time' => $user['created_at'],
+                    'icon' => 'fas fa-user-plus',
+                    'color' => 'green',
+                    'severity' => 'low'
+                ];
+            }
+
+            // Sort activities by time (most recent first)
+            usort($activities, function($a, $b) {
+                return strtotime($b['time']) - strtotime($a['time']);
+            });
+
+            // Limit to 15 most recent activities
+            $activities = array_slice($activities, 0, 15);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'activities' => $activities
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to fetch recent activities: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Format log title based on action
+     */
+    private function formatLogTitle($action)
+    {
+        $titles = [
+            'school_created' => 'School Created',
+            'school_updated' => 'School Updated',
+            'school_deleted' => 'School Deleted',
+            'user_created' => 'User Created',
+            'user_updated' => 'User Updated',
+            'user_deleted' => 'User Deleted',
+            'subscription_updated' => 'Subscription Updated',
+            'system_settings_updated' => 'System Settings Updated',
+            'login' => 'Admin Login',
+            'logout' => 'Admin Logout'
+        ];
+
+        return $titles[$action] ?? ucwords(str_replace('_', ' ', $action));
+    }
+
+    /**
+     * Format log description
+     */
+    private function formatLogDescription($log)
+    {
+        if ($log['target_school_name']) {
+            return 'Action performed on ' . $log['target_school_name'];
+        } elseif ($log['target_user_name']) {
+            return 'Action performed on user ' . $log['target_user_name'];
+        } elseif ($log['admin_name']) {
+            return 'Action performed by ' . $log['admin_name'];
+        }
+
+        return 'System action performed';
+    }
+
+    /**
+     * Get icon for log action
+     */
+    private function getLogIcon($action)
+    {
+        $icons = [
+            'school_created' => 'fas fa-school',
+            'school_updated' => 'fas fa-edit',
+            'school_deleted' => 'fas fa-trash',
+            'user_created' => 'fas fa-user-plus',
+            'user_updated' => 'fas fa-user-edit',
+            'user_deleted' => 'fas fa-user-minus',
+            'subscription_updated' => 'fas fa-credit-card',
+            'system_settings_updated' => 'fas fa-cogs',
+            'login' => 'fas fa-sign-in-alt',
+            'logout' => 'fas fa-sign-out-alt'
+        ];
+
+        return $icons[$action] ?? 'fas fa-info-circle';
+    }
+
+    /**
+     * Get color for log severity
+     */
+    private function getLogColor($severity)
+    {
+        $colors = [
+            'low' => 'green',
+            'medium' => 'blue',
+            'high' => 'yellow',
+            'critical' => 'red'
+        ];
+
+        return $colors[$severity] ?? 'gray';
     }
 
 

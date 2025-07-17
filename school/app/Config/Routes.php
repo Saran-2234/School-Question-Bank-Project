@@ -78,6 +78,10 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->get('getSuperAdminLogs', 'SuperAdmin::getSuperAdminLogs');
     $routes->get('exportAuditLogs', 'SuperAdmin::exportAuditLogs');
     $routes->get('getAuditFilterOptions', 'SuperAdmin::getAuditFilterOptions');
+
+    // Dashboard Activity Routes
+    $routes->get('getRecentActivities', 'SuperAdmin::getRecentActivities');
+    $routes->get('getNotifications', 'SuperAdmin::getNotifications');
 });
 
 // ✅ School status views

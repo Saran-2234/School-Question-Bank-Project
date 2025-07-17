@@ -119,6 +119,538 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Test session status
+     */
+    public function testSession()
+    {
+        return $this->response->setJSON([
+            'logged_in' => session()->get('logged_in'),
+            'role' => session()->get('role'),
+            'school_id' => session()->get('school_id'),
+            'user_id' => session()->get('user_id'),
+            'session_data' => session()->get()
+        ]);
+    }
+
+    /**
+     * Create a new question paper (AJAX)
+     */
+    public function createQuestionPaper()
+    {
+        // Debug session first
+        log_message('debug', 'Session data in createQuestionPaper: ' . json_encode([
+            'logged_in' => session()->get('logged_in'),
+            'role' => session()->get('role'),
+            'school_id' => session()->get('school_id')
+        ]));
+
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+        $userId = session()->get('user_id');
+
+        // Handle school admin case - they don't have user_id in session
+        if (!$userId && session()->get('role') === 'schooladmin') {
+            $email = session()->get('email');
+            log_message('debug', 'School admin creating question paper - email: ' . $email);
+
+            // Try to find existing user record for this school admin
+            $db = \Config\Database::connect();
+            $existingUser = $db->table('users')
+                              ->where('email', $email)
+                              ->where('school_id', $schoolId)
+                              ->get()
+                              ->getRowArray();
+
+            if ($existingUser) {
+                $userId = $existingUser['id'];
+                log_message('debug', 'Found existing user record with ID: ' . $userId);
+            } else {
+                log_message('debug', 'Creating new user record for school admin');
+                // Create a user record for the school admin
+                $userData = [
+                    'school_id' => $schoolId,
+                    'name' => session()->get('school_name') . ' Admin',
+                    'email' => $email,
+                    'password' => '', // Empty password since they login via school admin
+                    'status' => 'active',
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+
+                $userId = $db->table('users')->insert($userData);
+                log_message('debug', 'Created user record with ID: ' . $userId);
+
+                if (!$userId) {
+                    log_message('error', 'Failed to create user record for school admin');
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Failed to create user record for school admin'
+                    ]);
+                }
+            }
+        }
+
+        log_message('debug', 'Final userId for question paper creation: ' . $userId);
+
+        // Get POST data
+        $title = $this->request->getPost('title');
+        $standard = $this->request->getPost('standard');
+        $subject = $this->request->getPost('subject');
+        $duration = $this->request->getPost('duration');
+        $totalMarks = $this->request->getPost('totalMarks') ?: $this->request->getPost('total_marks');
+        $selectedQuestions = $this->request->getPost('selectedQuestions') ?: $this->request->getPost('selected_questions'); // JSON string
+        $status = $this->request->getPost('status') ?: 'draft';
+        $academicYear = $this->request->getPost('academicYear');
+        $examType = $this->request->getPost('examType');
+        $examDate = $this->request->getPost('examDate');
+        $instructions = $this->request->getPost('instructions');
+
+        // Debug request parameters
+        log_message('debug', 'Create question paper parameters: ' . json_encode([
+            'title' => $title,
+            'standard' => $standard,
+            'subject' => $subject,
+            'duration' => $duration,
+            'total_marks' => $totalMarks,
+            'status' => $status,
+            'selected_questions_count' => is_string($selectedQuestions) ? count(json_decode($selectedQuestions, true)) : 0
+        ]));
+
+        // Validate required fields
+        if (!$title || !$standard || !$subject || !$selectedQuestions) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Title, standard, subject, and selected questions are required'
+            ]);
+        }
+
+        // Parse selected questions
+        $questionsData = json_decode($selectedQuestions, true);
+        if (!$questionsData || !is_array($questionsData)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid questions data format'
+            ]);
+        }
+
+        // Final validation before database insert
+        if (!$userId) {
+            log_message('error', 'userId is still null after user handling logic - using default');
+            // For now, use a default user ID to test functionality
+            $userId = 1; // Temporary fix
+        }
+
+        try {
+            $db = \Config\Database::connect();
+            $db->transStart();
+
+            // Insert question paper
+            $paperData = [
+                'school_id' => $schoolId,
+                'title' => $title,
+                'standard' => $standard,
+                'subject' => $subject,
+                'duration' => $duration ?: 3.0,
+                'total_marks' => $totalMarks ?: 100,
+                'status' => $status,
+                'academic_year' => $academicYear,
+                'exam_type' => $examType,
+                'exam_date' => $examDate,
+                'instructions' => $instructions,
+                'created_by' => $userId,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            log_message('debug', 'About to insert question paper with userId: ' . $userId);
+
+            $insertResult = $db->table('question_papers')->insert($paperData);
+            if (!$insertResult) {
+                throw new \Exception('Failed to create question paper');
+            }
+
+            $paperId = $db->insertID();
+            log_message('debug', 'Question paper created with ID: ' . $paperId);
+
+            // Insert paper questions
+            log_message('debug', 'Inserting questions for paper ID: ' . $paperId);
+            log_message('debug', 'Questions data: ' . json_encode($questionsData));
+
+            foreach ($questionsData as $index => $questionData) {
+                $paperQuestionData = [
+                    'paper_id' => $paperId,
+                    'question_id' => $questionData['question_id'],
+                    'question_order' => $index + 1,
+                    'marks' => $questionData['marks'] ?: 1,
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+
+                log_message('debug', 'Inserting paper question: ' . json_encode($paperQuestionData));
+                $insertResult = $db->table('paper_questions')->insert($paperQuestionData);
+                log_message('debug', 'Insert result: ' . ($insertResult ? 'success' : 'failed'));
+            }
+
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                throw new \Exception('Transaction failed');
+            }
+
+            log_message('debug', 'Question paper created successfully with ID: ' . $paperId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper created successfully!',
+                'paper_id' => $paperId,
+                'data' => [
+                    'id' => $paperId,
+                    'title' => $title,
+                    'subject' => $subject,
+                    'standard' => $standard,
+                    'total_marks' => $totalMarks,
+                    'questions_count' => count($questionsData),
+                    'status' => $status
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error creating question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error creating question paper: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get created question papers (AJAX)
+     */
+    public function getQuestionPapers()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+        $status = $this->request->getGet('status'); // Optional filter
+        $limit = $this->request->getGet('limit') ?: 10;
+        $offset = $this->request->getGet('offset') ?: 0;
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Build query for question papers
+            $builder = $db->table('question_papers qp')
+                         ->select('qp.*, u.name as created_by_name, COUNT(pq.id) as questions_count')
+                         ->join('users u', 'u.id = qp.created_by', 'left')
+                         ->join('paper_questions pq', 'pq.paper_id = qp.id', 'left')
+                         ->where('qp.school_id', $schoolId)
+                         ->groupBy('qp.id');
+
+            // Apply status filter if provided
+            if ($status) {
+                $builder->where('qp.status', $status);
+            }
+
+            // Get total count for pagination
+            $totalBuilder = clone $builder;
+            $total = $totalBuilder->countAllResults(false);
+
+            // Get papers with pagination
+            $papers = $builder->orderBy('qp.created_at', 'DESC')
+                            ->limit($limit, $offset)
+                            ->get()
+                            ->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $papers,
+                'pagination' => [
+                    'total' => $total,
+                    'limit' => $limit,
+                    'offset' => $offset,
+                    'has_more' => ($offset + $limit) < $total
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching question papers: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching question papers: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get a specific question paper with its questions (AJAX)
+     */
+    public function getQuestionPaper($paperId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper details
+            $paper = $db->table('question_papers qp')
+                       ->select('qp.*, u.name as created_by_name')
+                       ->join('users u', 'u.id = qp.created_by', 'left')
+                       ->where('qp.id', $paperId)
+                       ->where('qp.school_id', $schoolId)
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Get questions for this paper
+            log_message('debug', 'Fetching questions for paper ID: ' . $paperId);
+
+            // First check if paper_questions exist
+            $paperQuestionsCount = $db->table('paper_questions')
+                                     ->where('paper_id', $paperId)
+                                     ->countAllResults();
+            log_message('debug', 'Paper questions count: ' . $paperQuestionsCount);
+
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.answer, q.question_type, q.difficulty, q.chapter, q.chapter_name, q.topic_name')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
+                           ->where('pq.paper_id', $paperId)
+                           ->orderBy('pq.question_order', 'ASC')
+                           ->get()
+                           ->getResultArray();
+
+            log_message('debug', 'Questions retrieved: ' . json_encode($questions));
+
+            $paper['questions'] = $questions;
+            $paper['questions_count'] = count($questions);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $paper
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching question paper: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Delete question paper
+     */
+    public function deleteQuestionPaper($paperId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+
+        if (!$paperId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Question paper ID is required'
+            ]);
+        }
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Verify question paper belongs to this school
+            $paper = $db->table('question_papers')
+                       ->where('id', $paperId)
+                       ->where('school_id', $schoolId)
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found or access denied'
+                ]);
+            }
+
+            // Only allow deletion of draft papers
+            if ($paper['status'] !== 'draft') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Only draft question papers can be deleted'
+                ]);
+            }
+
+            $db->transStart();
+
+            // Delete paper questions first (foreign key constraint)
+            $db->table('paper_questions')->where('paper_id', $paperId)->delete();
+
+            // Delete question paper
+            $db->table('question_papers')->where('id', $paperId)->delete();
+
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                throw new \Exception('Transaction failed');
+            }
+
+            log_message('debug', 'Question paper deleted successfully: ' . $paperId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper deleted successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error deleting question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to delete question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Get approved questions for question paper creation (AJAX)
+     */
+    public function getApprovedQuestions()
+    {
+        // Debug session and request parameters
+        log_message('debug', 'Session data in getApprovedQuestions: ' . json_encode([
+            'logged_in' => session()->get('logged_in'),
+            'role' => session()->get('role'),
+            'school_id' => session()->get('school_id')
+        ]));
+
+
+
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+        $subject = $this->request->getGet('subject');
+        $standard = $this->request->getGet('standard');
+        $questionType = $this->request->getGet('question_type');
+        $difficulty = $this->request->getGet('difficulty');
+        $marks = $this->request->getGet('marks');
+
+        // Debug request parameters
+        log_message('debug', 'Request parameters: ' . json_encode([
+            'subject' => $subject,
+            'standard' => $standard,
+            'question_type' => $questionType,
+            'difficulty' => $difficulty,
+            'marks' => $marks
+        ]));
+
+        if (!$subject) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Subject is required'
+            ]);
+        }
+
+        try {
+            log_message('debug', 'NEW CODE EXECUTING - Using database query builder');
+            $db = \Config\Database::connect();
+
+            // Build query for approved questions using query builder
+            $builder = $db->table('questions')
+                         ->select('questions.*, users.name as staff_name')
+                         ->join('users', 'users.id = questions.staff_id', 'left')
+                         ->where('questions.school_id', $schoolId)
+                         ->where('questions.status', 'approved');
+
+            // Apply subject filter if provided
+            if ($subject) {
+                $builder->where('questions.subject', $subject);
+            }
+
+            // Apply filters
+            if ($standard) {
+                $builder->where('questions.standard', $standard);
+            }
+
+            if ($questionType) {
+                $builder->where('questions.question_type', $questionType);
+            }
+
+            if ($difficulty) {
+                $builder->where('questions.difficulty', $difficulty);
+            }
+
+            if ($marks) {
+                $builder->where('questions.marks', $marks);
+            }
+
+            // Debug the SQL query before execution
+            $sql = $builder->getCompiledSelect(false);
+            log_message('debug', 'Generated SQL: ' . $sql);
+
+            $questions = $builder->orderBy('questions.chapter', 'ASC')
+                               ->orderBy('questions.created_at', 'DESC')
+                               ->get()
+                               ->getResultArray();
+
+            // Debug the results
+            log_message('debug', 'Query returned ' . count($questions) . ' questions');
+            if (count($questions) > 0) {
+                log_message('debug', 'First question: ' . json_encode($questions[0]));
+            }
+
+            // Group questions by question type and marks for easier selection
+            $groupedQuestions = [];
+            foreach ($questions as $question) {
+                $key = $question['question_type'] . '_' . $question['marks'];
+                if (!isset($groupedQuestions[$key])) {
+                    $groupedQuestions[$key] = [
+                        'type' => $question['question_type'],
+                        'marks' => $question['marks'],
+                        'questions' => []
+                    ];
+                }
+                $groupedQuestions[$key]['questions'][] = $question;
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'questions' => $questions,
+                'grouped_questions' => $groupedQuestions,
+                'total_count' => count($questions),
+                'filters' => [
+                    'subject' => $subject,
+                    'standard' => $standard,
+                    'question_type' => $questionType,
+                    'difficulty' => $difficulty,
+                    'marks' => $marks
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching approved questions: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching questions: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
      * Helper method to get and set school ID
      */
     private function getSchoolId()
@@ -1318,9 +1850,451 @@ class SchoolAdmin extends BaseController
                 ]);
             }
         } catch (\Exception $e) {
+            log_message('error', 'School profile update error: ' . $e->getMessage());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'An error occurred while updating the profile'
+                'message' => 'An error occurred while updating the profile: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Download question paper as PDF
+     */
+    public function downloadQuestionPaperPDF($paperId = null)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            // If paperId is provided, download existing paper
+            if ($paperId) {
+                // Get paper data using existing method logic
+                $db = \Config\Database::connect();
+                $paper = $db->table('question_papers qp')
+                           ->select('qp.*, u.name as created_by_name')
+                           ->join('users u', 'u.id = qp.created_by', 'left')
+                           ->where('qp.id', $paperId)
+                           ->where('qp.school_id', $schoolId)
+                           ->get()
+                           ->getRowArray();
+
+                if (!$paper) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Question paper not found'
+                    ]);
+                }
+
+                // Get questions for this paper
+                $questions = $db->table('paper_questions pq')
+                               ->select('pq.*, q.question_text, q.difficulty, q.chapter_name, q.marks as original_marks')
+                               ->join('questions q', 'q.id = pq.question_id', 'left')
+                               ->where('pq.paper_id', $paperId)
+                               ->get()
+                               ->getResultArray();
+
+                // Format paper data for PDF generation
+                $paperData = [
+                    'title' => $paper['title'],
+                    'academicYear' => $paper['academic_year'],
+                    'examType' => $paper['exam_type'],
+                    'examDate' => $paper['exam_date'],
+                    'duration' => $paper['duration'],
+                    'totalMarks' => $paper['total_marks'],
+                    'instructions' => $paper['instructions'],
+                    'selectedQuestions' => array_map(function($q) {
+                        return [
+                            'text' => $q['question_text'],
+                            'marks' => $q['marks'] ?: $q['original_marks'],
+                            'difficulty' => $q['difficulty'],
+                            'chapter' => $q['chapter_name'],
+                            'section_name' => $q['section_name'] ?? 'Part I'
+                        ];
+                    }, $questions)
+                ];
+            } else {
+                // Generate PDF from preview data (POST request)
+                $request = $this->request->getJSON(true);
+                if (!$request) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'No data provided for PDF generation'
+                    ]);
+                }
+                $paperData = $request;
+            }
+
+            // Generate PDF HTML
+            $pdfHTML = $this->generateQuestionPaperPDF($paperData, $schoolId);
+
+            // Load DomPDF
+            require_once ROOTPATH . 'vendor/autoload.php';
+
+            $options = new \Dompdf\Options();
+            $options->set('defaultFont', 'Arial');
+            $options->set('isRemoteEnabled', true);
+            $options->set('isHtml5ParserEnabled', true);
+
+            $dompdf = new \Dompdf\Dompdf($options);
+            $dompdf->loadHtml($pdfHTML);
+            $dompdf->setPaper('A4', 'portrait');
+            $dompdf->render();
+
+            // Set headers for PDF download
+            $filename = 'question_paper_' . ($paperData['title'] ?? 'untitled') . '_' . date('Y-m-d') . '.pdf';
+            $filename = preg_replace('/[^a-zA-Z0-9_.-]/', '_', $filename);
+
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+                ->setHeader('Cache-Control', 'no-cache, must-revalidate')
+                ->setBody($dompdf->output());
+
+        } catch (\Exception $e) {
+            log_message('error', 'PDF download error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to generate PDF: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Generate PDF HTML for question paper
+     */
+    private function generateQuestionPaperPDF($paperData, $schoolId)
+    {
+        // Get school information
+        $school = $this->schoolModel->find($schoolId);
+
+        $html = '<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>' . esc($paperData['title'] ?? 'Question Paper') . '</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; line-height: 1.6; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+        .school-info { margin-bottom: 15px; }
+        .school-name { font-size: 18px; font-weight: bold; color: #333; }
+        .school-address { font-size: 12px; color: #666; }
+        .paper-title { font-size: 24px; font-weight: bold; margin: 15px 0; }
+        .paper-details { font-size: 14px; color: #555; }
+        .instructions { margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #007cba; }
+        .instructions h3 { margin-top: 0; color: #333; }
+        .section { margin: 25px 0; page-break-inside: avoid; }
+        .section-header { background: #f0f0f0; padding: 10px; border-left: 4px solid #007cba; margin-bottom: 15px; }
+        .section-title { font-size: 16px; font-weight: bold; margin: 0; }
+        .section-info { font-size: 12px; color: #666; margin: 5px 0 0 0; }
+        .question { margin: 15px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .question-number { font-weight: bold; color: #007cba; }
+        .question-text { margin: 5px 0; }
+        .question-marks { float: right; background: #007cba; color: white; padding: 2px 8px; border-radius: 3px; font-size: 12px; }
+        .question-meta { font-size: 11px; color: #888; margin-top: 5px; }
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>';
+
+        // Header
+        $html .= '<div class="header">
+            <div class="school-info">
+                <div class="school-name">' . esc($school['name'] ?? 'School Name') . '</div>
+                <div class="school-address">' . esc($school['address'] ?? '') . '</div>
+            </div>
+            <div class="paper-title">' . esc($paperData['title'] ?? 'Question Paper') . '</div>
+            <div class="paper-details">
+                <strong>Academic Year:</strong> ' . esc($paperData['academicYear'] ?? 'Not specified') . ' |
+                <strong>Exam Type:</strong> ' . esc($paperData['examType'] ?? 'Not specified') . ' |
+                <strong>Date:</strong> ' . esc($paperData['examDate'] ?? 'Not specified') . '<br>
+                <strong>Duration:</strong> ' . esc($paperData['duration'] ?? '3') . ' Hours |
+                <strong>Maximum Marks:</strong> ' . esc($paperData['totalMarks'] ?? '100') . '
+            </div>
+        </div>';
+
+        // Instructions
+        if (!empty($paperData['instructions'])) {
+            $html .= '<div class="instructions">
+                <h3>Instructions to Students:</h3>
+                <pre>' . esc($paperData['instructions']) . '</pre>
+            </div>';
+        }
+
+        // Sections and Questions
+        if (!empty($paperData['selectedQuestions'])) {
+            // Group questions by section
+            $questionsBySection = [];
+            foreach ($paperData['selectedQuestions'] as $question) {
+                $sectionName = $question['section_name'] ?? 'Unknown Section';
+                if (!isset($questionsBySection[$sectionName])) {
+                    $questionsBySection[$sectionName] = [];
+                }
+                $questionsBySection[$sectionName][] = $question;
+            }
+
+            foreach ($questionsBySection as $sectionName => $questions) {
+                $sectionMarks = array_sum(array_column($questions, 'marks'));
+
+                $html .= '<div class="section">
+                    <div class="section-header">
+                        <div class="section-title">' . esc($sectionName) . '</div>
+                        <div class="section-info">' . count($questions) . ' Questions | ' . $sectionMarks . ' Marks</div>
+                    </div>';
+
+                foreach ($questions as $index => $question) {
+                    $html .= '<div class="question">
+                        <div class="question-marks">' . esc($question['marks']) . ' Mark' . ($question['marks'] > 1 ? 's' : '') . '</div>
+                        <div class="question-number">' . ($index + 1) . '.</div>
+                        <div class="question-text">' . esc($question['text'] ?? $question['question_text'] ?? '') . '</div>';
+
+                    if (!empty($question['difficulty']) || !empty($question['chapter'])) {
+                        $html .= '<div class="question-meta">';
+                        if (!empty($question['difficulty'])) {
+                            $html .= 'Difficulty: ' . esc($question['difficulty']) . ' ';
+                        }
+                        if (!empty($question['chapter'])) {
+                            $html .= '| Chapter: ' . esc($question['chapter']);
+                        }
+                        $html .= '</div>';
+                    }
+
+                    $html .= '</div>';
+                }
+
+                $html .= '</div>';
+            }
+        }
+
+        $html .= '<div class="no-print" style="margin-top: 30px; text-align: center;">
+            <button onclick="window.print()" style="padding: 10px 20px; background: #007cba; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">
+                Print Question Paper
+            </button>
+        </div>
+
+</body>
+</html>';
+
+        return $html;
+    }
+
+    /**
+     * Get question paper data for editing
+     */
+    public function getQuestionPaperForEdit($paperId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        // Debug logging
+        log_message('info', "Edit request - Paper ID: $paperId, School ID: $schoolId");
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper details
+            $paper = $db->table('question_papers qp')
+                       ->select('qp.*')
+                       ->where('qp.id', $paperId)
+                       ->where('qp.school_id', $schoolId)
+                       // Allow editing of both draft and published papers
+                       ->whereIn('qp.status', ['draft', 'published'])
+                       ->get()
+                       ->getRowArray();
+
+            log_message('info', "Paper found: " . ($paper ? 'Yes' : 'No'));
+
+            if ($paper) {
+                log_message('info', "Paper details: " . json_encode($paper));
+                log_message('info', "Paper subject specifically: " . ($paper['subject'] ?? 'NULL'));
+                log_message('info', "Paper standard specifically: " . ($paper['standard'] ?? 'NULL'));
+            }
+
+            if (!$paper) {
+                // Check if paper exists with different status or school
+                $anyPaper = $db->table('question_papers')
+                              ->where('id', $paperId)
+                              ->get()
+                              ->getRowArray();
+
+                if ($anyPaper) {
+                    log_message('info', "Paper exists but status: {$anyPaper['status']}, school_id: {$anyPaper['school_id']}");
+                    if ($anyPaper['school_id'] != $schoolId) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => 'Access denied: Question paper belongs to different school'
+                        ]);
+                    } else {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => 'Question paper cannot be edited (status: ' . $anyPaper['status'] . ')'
+                        ]);
+                    }
+                } else {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Question paper not found'
+                    ]);
+                }
+            }
+
+            // Get questions for this paper
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.difficulty, q.chapter_name, q.subject, q.standard, q.question_type')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
+                           ->where('pq.paper_id', $paperId)
+                           ->get()
+                           ->getResultArray();
+
+            log_message('info', "Questions found: " . count($questions));
+
+            // Format questions for editing
+            $formattedQuestions = [];
+            foreach ($questions as $question) {
+                $formattedQuestions[] = [
+                    'id' => $question['question_id'] ?? null,
+                    'text' => $question['question_text'] ?? '',
+                    'marks' => $question['marks'] ?? 0,
+                    'difficulty' => $question['difficulty'] ?? '',
+                    'chapter' => $question['chapter_name'] ?? '',
+                    'subject' => $question['subject'] ?? '',
+                    'standard' => $question['standard'] ?? '',
+                    'question_type' => $question['question_type'] ?? '',
+                    'section_name' => $question['section_name'] ?? 'Section A' // Default section
+                ];
+            }
+
+            // Log the final response data
+            log_message('info', "Final response paper data: " . json_encode($paper));
+            log_message('info', "Final response paper subject: " . ($paper['subject'] ?? 'NULL'));
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => [
+                    'paper' => $paper,
+                    'questions' => $formattedQuestions
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Get question paper for edit error: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load question paper for editing: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Update existing question paper
+     */
+    public function updateQuestionPaper($paperId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            $request = $this->request->getJSON(true);
+
+            if (!$request) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No data provided'
+                ]);
+            }
+
+            $db = \Config\Database::connect();
+
+            // Verify paper exists and is editable
+            $existingPaper = $db->table('question_papers')
+                               ->where('id', $paperId)
+                               ->where('school_id', $schoolId)
+                               ->where('status', 'draft')
+                               ->get()
+                               ->getRowArray();
+
+            if (!$existingPaper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found or cannot be edited'
+                ]);
+            }
+
+            // Start transaction
+            $db->transStart();
+
+            // Update paper details
+            $paperData = [
+                'title' => $request['title'],
+                'subject' => $request['subject'],
+                'standard' => $request['standard'],
+                'academic_year' => $request['academicYear'],
+                'exam_type' => $request['examType'],
+                'exam_date' => $request['examDate'],
+                'duration' => $request['duration'],
+                'total_marks' => $request['totalMarks'],
+                'instructions' => $request['instructions'],
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $db->table('question_papers')
+              ->where('id', $paperId)
+              ->update($paperData);
+
+            // Delete existing questions
+            $db->table('paper_questions')
+              ->where('paper_id', $paperId)
+              ->delete();
+
+            // Insert updated questions
+            if (!empty($request['selectedQuestions'])) {
+                foreach ($request['selectedQuestions'] as $question) {
+                    $questionData = [
+                        'paper_id' => $paperId,
+                        'question_id' => $question['id'],
+                        'section_name' => $question['section_name'],
+                        'marks' => $question['marks'],
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $db->table('paper_questions')->insert($questionData);
+                }
+            }
+
+            // Complete transaction
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update question paper'
+                ]);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper updated successfully',
+                'paper_id' => $paperId
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Update question paper error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update question paper'
             ]);
         }
     }
@@ -1764,4 +2738,6 @@ class SchoolAdmin extends BaseController
             ]);
         }
     }
+
+
 }

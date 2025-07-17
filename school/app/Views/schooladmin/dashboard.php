@@ -98,7 +98,7 @@
                     <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-credit-card text-orange-600 text-sm"></i>
                     </div>
-                    <span>Subscription</span>
+                    <span>Subscription.</span>
                 </a>
 
                 <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">

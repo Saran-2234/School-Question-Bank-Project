@@ -286,6 +286,36 @@ class SchoolAdmin extends BaseController
             ];
         }
 
+        // Get recent payment transactions
+        $paymentLogModel = new \App\Models\PaymentLogModel();
+        $recentTransactions = $paymentLogModel->getRecentTransactions($schoolId, 5);
+
+        // Debug: Log transaction data
+        if (ENVIRONMENT === 'development') {
+            log_message('debug', "Dashboard: School ID = $schoolId, Found " . count($recentTransactions) . " transactions");
+            foreach ($recentTransactions as $i => $transaction) {
+                log_message('debug', "Transaction $i: ID={$transaction['id']}, Status={$transaction['status']}, Amount={$transaction['amount']}");
+            }
+        }
+
+        foreach ($recentTransactions as $transaction) {
+            $statusColor = $transaction['status'] === 'completed' ? 'green' :
+                          ($transaction['status'] === 'failed' ? 'red' : 'yellow');
+
+            $statusIcon = $transaction['status'] === 'completed' ? 'fas fa-check-circle' :
+                         ($transaction['status'] === 'failed' ? 'fas fa-times-circle' : 'fas fa-clock');
+
+            $activities[] = [
+                'type' => 'payment',
+                'status' => $transaction['status'],
+                'title' => 'Payment ' . ucfirst($transaction['status']),
+                'description' => '₹' . number_format($transaction['amount']) . ' for ' . ($transaction['plan_name'] ?? 'subscription'),
+                'time' => $transaction['created_at'],
+                'icon' => $statusIcon,
+                'color' => $statusColor
+            ];
+        }
+
         // Sort all activities by time (most recent first)
         usort($activities, function($a, $b) {
             return strtotime($b['time']) - strtotime($a['time']);

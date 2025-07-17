@@ -271,7 +271,7 @@ class Payment extends BaseController
             // Complete test payment and activate subscription
             $result = $this->subscriptionService->completePayment(
                 $transactionId,
-                $gatewayTransactionId,
+                $gatewayTransactionId ?: 'test_' . time(),
                 ['test_mode' => true, 'status' => 'success']
             );
 
@@ -1244,5 +1244,78 @@ class Payment extends BaseController
             log_message('error', 'Failed to send payment failure notification: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Debug method to complete pending payments (development only)
+     */
+    public function debugCompletePending()
+    {
+        if (ENVIRONMENT !== 'development') {
+            return $this->response->setStatusCode(404);
+        }
+
+        $schoolId = session()->get('school_id');
+
+        // If no school ID in session, try to get from request or use latest school with pending payments
+        if (!$schoolId) {
+            $schoolId = $this->request->getGet('school_id');
+
+            if (!$schoolId) {
+                // Get the school with the most recent pending payment
+                $recentPayment = $this->paymentLogModel->where('status', 'pending')
+                                                     ->orderBy('created_at', 'DESC')
+                                                     ->first();
+                if ($recentPayment) {
+                    $schoolId = $recentPayment['school_id'];
+                } else {
+                    return $this->response->setJSON(['error' => 'No pending payments found']);
+                }
+            }
+        }
+
+        // Get pending payments for current school
+        $pendingPayments = $this->paymentLogModel->where('school_id', $schoolId)
+                                                ->where('status', 'pending')
+                                                ->orderBy('created_at', 'DESC')
+                                                ->limit(5)
+                                                ->findAll();
+
+        $completed = 0;
+        foreach ($pendingPayments as $payment) {
+            $result = $this->subscriptionService->completePayment(
+                $payment['transaction_id'],
+                'debug_' . time() . '_' . $payment['id'],
+                ['debug_mode' => true, 'status' => 'success']
+            );
+
+            if ($result) {
+                $completed++;
+            }
+        }
+
+        return $this->response->setJSON([
+            'message' => "Completed $completed pending payments",
+            'total_pending' => count($pendingPayments)
+        ]);
+    }
+
+    /**
+     * Debug method to show session info (development only)
+     */
+    public function debugSession()
+    {
+        if (ENVIRONMENT !== 'development') {
+            return $this->response->setStatusCode(404);
+        }
+
+        $session = session();
+        return $this->response->setJSON([
+            'logged_in' => $session->get('logged_in'),
+            'school_id' => $session->get('school_id'),
+            'school_name' => $session->get('school_name'),
+            'email' => $session->get('email'),
+            'role' => $session->get('role')
+        ]);
     }
 }

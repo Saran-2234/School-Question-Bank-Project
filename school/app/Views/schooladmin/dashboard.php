@@ -977,9 +977,14 @@
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Export & Print</li>
                                             <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
                                         </ul>
-                                        <button onclick="redirectToPayment()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
-                                            Manage Billing
-                                        </button>
+                                        <div class="space-y-2">
+                                            <button onclick="redirectToPayment()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+                                                Manage Billing
+                                            </button>
+                                            <a href="<?= base_url() ?>/subscription/current" class="block w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition text-center">
+                                                View Subscription
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

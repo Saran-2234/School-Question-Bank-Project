@@ -93,6 +93,20 @@ class PaymentLogModel extends Model
     }
 
     /**
+     * Get recent transactions for a school
+     */
+    public function getRecentTransactions($schoolId, $limit = 5)
+    {
+        return $this->select('payment_logs.*, plans.display_name as plan_name')
+                   ->join('subscriptions', 'subscriptions.id = payment_logs.subscription_id', 'left')
+                   ->join('plans', 'plans.id = subscriptions.plan_id', 'left')
+                   ->where('payment_logs.school_id', $schoolId)
+                   ->orderBy('payment_logs.created_at', 'DESC')
+                   ->limit($limit)
+                   ->findAll();
+    }
+
+    /**
      * Get payment by gateway transaction ID
      */
     public function getPaymentByGatewayTransactionId($gatewayTransactionId)

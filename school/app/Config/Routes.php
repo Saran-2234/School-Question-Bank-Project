@@ -54,6 +54,8 @@ $routes->group('payment', function($routes) {
     // Development webhook testing (remove in production)
     if (ENVIRONMENT === 'development') {
         $routes->get('test-webhook/(:segment)', 'Payment::testWebhook/$1');
+        $routes->get('debugCompletePending', 'Payment::debugCompletePending');
+        $routes->get('debugSession', 'Payment::debugSession');
     }
 });
 

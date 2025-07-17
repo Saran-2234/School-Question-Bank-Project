@@ -307,10 +307,11 @@
                         <ul class="text-left space-y-3 mb-8">
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 questions</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>5 subjects maximum</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Basic user roles</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>5 users maximum</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Basic printing</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
                         </ul>
-                        <button data-register-modal class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
+                        <button data-register-modal data-plan="free" class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
                             Start Free Trial
                         </button>
                     </div>
@@ -321,16 +322,17 @@
                     </div>
                     <div class="text-center">
                         <h3 class="text-2xl font-bold mb-4">Professional</h3>
-                        <div class="text-4xl font-bold text-indigo-600 mb-2">₹2,999</div>
+                        <div class="text-4xl font-bold text-indigo-600 mb-2">₹999</div>
                         <p class="text-gray-600 mb-6">per school/month</p>
                         <ul class="text-left space-y-3 mb-8">
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited questions</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited subjects</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Full role management</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 users</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Export & Print</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Audit logging</li>
                             <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
                         </ul>
-                        <button data-register-modal class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition duration-300">
+                        <button data-register-modal data-plan="professional" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition duration-300">
                             Get Started
                         </button>
                     </div>
@@ -865,10 +867,17 @@
 // Open modal when any register button is clicked
 openModalBtns.forEach(btn => {
     btn.addEventListener('click', function() {
+        const selectedPlan = this.getAttribute('data-plan') || 'free';
+
+        // Store selected plan in session storage
+        sessionStorage.setItem('selectedPlan', selectedPlan);
+
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden'; // Prevent scrolling
-        // Reset iframe source to ensure fresh form
-        registrationIframe.src = registrationIframe.src;
+
+        // Reset iframe source with plan parameter
+        const baseUrl = registrationIframe.src.split('?')[0];
+        registrationIframe.src = baseUrl + '?plan=' + selectedPlan;
     });
 });
 

@@ -128,23 +128,29 @@
           <div>
             <label for="plan" class="block text-sm font-medium text-gray-700 mb-1">Select Plan <span class="text-red-500">*</span></label>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-              <div class="plan-option border rounded-lg p-4 cursor-pointer hover:border-indigo-400 transition" data-value="1">
-                <h3 class="font-bold text-lg text-indigo-700">Free</h3>
-                <p class="text-gray-600 text-sm mt-1">Up to 5 teachers</p>
-                <p class="text-2xl font-bold mt-2">$0<span class="text-sm font-normal text-gray-500">/month</span></p>
+              <div class="plan-option border rounded-lg p-4 cursor-pointer hover:border-indigo-400 transition" data-value="1" data-plan="free">
+                <h3 class="font-bold text-lg text-gray-700">Free Trial</h3>
+                <p class="text-gray-600 text-sm mt-1">30 days free trial</p>
+                <p class="text-2xl font-bold mt-2">₹0<span class="text-sm font-normal text-gray-500">/month</span></p>
                 <ul class="text-sm text-gray-600 mt-2 space-y-1">
-                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Basic features</li>
-                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Limited storage</li>
-                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Community support</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Up to 50 questions</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> 5 subjects maximum</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> 5 users maximum</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Email support</li>
                 </ul>
               </div>
-              <div class="plan-option border rounded-lg p-4 cursor-pointer hover:border-indigo-400 transition" data-value="3">
-                <h3 class="font-bold text-lg text-indigo-700">Premium</h3>
-                <p class="text-gray-600 text-sm mt-1">Unlimited teachers</p>
-                <p class="text-2xl font-bold mt-2">$29.99<span class="text-sm font-normal text-gray-500">/month</span></p>
+              <div class="plan-option border-2 border-indigo-500 bg-indigo-50 rounded-lg p-4 cursor-pointer hover:border-indigo-600 transition relative" data-value="2" data-plan="professional">
+                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2">
+                  <span class="bg-indigo-500 text-white px-2 py-1 rounded-full text-xs font-semibold">Most Popular</span>
+                </div>
+                <h3 class="font-bold text-lg text-indigo-700">Professional</h3>
+                <p class="text-gray-600 text-sm mt-1">Full features</p>
+                <p class="text-2xl font-bold mt-2">₹999<span class="text-sm font-normal text-gray-500">/month</span></p>
                 <ul class="text-sm text-gray-600 mt-2 space-y-1">
-                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> All features</li>
-                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Unlimited storage</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Unlimited questions</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Unlimited subjects</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Up to 50 users</li>
+                  <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Export & Print</li>
                   <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> Priority support</li>
                 </ul>
               </div>
@@ -254,7 +260,26 @@
     document.addEventListener('DOMContentLoaded', function() {
       updateProgressIndicator();
       setupEventListeners();
-      
+
+      // Handle plan pre-selection from landing page
+      const urlParams = new URLSearchParams(window.location.search);
+      const planParam = urlParams.get('plan');
+      const selectedPlan = planParam || sessionStorage.getItem('selectedPlan') || 'free';
+
+      // Pre-select the plan if specified
+      if (selectedPlan) {
+        const planOptions = document.querySelectorAll('.plan-option');
+        planOptions.forEach(option => {
+          const planValue = option.getAttribute('data-plan');
+          if (planValue === selectedPlan) {
+            option.click();
+          }
+        });
+
+        // Clear session storage
+        sessionStorage.removeItem('selectedPlan');
+      }
+
       // Check if there are server-side errors and show the relevant step
       <?php if (session()->getFlashdata('errors')): ?>
         const errors = <?= json_encode(session()->getFlashdata('errors')) ?>;

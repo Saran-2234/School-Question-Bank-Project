@@ -37,19 +37,45 @@ class SchoolController extends BaseController
         }
 
         try {
+            // Get plan details
+            $planId = $this->request->getPost('plan_id');
+            $planModel = new \App\Models\PlanModel();
+            $plan = $planModel->find($planId);
+
+            if (!$plan) {
+                return redirect()->back()->withInput()->with('error', 'Invalid plan selected');
+            }
+
             $data = [
                 'name'     => $this->request->getPost('name'),
                 'email'    => $this->request->getPost('email'),
                 'password' => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
-                'plan_id'  => $this->request->getPost('plan_id'),
+                'plan_id'  => $planId,
                 'address'  => $this->request->getPost('address'),
                 'phone'    => $this->request->getPost('phone'),
                 'status'   => 'inactive',
             ];
 
-            $model->save($data);
+            $schoolId = $model->insert($data);
 
-            return redirect()->to('/register')->with('success', 'Registration successful! Please wait for admin approval.');
+            if ($schoolId) {
+                // Create subscription based on plan
+                $subscriptionService = new \App\Services\SubscriptionService();
+
+                if ($plan['name'] === 'free') {
+                    // Free plan - create trial subscription
+                    $subscriptionService->createSchoolSubscription($schoolId, 'free', 'monthly', true);
+                    $message = 'Registration successful! Your free trial is ready. Please wait for admin approval.';
+                } else {
+                    // Paid plan - create pending subscription
+                    $subscriptionService->createSchoolSubscription($schoolId, $plan['name'], 'monthly', false);
+                    $message = 'Registration successful! Please complete payment after admin approval.';
+                }
+
+                return redirect()->to('/register')->with('success', $message);
+            } else {
+                return redirect()->back()->withInput()->with('error', 'Registration failed. Please try again.');
+            }
             
         } catch (\Exception $e) {
             // Catch database exceptions

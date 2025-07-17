@@ -7,6 +7,7 @@ use App\Models\PlanModel;
 use App\Models\SubscriptionModel;
 use App\Models\PaymentLogModel;
 use App\Services\SubscriptionService;
+use App\Services\RazorpayService;
 
 class Payment extends BaseController
 {
@@ -15,6 +16,7 @@ class Payment extends BaseController
     protected $paymentLogModel;
     protected $subscriptionService;
     protected $emailService;
+    protected $razorpayService;
 
     public function __construct()
     {
@@ -23,6 +25,7 @@ class Payment extends BaseController
         $this->paymentLogModel = new PaymentLogModel();
         $this->subscriptionService = new SubscriptionService();
         $this->emailService = new \App\Services\EmailService();
+        $this->razorpayService = new RazorpayService();
     }
 
     /**
@@ -31,13 +34,26 @@ class Payment extends BaseController
     public function process()
     {
         // Check authentication
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+        $session = session();
+        $isLoggedIn = $session->get('logged_in');
+        $userRole = $session->get('role');
+        $schoolId = $session->get('school_id');
+
+        if (!$isLoggedIn || $userRole !== 'schooladmin') {
             return redirect()->to('/login/schooladmin')->with('error', 'Please login to continue with payment');
         }
 
-        $schoolId = session()->get('school_id');
         if (!$schoolId) {
-            return redirect()->to('/login/schooladmin')->with('error', 'Session expired. Please login again');
+            // Try to get school ID from database as fallback
+            $schoolModel = new \App\Models\SchoolModel();
+            $school = $schoolModel->where('email', $session->get('email'))->first();
+
+            if ($school) {
+                $schoolId = $school['id'];
+                $session->set('school_id', $schoolId);
+            } else {
+                return redirect()->to('/login/schooladmin')->with('error', 'School information not found. Please login again');
+            }
         }
 
         // Get plan details from session or request
@@ -73,7 +89,7 @@ class Payment extends BaseController
     }
 
     /**
-     * Initialize payment with gateway
+     * Initialize payment with Razorpay
      */
     public function initiate()
     {
@@ -82,14 +98,34 @@ class Payment extends BaseController
         }
 
         // Check authentication
-        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+        $session = session();
+        $isLoggedIn = $session->get('logged_in');
+        $userRole = $session->get('role');
+        $schoolId = $session->get('school_id');
+
+        if (!$isLoggedIn || $userRole !== 'schooladmin') {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Unauthorized'
+                'message' => 'Authentication required. Please login again.'
             ]);
         }
 
-        $schoolId = session()->get('school_id');
+        if (!$schoolId) {
+            // Try to get school ID from database as fallback
+            $schoolModel = new \App\Models\SchoolModel();
+            $school = $schoolModel->where('email', $session->get('email'))->first();
+
+            if ($school) {
+                $schoolId = $school['id'];
+                $session->set('school_id', $schoolId);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School information not found. Please login again.'
+                ]);
+            }
+        }
+
         $planId = $this->request->getPost('plan_id');
         $billingCycle = $this->request->getPost('billing_cycle') ?? 'monthly';
         $paymentGateway = $this->request->getPost('payment_gateway') ?? 'razorpay';
@@ -113,61 +149,108 @@ class Payment extends BaseController
         // Calculate amount
         $amount = ($billingCycle === 'yearly') ? $plan['price_yearly'] : $plan['price_monthly'];
 
-        // Create or get current subscription
-        $subscription = $this->subscriptionModel->getCurrentSubscription($schoolId);
-        if (!$subscription) {
-            $subscriptionId = $this->subscriptionService->createSchoolSubscription($schoolId, $plan['name'], $billingCycle, false);
-        } else {
-            $subscriptionId = $subscription['id'];
-        }
-
-        if (!$subscriptionId) {
+        // For free plan, no payment needed
+        if ($amount == 0) {
+            $subscriptionId = $this->subscriptionService->createSchoolSubscription($schoolId, $plan['name'], $billingCycle, true);
             return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Failed to create subscription'
-            ]);
-        }
-
-        // Generate transaction ID and create payment log
-        $transactionId = $this->subscriptionService->processPayment($schoolId, $subscriptionId, $amount, $paymentGateway);
-
-        if (!$transactionId) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Failed to initialize payment'
+                'success' => true,
+                'free_plan' => true,
+                'message' => 'Free trial activated successfully'
             ]);
         }
 
         // Handle test payment in development mode
         if (ENVIRONMENT === 'development' && $paymentGateway === 'test') {
+            // Create a test transaction ID
+            $transactionId = 'test_' . $schoolId . '_' . time();
+
+            // Create subscription record (pending payment)
+            $subscriptionId = $this->subscriptionService->createSchoolSubscription($schoolId, $plan['name'], $billingCycle, false);
+
+            // Create payment log for test payment
+            $paymentData = [
+                'school_id' => $schoolId,
+                'subscription_id' => $subscriptionId,
+                'transaction_id' => $transactionId,
+                'amount' => $amount,
+                'currency' => 'INR',
+                'payment_gateway' => 'test',
+                'gateway_order_id' => $transactionId,
+                'status' => 'pending',
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $this->paymentLogModel->insert($paymentData);
+
             return $this->response->setJSON([
                 'success' => true,
+                'gateway' => 'test',
                 'transaction_id' => $transactionId,
                 'payment_data' => [
-                    'test_mode' => true,
+                    'plan_name' => $plan['display_name'],
                     'amount' => $amount,
-                    'plan_name' => $plan['display_name']
-                ],
-                'gateway' => 'test'
+                    'currency' => 'INR'
+                ]
             ]);
         }
 
-        // Initialize payment with selected gateway
-        $paymentData = $this->initializePaymentGateway($paymentGateway, $transactionId, $amount, $plan);
+        // Get school details for payment
+        $schoolModel = new \App\Models\SchoolModel();
+        $school = $schoolModel->find($schoolId);
 
-        if ($paymentData['success']) {
-            return $this->response->setJSON([
-                'success' => true,
-                'transaction_id' => $transactionId,
-                'payment_data' => $paymentData['data'],
-                'gateway' => $paymentGateway
-            ]);
-        } else {
+        // Create Razorpay order
+        $orderResult = $this->razorpayService->createOrder(
+            $amount,
+            'INR',
+            'subscription_' . $schoolId . '_' . time(),
+            [
+                'school_id' => $schoolId,
+                'plan_id' => $planId,
+                'billing_cycle' => $billingCycle
+            ]
+        );
+
+        if (!$orderResult['success']) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => $paymentData['message']
+                'message' => 'Failed to create payment order: ' . $orderResult['error']
             ]);
         }
+
+        // Create subscription record (pending payment)
+        $subscriptionId = $this->subscriptionService->createSchoolSubscription($schoolId, $plan['name'], $billingCycle, false);
+
+        // Create payment log
+        $paymentData = [
+            'school_id' => $schoolId,
+            'subscription_id' => $subscriptionId,
+            'transaction_id' => $orderResult['order_id'],
+            'amount' => $amount,
+            'currency' => 'INR',
+            'payment_gateway' => 'razorpay',
+            'gateway_order_id' => $orderResult['order_id'],
+            'status' => 'pending',
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+
+        $this->paymentLogModel->insert($paymentData);
+
+        // Get Razorpay payment options for frontend
+        $paymentOptions = $this->razorpayService->getPaymentOptions(
+            $orderResult['order_id'],
+            $amount,
+            $school['name'],
+            $school['email']
+        );
+
+        return $this->response->setJSON([
+            'success' => true,
+            'order_id' => $orderResult['order_id'],
+            'payment_options' => $paymentOptions,
+            'amount' => $amount,
+            'plan_name' => $plan['display_name'],
+            'gateway' => 'razorpay'
+        ]);
     }
 
     /**
@@ -233,6 +316,74 @@ class Payment extends BaseController
 
             return redirect()->to('/payment/process')->with('error', 'Payment failed: ' . $verificationResult['message']);
         }
+    }
+
+    /**
+     * Handle payment verification (Razorpay callback)
+     */
+    public function verify()
+    {
+        if (!$this->request->isAJAX()) {
+            return redirect()->to('/payment/process');
+        }
+
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ]);
+        }
+
+        $orderId = $this->request->getPost('razorpay_order_id');
+        $paymentId = $this->request->getPost('razorpay_payment_id');
+        $signature = $this->request->getPost('razorpay_signature');
+
+        if (!$orderId || !$paymentId || !$signature) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Missing payment verification data'
+            ]);
+        }
+
+        // Verify payment signature
+        $isValid = $this->razorpayService->verifyPaymentSignature($orderId, $paymentId, $signature);
+
+        if (!$isValid) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Payment verification failed'
+            ]);
+        }
+
+        // Get payment log
+        $paymentLog = $this->paymentLogModel->where('gateway_order_id', $orderId)->first();
+
+        if (!$paymentLog) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Payment record not found'
+            ]);
+        }
+
+        // Update payment status
+        $this->paymentLogModel->update($paymentLog['id'], [
+            'gateway_payment_id' => $paymentId,
+            'status' => 'completed',
+            'updated_at' => date('Y-m-d H:i:s')
+        ]);
+
+        // Activate subscription
+        $this->subscriptionModel->update($paymentLog['subscription_id'], [
+            'status' => 'active',
+            'started_at' => date('Y-m-d H:i:s'),
+            'expires_at' => date('Y-m-d H:i:s', strtotime('+1 month'))
+        ]);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Payment verified and subscription activated successfully'
+        ]);
     }
 
     /**

@@ -22,7 +22,7 @@ class SendSubscriptionReminders extends BaseCommand
     protected $schoolModel;
     protected $emailService;
 
-    public function __construct($logger = null, $commands = null)
+    public function __construct($logger, $commands)
     {
         parent::__construct($logger, $commands);
         $this->subscriptionModel = new SubscriptionModel();

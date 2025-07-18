@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\SchoolModel;
+use App\Services\AuditLogger;
 
 class Auth extends BaseController
 {
@@ -33,9 +34,29 @@ class Auth extends BaseController
                     'role'         => 'superadmin',
                     'isSuperAdmin' => true,
                     'email'        => $email,
-                    'logged_in'    => true
+                    'logged_in'    => true,
+                    'user_id'      => 1 // Hardcoded for superadmin
                 ]);
                 session()->setFlashdata('success', 'SuperAdmin login successful.');
+
+                // Log successful superadmin login
+                try {
+                    $auditLogger = new AuditLogger();
+                    $auditLogger->logLogin(1, null, 'superadmin');
+                    $auditLogger->logSuperAdminAction(
+                        'login',
+                        1,
+                        'Super admin logged in successfully',
+                        null,
+                        null,
+                        null,
+                        null,
+                        'medium'
+                    );
+                } catch (\Exception $e) {
+                    // Log the error but don't prevent login
+                    log_message('error', 'Failed to log superadmin login: ' . $e->getMessage());
+                }
 
                 if ($isAjax) {
                     return $this->response->setJSON([
@@ -46,6 +67,21 @@ class Auth extends BaseController
                 }
                 return redirect()->to('/superadmin/dashboard');
             } else {
+                // Log failed superadmin login attempt
+                try {
+                    $auditLogger = new AuditLogger();
+                    $auditLogger->logSecurityEvent(
+                        'failed_login',
+                        "Failed superadmin login attempt with email: {$email}",
+                        null,
+                        null,
+                        'high'
+                    );
+                } catch (\Exception $e) {
+                    // Log the error but don't prevent login flow
+                    log_message('error', 'Failed to log failed login attempt: ' . $e->getMessage());
+                }
+
                 if ($isAjax) {
                     return $this->response->setJSON([
                         'success' => false,
@@ -98,8 +134,17 @@ class Auth extends BaseController
                 'school_name'  => $school['name'],
                 'email'        => $school['email'],
                 'role'         => 'schooladmin',
-                'logged_in'    => true
+                'logged_in'    => true,
+                'user_id'      => $school['id'] // Use school ID as user ID for school admin
             ]);
+
+            // Log successful school admin login
+            try {
+                $auditLogger = new AuditLogger();
+                $auditLogger->logLogin($school['id'], $school['id'], 'school admin');
+            } catch (\Exception $e) {
+                log_message('error', 'Failed to log school admin login: ' . $e->getMessage());
+            }
 
             session()->setFlashdata('success', 'Login successful.');
 
@@ -127,17 +172,27 @@ class Auth extends BaseController
 {
     $role = session()->get('role');
     $email = session()->get('email');
+    $userId = session()->get('user_id');
+    $schoolId = session()->get('school_id');
 
     // Log logout activity
     if ($email) {
         log_message('info', "User logout: {$email} (Role: {$role})");
+
+        // Log audit trail for logout
+        try {
+            $auditLogger = new AuditLogger();
+            $auditLogger->logLogout($userId, $schoolId, null, $role);
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to log logout audit: ' . $e->getMessage());
+        }
     }
 
     // Destroy session
     session()->destroy();
 
     // Redirect to homepage with logout success message
-    return redirect()->to('/')->with('logout_success', true);
+    return redirect()->to('/?logout=success');
 }
 
 }

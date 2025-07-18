@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\SchoolModel;
+use App\Services\AuditLogger;
 
 class SchoolController extends BaseController
 {
@@ -59,6 +60,18 @@ class SchoolController extends BaseController
             $schoolId = $model->insert($data);
 
             if ($schoolId) {
+                // Log school registration
+                $auditLogger = new AuditLogger();
+                $auditLogger->logCreate(
+                    'school',
+                    $schoolId,
+                    $data['name'],
+                    $data,
+                    null, // No user ID for self-registration
+                    $schoolId,
+                    "New school registered: {$data['name']} with {$plan['display_name']} plan"
+                );
+
                 // Create subscription based on plan
                 $subscriptionService = new \App\Services\SubscriptionService();
 
@@ -106,7 +119,7 @@ public function pending()
 public function all()
 {
     $schoolModel = new SchoolModel();
-    $schools = $schoolModel->findAll();
+    $schools = $schoolModel->orderBy('created_at', 'DESC')->findAll();
 
     return $this->response->setJSON([
         'success' => true,
@@ -117,7 +130,7 @@ public function all()
 public function active()
 {
     $schoolModel = new SchoolModel();
-    $activeSchools = $schoolModel->where('status', 'active')->findAll();
+    $activeSchools = $schoolModel->where('status', 'active')->orderBy('created_at', 'DESC')->findAll();
 
     return $this->response->setJSON([
         'success' => true,

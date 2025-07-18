@@ -51,6 +51,6 @@ class SchoolModel extends Model
 
     public function getPendingSchools()
     {
-        return $this->where('status', 'inactive')->findAll();
+        return $this->where('status', 'inactive')->orderBy('created_at', 'DESC')->findAll();
     }
 }

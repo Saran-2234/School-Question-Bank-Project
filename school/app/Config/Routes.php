@@ -15,6 +15,7 @@ $routes->post('/register/send-otp', 'Register::sendOtp');
 $routes->post('/register/verify-otp', 'Register::verifyOtp');
 
 // ✅ Combined login logic
+$routes->get('login', 'Auth::schooladminLogin'); // Default login redirects to school admin login
 $routes->get('login/superadmin', 'Auth::superadminLogin');
 $routes->get('login/schooladmin', 'Auth::schooladminLogin');
 $routes->post('auth/login', 'Auth::login');
@@ -59,16 +60,33 @@ $routes->group('payment', ['filter' => 'auth:schooladmin'], function($routes) {
     }
 });
 
-// 🔓 Logout
-$routes->get('logout', 'Auth::logout');
-
 // ✅ SuperAdmin AJAX approve/reject group
 $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('approve/(:num)', 'SuperAdmin::approveSchool/$1');
     $routes->post('reject/(:num)', 'SuperAdmin::rejectSchool/$1');
     $routes->get('school/(:num)/details', 'SuperAdmin::viewSchoolDetails/$1');
+
+
+    // User Management Routes
+    $routes->get('getUsers', 'SuperAdmin::getUsers');
+    $routes->get('getUserDetails/(:num)', 'SuperAdmin::getUserDetails/$1');
+    $routes->post('toggleUserStatus/(:num)', 'SuperAdmin::toggleUserStatus/$1');
+    $routes->delete('deleteUser/(:num)', 'SuperAdmin::deleteUser/$1');
+
+    // Audit Log Routes
+    $routes->get('getAuditLogs', 'SuperAdmin::getAuditLogs');
+    $routes->get('getAuditStats', 'SuperAdmin::getAuditStats');
+    $routes->get('getSuperAdminLogs', 'SuperAdmin::getSuperAdminLogs');
+    $routes->get('exportAuditLogs', 'SuperAdmin::exportAuditLogs');
+    $routes->get('getAuditFilterOptions', 'SuperAdmin::getAuditFilterOptions');
+
+    // Dashboard Activity Routes
+    $routes->get('getRecentActivities', 'SuperAdmin::getRecentActivities');
+    $routes->get('getNotifications', 'SuperAdmin::getNotifications');
+
     $routes->get('getSchoolDetails/(:num)', 'SuperAdmin::getSchoolDetails/$1');
     $routes->get('getSubscriptionData', 'SuperAdmin::getSubscriptionData');
+
 });
 
 // ✅ School status views
@@ -131,7 +149,7 @@ $routes->post('staff/authenticate', 'Staff::authenticate');
 $routes->get('staff/dashboard', 'Staff::dashboard');
 $routes->get('staff/profile', 'Staff::profile');
 $routes->post('staff/updateProfile', 'Staff::updateProfile');
-$routes->get('staff/logout', 'Staff::logout');
+$routes->get('staff/logout', 'Auth::logout');
 
 // Staff Question Management Routes
 $routes->get('staff/getSubjects', 'Staff::getSubjects');

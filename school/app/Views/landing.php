@@ -52,7 +52,7 @@
                     <a href="#features" class="text-gray-600 hover:text-indigo-600 transition duration-300">Features</a>
                     <a href="#technology" class="text-gray-600 hover:text-indigo-600 transition duration-300">Technology</a>
                     <a href="#pricing" class="text-gray-600 hover:text-indigo-600 transition duration-300">Pricing</a>
-                    <a href="#contact" class="text-gray-600 hover:text-indigo-600 transition duration-300">Contact</a>
+                    <a href="#footer" class="text-gray-600 hover:text-indigo-600 transition duration-300">Support</a>
                 </div>
                 <div class="flex space-x-4">
                     <div class="relative inline-block text-left">
@@ -357,7 +357,7 @@
         </div>
     </section>
     <!-- Footer -->
-    <footer class="bg-gray-800 text-white py-12">
+    <footer id="footer" class="bg-gray-800 text-white py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid md:grid-cols-4 gap-8">
                 <div>

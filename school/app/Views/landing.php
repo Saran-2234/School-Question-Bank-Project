@@ -57,7 +57,7 @@
                 <div class="flex space-x-4">
                     <div class="relative inline-block text-left">
                         <button id="loginToggle"
-                                class="inline-flex justify-center w-full rounded-md bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
+                                class="inline-flex justify-center w-full rounded-lg bg-indigo-600 text-white px-6 py-2 font-medium hover:bg-indigo-700">
                             Login
                             <svg class="ml-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
                                  viewBox="0 0 24 24" stroke="currentColor">
@@ -81,7 +81,7 @@
                             </button>
                         </div>
                     </div>
-                    <button data-register-modal class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">
+                    <button data-register-modal class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700 transition duration-300">
     Register
 </button>
                 </div>

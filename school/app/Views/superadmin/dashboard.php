@@ -251,6 +251,25 @@
 
         <!-- Dashboard Content -->
         <main class="p-6">
+            <!-- Flash Messages -->
+            <?php if (session()->getFlashdata('success')): ?>
+                <div class="bg-green-100 text-green-800 px-4 py-3 rounded-lg mb-6 border border-green-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        <?= session()->getFlashdata('success') ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (session()->getFlashdata('error')): ?>
+                <div class="bg-red-100 text-red-800 px-4 py-3 rounded-lg mb-6 border border-red-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        <?= session()->getFlashdata('error') ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <!-- Dashboard Section -->
             <div id="dashboard-section" class="section active">
                 <!-- Enhanced Stats Cards -->
@@ -2782,21 +2801,6 @@
         return Math.floor(diffInSeconds / 2592000) + ' months ago';
     }
 </script>
-
-<!-- Flash Messages -->
-<?php if (session()->getFlashdata('success')): ?>
-    <div class="bg-green-100 text-green-800 px-4 py-2 rounded mb-4">
-        <?= session()->getFlashdata('success') ?>
-    </div>
-<?php endif; ?>
-
-<?php if (session()->getFlashdata('error')): ?>
-    <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">
-        <?= session()->getFlashdata('error') ?>
-    </div>
-<?php endif; ?>
-
-
 
 </body>
 </html>

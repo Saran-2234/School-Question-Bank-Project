@@ -1059,4 +1059,329 @@ class Staff extends BaseController
             'post_data' => $this->request->getPost()
         ]);
     }
+
+    /**
+     * Get question papers created by this staff member
+     */
+    public function getQuestionPapers()
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question papers with question count
+            $papers = $db->table('question_papers qp')
+                        ->select('qp.*, COUNT(pq.id) as question_count')
+                        ->join('paper_questions pq', 'pq.paper_id = qp.id', 'left')
+                        ->where('qp.school_id', $schoolId)
+                        ->where('qp.created_by', $staffId)
+                        ->groupBy('qp.id')
+                        ->orderBy('qp.created_at', 'DESC')
+                        ->get()
+                        ->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $papers
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching question papers: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching question papers'
+            ]);
+        }
+    }
+
+    /**
+     * Create a new question paper
+     */
+    public function createQuestionPaper()
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $request = $this->request->getJSON(true);
+
+            if (!$request) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No data provided'
+                ]);
+            }
+
+            // Validate required fields
+            $requiredFields = ['title', 'standard', 'subject', 'duration', 'total_marks'];
+            foreach ($requiredFields as $field) {
+                if (empty($request[$field])) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => "Field '{$field}' is required"
+                    ]);
+                }
+            }
+
+            $db = \Config\Database::connect();
+            $db->transStart();
+
+            // Insert question paper
+            $paperData = [
+                'school_id' => $schoolId,
+                'title' => $request['title'],
+                'standard' => $request['standard'],
+                'subject' => $request['subject'],
+                'duration' => $request['duration'],
+                'total_marks' => $request['total_marks'],
+                'status' => $request['status'] ?? 'draft',
+                'academic_year' => $request['academic_year'] ?? date('Y'),
+                'exam_type' => $request['exam_type'] ?? 'Regular',
+                'exam_date' => $request['exam_date'] ?? null,
+                'instructions' => $request['instructions'] ?? '',
+                'created_by' => $staffId,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $insertResult = $db->table('question_papers')->insert($paperData);
+            if (!$insertResult) {
+                throw new \Exception('Failed to create question paper');
+            }
+
+            $paperId = $db->insertID();
+
+            // Insert selected questions if provided
+            if (!empty($request['questions'])) {
+                foreach ($request['questions'] as $index => $questionData) {
+                    $paperQuestionData = [
+                        'paper_id' => $paperId,
+                        'question_id' => $questionData['question_id'],
+                        'question_order' => $index + 1,
+                        'marks' => $questionData['marks'] ?? 1,
+                        'section_name' => $questionData['section_name'] ?? '',
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $db->table('paper_questions')->insert($paperQuestionData);
+                }
+            }
+
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                throw new \Exception('Transaction failed');
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper created successfully',
+                'paper_id' => $paperId
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error creating question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error creating question paper: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get a specific question paper with its questions
+     */
+    public function getQuestionPaper($paperId)
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper
+            $paper = $db->table('question_papers')
+                       ->where('id', $paperId)
+                       ->where('school_id', $schoolId)
+                       ->where('created_by', $staffId)
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Get questions for this paper
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.answer')
+                           ->join('questions q', 'q.id = pq.question_id')
+                           ->where('pq.paper_id', $paperId)
+                           ->orderBy('pq.question_order', 'ASC')
+                           ->get()
+                           ->getResultArray();
+
+            $paper['questions'] = $questions;
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $paper
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Download question paper as PDF
+     */
+    public function downloadQuestionPaper($paperId)
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return redirect()->to('/staff/login');
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper
+            $paper = $db->table('question_papers')
+                       ->where('id', $paperId)
+                       ->where('school_id', $schoolId)
+                       ->where('created_by', $staffId)
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Get questions for this paper
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.answer')
+                           ->join('questions q', 'q.id = pq.question_id')
+                           ->where('pq.paper_id', $paperId)
+                           ->orderBy('pq.question_order', 'ASC')
+                           ->get()
+                           ->getResultArray();
+
+            // Get school information
+            $school = $this->schoolModel->find($schoolId);
+
+            // Generate PDF (simplified version)
+            $html = $this->generateQuestionPaperHTML($paper, $questions, $school);
+
+            // For now, return the HTML (in production, you'd use a PDF library)
+            return $this->response->setContentType('text/html')->setBody($html);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error downloading question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error downloading question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Generate HTML for question paper
+     */
+    private function generateQuestionPaperHTML($paper, $questions, $school)
+    {
+        $html = '<!DOCTYPE html>
+        <html>
+        <head>
+            <title>' . esc($paper['title']) . '</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .header { text-align: center; margin-bottom: 30px; }
+                .school-name { font-size: 18px; font-weight: bold; }
+                .paper-title { font-size: 16px; margin: 10px 0; }
+                .paper-info { margin: 20px 0; }
+                .question { margin: 20px 0; }
+                .question-number { font-weight: bold; }
+                .options { margin-left: 20px; }
+                .option { margin: 5px 0; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="school-name">' . esc($school['name'] ?? 'School') . '</div>
+                <div class="paper-title">' . esc($paper['title']) . '</div>
+                <div>Standard: ' . esc($paper['standard']) . ' | Subject: ' . esc($paper['subject']) . '</div>
+            </div>
+
+            <div class="paper-info">
+                <p><strong>Duration:</strong> ' . esc($paper['duration']) . ' hours</p>
+                <p><strong>Total Marks:</strong> ' . esc($paper['total_marks']) . '</p>
+                <p><strong>Instructions:</strong> ' . esc($paper['instructions'] ?: 'Follow standard examination rules.') . '</p>
+            </div>
+
+            <hr>
+
+            <div class="questions">';
+
+        foreach ($questions as $index => $question) {
+            $html .= '<div class="question">
+                <div class="question-number">Q' . ($index + 1) . '. (' . esc($question['marks']) . ' marks)</div>
+                <div>' . esc($question['question_text']) . '</div>';
+
+            if ($question['question_type'] === 'mcq') {
+                $html .= '<div class="options">
+                    <div class="option">a) ' . esc($question['option_a']) . '</div>
+                    <div class="option">b) ' . esc($question['option_b']) . '</div>
+                    <div class="option">c) ' . esc($question['option_c']) . '</div>
+                    <div class="option">d) ' . esc($question['option_d']) . '</div>
+                </div>';
+            }
+
+            $html .= '</div>';
+        }
+
+        $html .= '</div>
+        </body>
+        </html>';
+
+        return $html;
+    }
 }

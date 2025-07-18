@@ -167,6 +167,15 @@ $routes->get('staff/getDetailedReports', 'Staff::getDetailedReports');
 $routes->get('staff/getRecentActivities', 'Staff::getRecentActivities');
 $routes->get('staff/testUpdate/(:num)', 'Staff::testUpdate/$1');
 
+// Staff Question Paper Management Routes
+$routes->get('staff/getQuestionPapers', 'Staff::getQuestionPapers');
+$routes->post('staff/createQuestionPaper', 'Staff::createQuestionPaper');
+$routes->get('staff/getQuestionPaper/(:num)', 'Staff::getQuestionPaper/$1');
+$routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1');
+$routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
+$routes->get('staff/downloadQuestionPaper/(:num)', 'Staff::downloadQuestionPaper/$1');
+$routes->get('staff/getQuestionsBySubject/(:segment)', 'Staff::getQuestionsBySubject/$1');
+
 // In Routes.php
 $routes->post('school/check-email', 'SchoolController::checkEmail');
 

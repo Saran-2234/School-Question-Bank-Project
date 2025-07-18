@@ -833,9 +833,12 @@ openModalBtns.forEach(btn => {
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden'; // Prevent scrolling
 
-        // Reset iframe source with plan parameter
+        // Set iframe source with plan parameter only if different
         const baseUrl = registrationIframe.src.split('?')[0];
-        registrationIframe.src = baseUrl + '?plan=' + selectedPlan;
+        const newUrl = baseUrl + '?plan=' + selectedPlan;
+        if (registrationIframe.src !== newUrl) {
+            registrationIframe.src = newUrl;
+        }
     });
 });
 

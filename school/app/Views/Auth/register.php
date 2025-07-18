@@ -272,7 +272,13 @@
         planOptions.forEach(option => {
           const planValue = option.getAttribute('data-plan');
           if (planValue === selectedPlan) {
-            option.click();
+            // Select plan without triggering click event
+            document.querySelectorAll('.plan-option').forEach(opt => {
+              opt.classList.remove('border-indigo-500', 'bg-indigo-50');
+            });
+            option.classList.add('border-indigo-500', 'bg-indigo-50');
+            document.getElementById('plan').value = option.getAttribute('data-value');
+            checkStep2Validity();
           }
         });
 

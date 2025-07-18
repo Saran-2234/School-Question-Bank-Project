@@ -245,7 +245,7 @@
         </div>
 
         <div class="text-center text-sm text-gray-600 mt-6 pt-4 border-t border-gray-200">
-          Already have an account? <a href="<?= base_url('login') ?>" class="text-indigo-600 font-medium hover:underline">Sign in here</a>
+          Already have an account? <a href="#" onclick="openLoginPopup()" class="text-indigo-600 font-medium hover:underline">Sign in here</a>
         </div>
       </form>
     </div>
@@ -731,6 +731,20 @@
         submitBtn.disabled = false;
       } else {
         submitBtn.disabled = true;
+      }
+    }
+
+    // Function to open login popup in parent window
+    function openLoginPopup() {
+      // Send message to parent window to close registration modal and open login modal
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          action: 'switchToLogin',
+          type: 'schooladmin'
+        }, '*');
+      } else {
+        // Fallback if not in iframe
+        window.location.href = '<?= base_url('login') ?>';
       }
     }
   </script>

@@ -864,11 +864,19 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// Listen for messages from the iframe (optional - for closing modal after successful registration)
+// Listen for messages from the iframe
 window.addEventListener('message', function(e) {
     if (e.data === 'registrationSuccess') {
         modal.classList.add('hidden');
         document.body.style.overflow = ''; // Re-enable scrolling
+    } else if (e.data && e.data.action === 'switchToLogin') {
+        // Close registration modal
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Re-enable scrolling
+
+        // Open login modal with specified type
+        const loginType = e.data.type || 'schooladmin';
+        openLoginModal(loginType);
     }
 });
     </script>

@@ -266,11 +266,14 @@ class Staff extends BaseController
             }
         }
 
+        // Set flash message before destroying session
+        session()->setFlashdata('logout_success', true);
+
         // Destroy session
         session()->destroy();
 
-        // Redirect to homepage with logout success message
-        return redirect()->to('/?logout=success');
+        // Redirect to homepage without URL parameter
+        return redirect()->to('/');
     }
 
     /**

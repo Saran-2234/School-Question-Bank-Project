@@ -604,15 +604,11 @@
 
     <script>
         // Check for logout message and show alert
-        <?php if (session()->getFlashdata('logout_success') || (isset($_GET['logout']) && $_GET['logout'] === 'success')): ?>
+        <?php if (session()->getFlashdata('logout_success')): ?>
         document.addEventListener('DOMContentLoaded', function() {
             alert('Logged out successfully!');
         });
         <?php endif; ?>
-
-        // Debug: Check if logout_success exists
-        console.log('Logout success flash data:', <?= json_encode(session()->getFlashdata('logout_success')) ?>);
-        console.log('Logout URL parameter:', <?= json_encode($_GET['logout'] ?? null) ?>);
 
         // Smooth scrolling for navigation links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {

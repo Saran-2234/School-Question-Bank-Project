@@ -352,7 +352,7 @@
             `;
             
             // Process upgrade
-            fetch('<?= base_url('subscription/processUpgrade') ?>', {
+            fetch('<?= base_url('subscription/upgrade') ?>', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',

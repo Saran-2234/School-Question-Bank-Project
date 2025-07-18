@@ -587,103 +587,146 @@
 
             <!-- View School Details Modal -->
             <div id="viewSchoolModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-                <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300">
                     <!-- Modal Header -->
-                    <div class="flex justify-between items-center p-6 border-b">
-                        <h2 class="text-xl font-semibold text-gray-800">School Details</h2>
-                        <button id="closeViewSchoolModal" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
-                            &times;
+                    <div class="flex justify-between items-center p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-school text-indigo-600"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">School Details</h2>
+                        </div>
+                        <button id="closeViewSchoolModal" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-all duration-200">
+                            <i class="fas fa-times text-xl"></i>
                         </button>
                     </div>
 
                     <!-- Modal Content -->
-                    <div class="p-6">
+                    <div class="p-6 bg-gray-50">
                         <!-- Loading State -->
-                        <div id="schoolDetailsLoading" class="text-center py-8">
-                            <i class="fas fa-spinner fa-spin text-2xl text-indigo-600 mb-4"></i>
-                            <p class="text-gray-600">Loading school details...</p>
+                        <div id="schoolDetailsLoading" class="text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                                <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
+                            </div>
+                            <p class="text-gray-600 text-lg">Loading school details...</p>
+                            <div class="mt-4">
+                                <div class="w-48 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
+                                    <div class="h-full bg-indigo-600 rounded-full animate-pulse"></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- School Details Content -->
                         <div id="schoolDetailsContent" class="hidden">
                             <!-- Basic Information -->
                             <div class="grid md:grid-cols-2 gap-6 mb-6">
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h3>
-                                    <div class="space-y-3">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">School Name</label>
-                                            <p id="school-name" class="text-gray-900 font-medium">-</p>
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-info-circle text-blue-600"></i>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Email Address</label>
-                                            <p id="school-email" class="text-gray-900">-</p>
+                                        <h3 class="text-lg font-semibold text-gray-800">Basic Information</h3>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="border-l-4 border-blue-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">School Name</label>
+                                            <p id="school-name" class="text-gray-900 font-semibold text-lg">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Phone Number</label>
-                                            <p id="school-phone" class="text-gray-900">-</p>
+                                        <div class="border-l-4 border-green-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                                            <p id="school-email" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Status</label>
-                                            <span id="school-status" class="inline-flex px-2 py-1 text-xs font-semibold rounded-full">-</span>
+                                        <div class="border-l-4 border-purple-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                                            <p id="school-phone" class="text-gray-900 font-medium">-</p>
+                                        </div>
+                                        <div class="border-l-4 border-yellow-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
+                                            <span id="school-status" class="inline-flex px-3 py-1 text-sm font-semibold rounded-full">-</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Additional Details</h3>
-                                    <div class="space-y-3">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Plan ID</label>
-                                            <p id="school-plan" class="text-gray-900">-</p>
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-clipboard-list text-indigo-600"></i>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Registration Date</label>
-                                            <p id="school-created" class="text-gray-900">-</p>
+                                        <h3 class="text-lg font-semibold text-gray-800">Additional Details</h3>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="border-l-4 border-indigo-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Subscription Plan</label>
+                                            <p id="school-plan" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-600">Last Updated</label>
-                                            <p id="school-updated" class="text-gray-900">-</p>
+                                        <div class="border-l-4 border-green-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Registration Date</label>
+                                            <p id="school-created" class="text-gray-900 font-medium">-</p>
                                         </div>
-                                        <div id="rejection-reason-container" class="hidden">
-                                            <label class="block text-sm font-medium text-gray-600">Rejection Reason</label>
-                                            <p id="school-rejection-reason" class="text-red-600">-</p>
+                                        <div class="border-l-4 border-blue-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Last Updated</label>
+                                            <p id="school-updated" class="text-gray-900 font-medium">-</p>
+                                        </div>
+                                        <div id="rejection-reason-container" class="hidden border-l-4 border-red-500 pl-4">
+                                            <label class="block text-sm font-medium text-gray-500 mb-1">Rejection Reason</label>
+                                            <div class="bg-red-50 p-3 rounded-lg">
+                                                <p id="school-rejection-reason" class="text-red-700 font-medium">-</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Address -->
-                            <div class="bg-gray-50 p-4 rounded-lg mb-6">
-                                <h3 class="text-lg font-semibold text-gray-800 mb-3">Address</h3>
-                                <p id="school-address" class="text-gray-900">-</p>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 mb-6">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-map-marker-alt text-orange-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-800">Address Information</h3>
+                                </div>
+                                <div class="border-l-4 border-orange-500 pl-4">
+                                    <label class="block text-sm font-medium text-gray-500 mb-2">Complete Address</label>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p id="school-address" class="text-gray-900 font-medium leading-relaxed">-</p>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Action Buttons -->
-                            <div id="school-actions" class="flex justify-center space-x-3 pt-4 border-t">
+                            <div id="school-actions" class="flex justify-center space-x-4 pt-6 border-t border-gray-200">
                                 <button id="approve-school-btn" onclick="approveSchoolFromModal()"
-                                        class="hidden px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-300">
+                                        class="hidden px-8 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
                                     <i class="fas fa-check mr-2"></i>Approve School
                                 </button>
                                 <button id="reject-school-btn" onclick="rejectSchoolFromModal()"
-                                        class="hidden px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300">
+                                        class="hidden px-8 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
                                     <i class="fas fa-times mr-2"></i>Reject School
                                 </button>
                                 <button onclick="closeViewSchoolModal()"
-                                        class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                                    Close
+                                        class="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                                    <i class="fas fa-times mr-2"></i>Close
                                 </button>
                             </div>
                         </div>
 
                         <!-- Error State -->
-                        <div id="schoolDetailsError" class="hidden text-center py-8">
-                            <i class="fas fa-exclamation-triangle text-2xl text-red-600 mb-4"></i>
-                            <p class="text-red-600">Failed to load school details. Please try again.</p>
-                            <button onclick="closeViewSchoolModal()"
-                                    class="mt-4 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
-                                Close
-                            </button>
+                        <div id="schoolDetailsError" class="hidden text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                                <i class="fas fa-exclamation-triangle text-2xl text-red-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Unable to Load School Details</h3>
+                            <p class="text-gray-600 mb-6">We encountered an error while fetching the school information. Please try again.</p>
+                            <div class="space-x-3">
+                                <button onclick="fetchSchoolDetails(currentSchoolId)"
+                                        class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                                    <i class="fas fa-redo mr-2"></i>Try Again
+                                </button>
+                                <button onclick="closeViewSchoolModal()"
+                                        class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                    <i class="fas fa-times mr-2"></i>Close
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -691,61 +734,174 @@
 
             <!-- Subscriptions Section -->
             <div id="subscriptions-section" class="section hidden">
-                <div class="grid lg:grid-cols-3 gap-6 mb-6">
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Active Subscriptions</h4>
-                        <p class="text-3xl font-bold text-green-600">189</p>
-                        <p class="text-sm text-gray-600">$9,261/month revenue</p>
+                <!-- Loading State -->
+                <div id="subscriptions-loading" class="text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                        <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
                     </div>
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Trial Users</h4>
-                        <p class="text-3xl font-bold text-yellow-600">43</p>
-                        <p class="text-sm text-gray-600">15 expiring this week</p>
-                    </div>
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h4 class="font-semibold text-gray-800 mb-2">Expired/Suspended</h4>
-                        <p class="text-3xl font-bold text-red-600">15</p>
-                        <p class="text-sm text-gray-600">Requires attention</p>
-                    </div>
+                    <p class="text-gray-600 text-lg">Loading subscription data...</p>
                 </div>
-                <div class="bg-white rounded-xl shadow-md">
-                    <div class="p-6 border-b">
-                        <h3 class="text-lg font-semibold">Subscription Details</h3>
+
+                <!-- Subscription Content -->
+                <div id="subscriptions-content" class="hidden">
+                    <!-- Statistics Cards -->
+                    <div class="grid lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-white text-xl"></i>
+                                </div>
+                                <span class="text-green-600 text-sm font-medium">Active</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Active Subscriptions</h4>
+                            <p id="active-count" class="text-3xl font-bold text-green-600">-</p>
+                            <p class="text-sm text-green-700 mt-2">Currently paying customers</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-white text-xl"></i>
+                                </div>
+                                <span class="text-yellow-600 text-sm font-medium">Trial</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Trial Users</h4>
+                            <p id="trial-count" class="text-3xl font-bold text-yellow-600">-</p>
+                            <p class="text-sm text-yellow-700 mt-2">Free trial period</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                                </div>
+                                <span class="text-red-600 text-sm font-medium">Expired</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Expired/Suspended</h4>
+                            <p id="expired-count" class="text-3xl font-bold text-red-600">-</p>
+                            <p class="text-sm text-red-700 mt-2">Requires attention</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-rupee-sign text-white text-xl"></i>
+                                </div>
+                                <span class="text-indigo-600 text-sm font-medium">Revenue</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Total Revenue</h4>
+                            <p id="total-revenue" class="text-3xl font-bold text-indigo-600">-</p>
+                            <p class="text-sm text-indigo-700 mt-2">All-time earnings</p>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">School
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Plan
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Next
-                                        Billing</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Revenue
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                <tr>
-                                    <td class="px-6 py-4">Springfield High School</td>
-                                    <td class="px-6 py-4">Professional</td>
-                                    <td class="px-6 py-4">
-                                        <span
-                                            class="status-active px-2 py-1 rounded-full text-xs font-medium">Active</span>
-                                    </td>
-                                    <td class="px-6 py-4">Dec 15, 2024</td>
-                                    <td class="px-6 py-4">$49/month</td>
-                                    <td class="px-6 py-4">
-                                        <button class="text-indigo-600 hover:text-indigo-800">Manage</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- Subscription Details Table -->
+                    <div class="bg-white rounded-xl shadow-md border border-gray-100">
+                        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-credit-card text-indigo-600"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-gray-800">Subscription Management</h3>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="refreshSubscriptionData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                    </button>
+                                    <button onclick="exportSubscriptionData()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                        <i class="fas fa-download mr-2"></i>Export
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search and Filter -->
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
+                                <div class="flex-1 max-w-md">
+                                    <div class="relative">
+                                        <input type="text" id="subscription-search" placeholder="Search schools, plans, or status..."
+                                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-search text-gray-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <select id="status-filter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Status</option>
+                                        <option value="active">Active</option>
+                                        <option value="trial">Trial</option>
+                                        <option value="pending">Pending Payment</option>
+                                        <option value="expired">Expired</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="suspended">Suspended</option>
+                                    </select>
+                                    <select id="plan-filter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Plans</option>
+                                        <option value="Free Trial">Free Trial</option>
+                                        <option value="Professional">Professional</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gradient-to-r from-gray-100 to-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-school text-gray-500"></i>
+                                                <span>School</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-tag text-gray-500"></i>
+                                                <span>Plan</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-info-circle text-gray-500"></i>
+                                                <span>Status</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-calendar text-gray-500"></i>
+                                                <span>Next Billing</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-rupee-sign text-gray-500"></i>
+                                                <span>Amount</span>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-cogs text-gray-500"></i>
+                                                <span>Actions</span>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subscriptions-tbody" class="divide-y divide-gray-200 bg-white">
+                                    <!-- Dynamic content will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="subscriptions-empty" class="hidden text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                                <i class="fas fa-credit-card text-gray-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">No Subscriptions Found</h3>
+                            <p class="text-gray-600">No subscription data matches your current filters.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -952,12 +1108,17 @@
 
         if (sectionName === 'schools') {
             filterSchools('all'); // Default tab
+
         } else if (sectionName === 'users') {
             loadUsers(); // Load users when users section is shown
         } else if (sectionName === 'audit') {
             loadAuditLogs(); // Load audit logs when audit section is shown
             loadAuditStats(); // Load audit statistics
             loadAuditFilterOptions(); // Load filter options
+
+        } else if (sectionName === 'subscriptions') {
+            loadSubscriptionData(); // Load subscription data
+
         }
     }
 
@@ -1140,8 +1301,220 @@
     }
     
 
+    // Subscription Management Functions
+    let subscriptionData = [];
+    let filteredSubscriptionData = [];
+
+    function loadSubscriptionData() {
+        console.log('Loading subscription data...');
+
+        // Show loading state
+        document.getElementById('subscriptions-loading').classList.remove('hidden');
+        document.getElementById('subscriptions-content').classList.add('hidden');
+
+        fetch('/superadmin/getSubscriptionData', {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Subscription data received:', data);
+            if (data.success) {
+                subscriptionData = data.subscriptions;
+                filteredSubscriptionData = [...subscriptionData];
+                updateSubscriptionStats(data.stats);
+                displaySubscriptions(filteredSubscriptionData);
+
+                // Hide loading, show content
+                document.getElementById('subscriptions-loading').classList.add('hidden');
+                document.getElementById('subscriptions-content').classList.remove('hidden');
+
+                console.log('Subscription data loaded successfully');
+            } else {
+                console.error('API Error:', data.message);
+                showSubscriptionError();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading subscription data:', error);
+            showSubscriptionError();
+        });
+    }
+
+    function updateSubscriptionStats(stats) {
+        document.getElementById('active-count').textContent = stats.active || 0;
+        document.getElementById('trial-count').textContent = stats.trial || 0;
+        document.getElementById('expired-count').textContent = (stats.expired || 0) + (stats.pending || 0);
+        document.getElementById('total-revenue').textContent = '₹' + (parseFloat(stats.total_revenue || 0).toLocaleString('en-IN'));
+
+        // Update the expired card to show pending payments
+        const expiredCard = document.querySelector('.bg-red-50');
+        if (expiredCard && stats.pending > 0) {
+            const expiredTitle = expiredCard.querySelector('h3');
+            const expiredIcon = expiredCard.querySelector('i');
+            if (expiredTitle) expiredTitle.textContent = 'Pending Payments';
+            if (expiredIcon) {
+                expiredIcon.className = 'fas fa-clock text-orange-600';
+                expiredCard.className = expiredCard.className.replace('bg-red-50', 'bg-orange-50');
+            }
+        }
+    }
+
+    function displaySubscriptions(subscriptions) {
+        const tbody = document.getElementById('subscriptions-tbody');
+        const emptyState = document.getElementById('subscriptions-empty');
+
+        if (!subscriptions || subscriptions.length === 0) {
+            tbody.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        tbody.innerHTML = subscriptions.map(subscription => `
+            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                <td class="px-6 py-4">
+                    <div class="flex flex-col">
+                        <div class="font-semibold text-gray-900">${escapeHtml(subscription.school_name)}</div>
+                        <div class="text-sm text-gray-500">${escapeHtml(subscription.school_email)}</div>
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full ${getPlanBadgeClass(subscription.plan_name)}">
+                            ${escapeHtml(subscription.plan_name)}
+                        </span>
+                        <span class="text-xs text-gray-500">${subscription.billing_cycle}</span>
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    ${getSubscriptionStatusBadge(subscription.actual_status || subscription.status)}
+                </td>
+                <td class="px-6 py-4">
+                    <div class="text-sm text-gray-900">
+                        ${subscription.expires_at ? formatDate(subscription.expires_at) : 'N/A'}
+                    </div>
+                    ${subscription.trial_ends_at ? `<div class="text-xs text-yellow-600">Trial ends: ${formatDate(subscription.trial_ends_at)}</div>` : ''}
+                </td>
+                <td class="px-6 py-4">
+                    <div class="font-semibold text-gray-900">₹${parseFloat(subscription.amount).toLocaleString('en-IN')}</div>
+                    <div class="text-xs text-gray-500">per ${subscription.billing_cycle.replace('ly', '')}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex space-x-2">
+                        <button onclick="viewSubscriptionDetails(${subscription.id})"
+                                class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button onclick="manageSubscription(${subscription.id})"
+                                class="text-green-600 hover:text-green-800 text-sm font-medium">
+                            <i class="fas fa-cog mr-1"></i>Manage
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getPlanBadgeClass(planName) {
+        switch (planName?.toLowerCase()) {
+            case 'free trial':
+                return 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+            case 'professional':
+                return 'bg-blue-100 text-blue-800 border border-blue-200';
+            default:
+                return 'bg-gray-100 text-gray-800 border border-gray-200';
+        }
+    }
+
+    function getSubscriptionStatusBadge(status) {
+        const badges = {
+            'active': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800 border border-green-200"><i class="fas fa-check-circle mr-1"></i>Active</span>',
+            'trial': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200"><i class="fas fa-clock mr-1"></i>Trial</span>',
+            'pending': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-orange-100 text-orange-800 border border-orange-200"><i class="fas fa-hourglass-half mr-1"></i>Pending Payment</span>',
+            'expired': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800 border border-red-200"><i class="fas fa-times-circle mr-1"></i>Expired</span>',
+            'cancelled': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-ban mr-1"></i>Cancelled</span>',
+            'suspended': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-orange-100 text-orange-800 border border-orange-200"><i class="fas fa-pause-circle mr-1"></i>Suspended</span>'
+        };
+        return badges[status] || '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-question-circle mr-1"></i>Unknown</span>';
+    }
+
+    function showSubscriptionError() {
+        document.getElementById('subscriptions-loading').classList.add('hidden');
+        document.getElementById('subscriptions-content').classList.add('hidden');
+        // You can add an error state here if needed
+    }
+
+    function refreshSubscriptionData() {
+        loadSubscriptionData();
+    }
+
+    function exportSubscriptionData() {
+        // Implement export functionality
+        alert('Export functionality will be implemented soon!');
+    }
+
+    function viewSubscriptionDetails(subscriptionId) {
+        // Implement view details functionality
+        alert(`View details for subscription ID: ${subscriptionId}`);
+    }
+
+    function manageSubscription(subscriptionId) {
+        // Implement manage subscription functionality
+        alert(`Manage subscription ID: ${subscriptionId}`);
+    }
+
+    // Search and filter functionality
+    function setupSubscriptionFilters() {
+        const searchInput = document.getElementById('subscription-search');
+        const statusFilter = document.getElementById('status-filter');
+        const planFilter = document.getElementById('plan-filter');
+
+        function applyFilters() {
+            let filtered = [...subscriptionData];
+
+            const searchTerm = searchInput?.value.toLowerCase() || '';
+            const statusValue = statusFilter?.value || '';
+            const planValue = planFilter?.value || '';
+
+            if (searchTerm) {
+                filtered = filtered.filter(sub =>
+                    sub.school_name.toLowerCase().includes(searchTerm) ||
+                    sub.school_email.toLowerCase().includes(searchTerm) ||
+                    sub.plan_name.toLowerCase().includes(searchTerm) ||
+                    (sub.actual_status || sub.status).toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (statusValue) {
+                filtered = filtered.filter(sub => (sub.actual_status || sub.status) === statusValue);
+            }
+
+            if (planValue) {
+                filtered = filtered.filter(sub => sub.plan_name === planValue);
+            }
+
+            filteredSubscriptionData = filtered;
+            displaySubscriptions(filteredSubscriptionData);
+        }
+
+        searchInput?.addEventListener('input', applyFilters);
+        statusFilter?.addEventListener('change', applyFilters);
+        planFilter?.addEventListener('change', applyFilters);
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         showSection('dashboard');
+        setupSubscriptionFilters();
     });
 
     // Enhanced search functionality
@@ -1317,56 +1690,37 @@
     document.getElementById('closeViewSchoolModal')?.addEventListener('click', closeViewSchoolModal);
 
     function fetchSchoolDetails(schoolId) {
-        // Since we don't have a specific endpoint, we'll get the data from the current table
-        // or we can create a new endpoint. For now, let's simulate fetching from existing data
+        // Show loading state
+        document.getElementById('schoolDetailsLoading').classList.remove('hidden');
+        document.getElementById('schoolDetailsContent').classList.add('hidden');
+        document.getElementById('schoolDetailsError').classList.add('hidden');
 
-        // Try to get school data from the current table
-        const schoolRows = document.querySelectorAll('#schools-tbody tr');
-        let schoolData = null;
-
-        schoolRows.forEach(row => {
-            const viewButton = row.querySelector(`button[onclick*="${schoolId}"]`);
-            if (viewButton) {
-                const cells = row.cells;
-                if (cells.length >= 6) {
-                    schoolData = {
-                        id: schoolId,
-                        name: cells[0].textContent.trim(),
-                        email: cells[1].textContent.trim(),
-                        phone: cells[2].textContent.trim(),
-                        address: cells[3].textContent.trim(),
-                        status: cells[4].querySelector('span')?.textContent.trim() || 'Unknown',
-                        created_at: cells[5].textContent.trim(),
-                        plan_id: 'N/A', // We don't have this in the table
-                        updated_at: 'N/A' // We don't have this in the table
-                    };
-                }
+        // Fetch school details from the dedicated endpoint
+        fetch(`/superadmin/getSchoolDetails/${schoolId}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
             }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success && data.school) {
+                displaySchoolDetails(data.school);
+            } else {
+                console.error('API Error:', data.message);
+                showSchoolDetailsError();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching school details:', error);
+            showSchoolDetailsError();
         });
-
-        if (schoolData) {
-            displaySchoolDetails(schoolData);
-        } else {
-            // Fallback: try to fetch from server
-            fetch(`/admin/schools/all`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const school = data.schools.find(s => s.id == schoolId);
-                        if (school) {
-                            displaySchoolDetails(school);
-                        } else {
-                            showSchoolDetailsError();
-                        }
-                    } else {
-                        showSchoolDetailsError();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching school details:', error);
-                    showSchoolDetailsError();
-                });
-        }
     }
 
     function displaySchoolDetails(school) {
@@ -1375,24 +1729,29 @@
         document.getElementById('schoolDetailsContent').classList.remove('hidden');
         document.getElementById('schoolDetailsError').classList.add('hidden');
 
-        // Populate school details
-        document.getElementById('school-name').textContent = school.name || 'N/A';
-        document.getElementById('school-email').textContent = school.email || 'N/A';
-        document.getElementById('school-phone').textContent = school.phone || 'N/A';
-        document.getElementById('school-address').textContent = school.address || 'N/A';
-        document.getElementById('school-plan').textContent = getPlanName(school.plan_id) || 'N/A';
-        document.getElementById('school-created').textContent = formatDate(school.created_at) || 'N/A';
-        document.getElementById('school-updated').textContent = formatDate(school.updated_at) || 'N/A';
+        // Populate school details with enhanced data handling
+        document.getElementById('school-name').textContent = school.name || 'Not Available';
+        document.getElementById('school-email').textContent = school.email || 'Not Available';
+        document.getElementById('school-phone').textContent = school.phone || 'Not Available';
+        document.getElementById('school-address').textContent = school.address || 'Not Available';
 
-        // Set status badge
+        // Handle plan information
+        const planText = getPlanName(school.plan_id);
+        document.getElementById('school-plan').textContent = planText;
+
+        // Format and display dates
+        document.getElementById('school-created').textContent = formatDate(school.created_at);
+        document.getElementById('school-updated').textContent = formatDate(school.updated_at);
+
+        // Set status badge with enhanced styling
         const statusElement = document.getElementById('school-status');
-        const statusBadge = getStatusBadge(school.status);
+        const statusBadge = getEnhancedStatusBadge(school.status);
         statusElement.outerHTML = '<span id="school-status">' + statusBadge + '</span>';
 
-        // Show/hide rejection reason
+        // Show/hide rejection reason with enhanced styling
         const rejectionContainer = document.getElementById('rejection-reason-container');
         const rejectionReason = document.getElementById('school-rejection-reason');
-        if (school.rejection_reason) {
+        if (school.rejection_reason && school.rejection_reason.trim() !== '') {
             rejectionReason.textContent = school.rejection_reason;
             rejectionContainer.classList.remove('hidden');
         } else {
@@ -1421,25 +1780,37 @@
     function getPlanName(planId) {
         const plans = {
             '1': 'Free Trial (30 days)',
-            '2': 'Professional ($49/month)',
-            '3': 'Enterprise ($99/month)'
+            '2': 'Professional (₹2,999/month)'
         };
-        return plans[planId] || `Plan ${planId}`;
+        return plans[planId] || (planId ? `Plan ${planId}` : 'Not Assigned');
     }
 
     function formatDate(dateString) {
-        if (!dateString || dateString === 'N/A') return 'N/A';
+        if (!dateString || dateString === 'N/A' || dateString === null) return 'Not Available';
         try {
-            return new Date(dateString).toLocaleDateString('en-US', {
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return 'Invalid Date';
+
+            return date.toLocaleDateString('en-IN', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
                 hour: '2-digit',
-                minute: '2-digit'
+                minute: '2-digit',
+                hour12: true
             });
         } catch (e) {
-            return dateString;
+            return 'Invalid Date';
         }
+    }
+
+    function getEnhancedStatusBadge(status) {
+        const badges = {
+            'active': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800 border border-green-200"><i class="fas fa-check-circle mr-1"></i>Active</span>',
+            'inactive': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200"><i class="fas fa-clock mr-1"></i>Pending Approval</span>',
+            'rejected': '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800 border border-red-200"><i class="fas fa-times-circle mr-1"></i>Rejected</span>'
+        };
+        return badges[status] || '<span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200"><i class="fas fa-question-circle mr-1"></i>Unknown</span>';
     }
 
     function approveSchoolFromModal() {

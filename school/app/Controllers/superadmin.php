@@ -499,7 +499,9 @@ public function viewSchoolDetails($id)
             $updated = $this->userModel->update($userId, ['status' => $newStatus]);
 
             if ($updated) {
+                // TODO: Enable audit logging once audit tables are created
                 // Log the audit action
+                /*
                 $this->auditLogger->logUpdate(
                     'user',
                     $userId,
@@ -522,6 +524,7 @@ public function viewSchoolDetails($id)
                     ['status' => $newStatus],
                     'medium'
                 );
+                */
             }
 
             return $this->response->setJSON([
@@ -565,7 +568,9 @@ public function viewSchoolDetails($id)
             ]);
 
             if ($updated) {
+                // TODO: Enable audit logging once audit tables are created
                 // Log the audit action
+                /*
                 $this->auditLogger->logDelete(
                     'user',
                     $userId,
@@ -587,6 +592,7 @@ public function viewSchoolDetails($id)
                     null,
                     'high'
                 );
+                */
             }
 
             return $this->response->setJSON([

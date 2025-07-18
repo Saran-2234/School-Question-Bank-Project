@@ -299,41 +299,48 @@
                 <p class="text-xl text-gray-600">Start with a free trial, upgrade when you're ready</p>
             </div>
             <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                <div class="bg-gray-50 p-8 rounded-xl border-2 border-gray-200">
-                    <div class="text-center">
-                        <h3 class="text-2xl font-bold mb-4">Free Trial</h3>
+                <!-- Free Trial Plan -->
+                <div class="bg-white p-8 rounded-xl border-2 border-gray-200 hover:border-gray-300 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 flex flex-col">
+                    <div class="text-center flex-grow">
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800">Free Trial</h3>
                         <div class="text-4xl font-bold text-gray-800 mb-2">₹0</div>
                         <p class="text-gray-600 mb-6">30 days free trial</p>
-                        <ul class="text-left space-y-3 mb-8">
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 questions</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>5 subjects maximum</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>5 users maximum</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Basic printing</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Email support</li>
+                        <ul class="text-left space-y-3 mb-8 flex-grow">
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Up to 50 questions</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>5 subjects maximum</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>5 users maximum</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Basic printing</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Email support</span></li>
                         </ul>
-                        <button data-register-modal data-plan="free" class="w-full bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition duration-300">
-                            Start Free Trial
+                    </div>
+                    <div class="mt-auto">
+                        <button data-register-modal data-plan="free" class="w-full bg-gray-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-700 transform hover:scale-105 transition-all duration-300 shadow-md hover:shadow-lg">
+                            <i class="fas fa-gift mr-2"></i>Start Free Trial
                         </button>
                     </div>
                 </div>
-                <div class="bg-indigo-50 p-8 rounded-xl border-2 border-indigo-500 relative">
+
+                <!-- Professional Plan -->
+                <div class="bg-white p-8 rounded-xl border-2 border-indigo-500 hover:border-indigo-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 relative flex flex-col">
                     <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                        <span class="bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-semibold">Most Popular</span>
+                        <span class="bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg">Most Popular</span>
                     </div>
-                    <div class="text-center">
-                        <h3 class="text-2xl font-bold mb-4">Professional</h3>
+                    <div class="text-center flex-grow">
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-600">Professional</h3>
                         <div class="text-4xl font-bold text-indigo-600 mb-2">₹999</div>
                         <p class="text-gray-600 mb-6">per school/month</p>
-                        <ul class="text-left space-y-3 mb-8">
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited questions</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Unlimited subjects</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Up to 50 users</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Export & Print</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Audit logging</li>
-                            <li><i class="fas fa-check text-green-500 mr-2"></i>Priority support</li>
+                        <ul class="text-left space-y-3 mb-8 flex-grow">
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Unlimited questions</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Unlimited subjects</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Up to 50 users</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Export & Print</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Audit logging</span></li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Priority support</span></li>
                         </ul>
-                        <button data-register-modal data-plan="professional" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition duration-300">
-                            Get Started
+                    </div>
+                    <div class="mt-auto">
+                        <button data-register-modal data-plan="professional" class="w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 transform hover:scale-105 transition-all duration-300 shadow-md hover:shadow-lg">
+                            <i class="fas fa-rocket mr-2"></i>Get Started
                         </button>
                     </div>
                 </div>

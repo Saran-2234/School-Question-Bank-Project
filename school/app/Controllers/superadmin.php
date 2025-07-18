@@ -1107,5 +1107,261 @@ public function getSubscriptionData()
     ]);
 }
 
+/**
+ * Get analytics data for the analytics dashboard
+ */
+public function getAnalyticsData()
+{
+    if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'Access denied'
+        ]);
+    }
+
+    try {
+        $request = $this->request;
+        $dateRange = $request->getGet('date_range') ?? '30';
+        $startDate = $request->getGet('start_date');
+        $endDate = $request->getGet('end_date');
+
+        // Calculate date ranges
+        if ($dateRange === 'custom' && $startDate && $endDate) {
+            $currentStart = $startDate;
+            $currentEnd = $endDate;
+            $daysDiff = (strtotime($endDate) - strtotime($startDate)) / (60 * 60 * 24);
+            $previousStart = date('Y-m-d', strtotime($startDate . " -{$daysDiff} days"));
+            $previousEnd = date('Y-m-d', strtotime($endDate . " -{$daysDiff} days"));
+        } else {
+            $days = (int)$dateRange;
+            $currentStart = date('Y-m-d', strtotime("-{$days} days"));
+            $currentEnd = date('Y-m-d');
+            $previousStart = date('Y-m-d', strtotime("-" . ($days * 2) . " days"));
+            $previousEnd = date('Y-m-d', strtotime("-{$days} days"));
+        }
+
+        // Get current period statistics
+        $currentStats = $this->getStatsForPeriod($currentStart, $currentEnd);
+        $previousStats = $this->getStatsForPeriod($previousStart, $previousEnd);
+
+        // Calculate trends
+        $trends = $this->calculateTrends($currentStats, $previousStats);
+
+        // Get time series data for charts
+        $chartData = $this->getChartData($currentStart, $currentEnd, $dateRange);
+
+        // Get subscription distribution
+        $subscriptionModel = new SubscriptionModel();
+        $subscriptionStats = [
+            'active' => $subscriptionModel->where('status', 'active')->countAllResults(),
+            'trial' => $subscriptionModel->where('amount', 0)->countAllResults(),
+            'expired' => $subscriptionModel->whereIn('status', ['expired', 'cancelled', 'suspended'])->countAllResults(),
+            'pending' => $subscriptionModel->where('status', 'pending')->countAllResults()
+        ];
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => [
+                'stats' => $currentStats,
+                'trends' => $trends,
+                'chart_data' => $chartData,
+                'subscription_stats' => $subscriptionStats,
+                'date_range' => [
+                    'start' => $currentStart,
+                    'end' => $currentEnd,
+                    'days' => $dateRange
+                ]
+            ]
+        ]);
+    } catch (\Exception $e) {
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'Failed to fetch analytics data: ' . $e->getMessage()
+        ]);
+    }
+}
+
+/**
+ * Get statistics for a specific period
+ */
+private function getStatsForPeriod($startDate, $endDate)
+{
+    // For analytics, show cumulative totals as of the end date
+    $totalUsers = $this->userModel
+        ->where('created_at <=', $endDate . ' 23:59:59')
+        ->where('is_deleted', 0)
+        ->countAllResults();
+
+    $totalSchools = $this->schoolModel
+        ->where('created_at <=', $endDate . ' 23:59:59')
+        ->countAllResults();
+
+    // Active schools as of the end date
+    $activeSchools = $this->schoolModel
+        ->where('status', 'active')
+        ->where('created_at <=', $endDate . ' 23:59:59')
+        ->countAllResults();
+
+    $questionModel = new \App\Models\QuestionModel();
+    $totalQuestions = $questionModel
+        ->where('created_at <=', $endDate . ' 23:59:59')
+        ->where('deleted_at', null)
+        ->countAllResults();
+
+    // Revenue for the period (actual period revenue)
+    $paymentModel = new \App\Models\PaymentLogModel();
+    $result = $paymentModel->select('SUM(amount) as total')
+        ->where('status', 'completed')
+        ->where('processed_at >=', $startDate . ' 00:00:00')
+        ->where('processed_at <=', $endDate . ' 23:59:59')
+        ->first();
+    $revenue = floatval($result['total'] ?? 0);
+
+    return [
+        'total_users' => $totalUsers,
+        'total_schools' => $totalSchools,
+        'active_schools' => $activeSchools,
+        'total_questions' => $totalQuestions,
+        'revenue' => $revenue
+    ];
+}
+
+/**
+ * Calculate trends between current and previous periods
+ */
+private function calculateTrends($current, $previous)
+{
+    $trends = [];
+
+    foreach ($current as $key => $value) {
+        $prevValue = $previous[$key] ?? 0;
+
+        if ($prevValue == 0) {
+            $change = $value > 0 ? 100 : 0;
+        } else {
+            $change = round((($value - $prevValue) / $prevValue) * 100, 1);
+        }
+
+        $trends[$key] = [
+            'current' => $value,
+            'previous' => $prevValue,
+            'change' => $change,
+            'direction' => $change > 0 ? 'up' : ($change < 0 ? 'down' : 'same')
+        ];
+    }
+
+    return $trends;
+}
+
+/**
+ * Get chart data for the specified period
+ */
+private function getChartData($startDate, $endDate, $dateRange)
+{
+    $days = (int)$dateRange;
+    if ($dateRange === 'custom') {
+        $days = (strtotime($endDate) - strtotime($startDate)) / (60 * 60 * 24);
+    }
+
+    // Determine interval based on date range
+    if ($days <= 7) {
+        $interval = 'day';
+        $format = 'Y-m-d';
+        $labelFormat = 'M j';
+    } elseif ($days <= 90) {
+        $interval = 'week';
+        $format = 'Y-W';
+        $labelFormat = 'M j';
+    } else {
+        $interval = 'month';
+        $format = 'Y-m';
+        $labelFormat = 'M Y';
+    }
+
+    return [
+        'users' => $this->getTimeSeriesData('users', $startDate, $endDate, $interval, $format, $labelFormat),
+        'schools' => $this->getTimeSeriesData('schools', $startDate, $endDate, $interval, $format, $labelFormat),
+        'questions' => $this->getTimeSeriesData('questions', $startDate, $endDate, $interval, $format, $labelFormat),
+        'revenue' => $this->getTimeSeriesData('revenue', $startDate, $endDate, $interval, $format, $labelFormat)
+    ];
+}
+
+/**
+ * Get time series data for a specific metric
+ */
+private function getTimeSeriesData($metric, $startDate, $endDate, $interval, $format, $labelFormat)
+{
+    $data = [];
+    $labels = [];
+
+    $current = strtotime($startDate);
+    $end = strtotime($endDate);
+
+    while ($current <= $end) {
+        $periodStart = date('Y-m-d', $current);
+
+        if ($interval === 'day') {
+            $periodEnd = $periodStart;
+            $current = strtotime('+1 day', $current);
+        } elseif ($interval === 'week') {
+            $periodEnd = date('Y-m-d', strtotime('+6 days', $current));
+            $current = strtotime('+1 week', $current);
+        } else { // month
+            $periodEnd = date('Y-m-t', $current);
+            $current = strtotime('+1 month', $current);
+        }
+
+        $value = $this->getMetricValue($metric, $periodStart, $periodEnd);
+
+        $data[] = $value;
+        $labels[] = date($labelFormat, strtotime($periodStart));
+    }
+
+    return [
+        'labels' => $labels,
+        'data' => $data
+    ];
+}
+
+/**
+ * Get metric value for a specific period (new registrations/activity in period)
+ */
+private function getMetricValue($metric, $startDate, $endDate)
+{
+    switch ($metric) {
+        case 'users':
+            return $this->userModel
+                ->where('created_at >=', $startDate . ' 00:00:00')
+                ->where('created_at <=', $endDate . ' 23:59:59')
+                ->where('is_deleted', 0)
+                ->countAllResults();
+
+        case 'schools':
+            return $this->schoolModel
+                ->where('created_at >=', $startDate . ' 00:00:00')
+                ->where('created_at <=', $endDate . ' 23:59:59')
+                ->countAllResults();
+
+        case 'questions':
+            $questionModel = new \App\Models\QuestionModel();
+            return $questionModel
+                ->where('created_at >=', $startDate . ' 00:00:00')
+                ->where('created_at <=', $endDate . ' 23:59:59')
+                ->where('deleted_at', null)
+                ->countAllResults();
+
+        case 'revenue':
+            $paymentModel = new \App\Models\PaymentLogModel();
+            $result = $paymentModel->select('SUM(amount) as total')
+                ->where('status', 'completed')
+                ->where('processed_at >=', $startDate . ' 00:00:00')
+                ->where('processed_at <=', $endDate . ' 23:59:59')
+                ->first();
+            return floatval($result['total'] ?? 0);
+
+        default:
+            return 0;
+    }
+}
 
 }

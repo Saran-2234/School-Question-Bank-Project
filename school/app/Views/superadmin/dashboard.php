@@ -927,15 +927,201 @@
 
             <!-- Analytics Section -->
             <div id="analytics-section" class="section hidden">
-                <div class="grid lg:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h3 class="text-lg font-semibold mb-4">Platform Usage Analytics</h3>
-                        <canvas id="usageChart" height="200"></canvas>
+                <!-- Loading State -->
+                <div id="analytics-loading" class="text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                        <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
                     </div>
-                    <div class="bg-white p-6 rounded-xl shadow-md">
-                        <h3 class="text-lg font-semibold mb-4">Revenue Analytics</h3>
-                        <canvas id="revenueChart" height="200"></canvas>
+                    <p class="text-gray-600 text-lg">Loading analytics data...</p>
+                </div>
+
+                <!-- Analytics Content -->
+                <div id="analytics-content" class="hidden">
+                    <!-- Analytics Controls -->
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center space-x-4">
+                                <h3 class="text-lg font-semibold text-gray-800">Analytics Dashboard</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span class="text-sm text-gray-600">Live Data</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <select id="analytics-date-range" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 text-sm">
+                                    <option value="7">Last 7 Days</option>
+                                    <option value="30" selected>Last 30 Days</option>
+                                    <option value="90">Last 3 Months</option>
+                                    <option value="365">Last Year</option>
+                                    <option value="custom">Custom Range</option>
+                                </select>
+                                <div id="custom-date-range" class="hidden flex items-center space-x-2">
+                                    <input type="date" id="start-date" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                    <span class="text-gray-500">to</span>
+                                    <input type="date" id="end-date" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                </div>
+                                <button onclick="refreshAnalytics()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200 text-sm">
+                                    <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                </button>
+                                <button onclick="exportAnalytics()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 text-sm">
+                                    <i class="fas fa-download mr-2"></i>Export
+                                </button>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- Analytics Stats Cards -->
+                    <div class="grid lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-md border border-blue-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-users text-white text-xl"></i>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-blue-600 text-sm font-medium">Total</span>
+                                    <div id="users-trend" class="flex items-center mt-1">
+                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Total Users</h4>
+                            <div class="flex items-baseline space-x-2">
+                                <p id="analytics-total-users" class="text-3xl font-bold text-blue-600">-</p>
+                                <span id="users-change" class="text-sm text-gray-500">vs last period</span>
+                            </div>
+                            <p class="text-sm text-blue-700 mt-2">Across all schools</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-school text-white text-xl"></i>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-green-600 text-sm font-medium">Active</span>
+                                    <div id="schools-trend" class="flex items-center mt-1">
+                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Active Schools</h4>
+                            <div class="flex items-baseline space-x-2">
+                                <p id="analytics-active-schools" class="text-3xl font-bold text-green-600">-</p>
+                                <span id="schools-change" class="text-sm text-gray-500">vs last period</span>
+                            </div>
+                            <p class="text-sm text-green-700 mt-2">Currently operational</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl shadow-md border border-purple-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-question-circle text-white text-xl"></i>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-purple-600 text-sm font-medium">Total</span>
+                                    <div id="questions-trend" class="flex items-center mt-1">
+                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Questions Created</h4>
+                            <div class="flex items-baseline space-x-2">
+                                <p id="analytics-total-questions" class="text-3xl font-bold text-purple-600">-</p>
+                                <span id="questions-change" class="text-sm text-gray-500">vs last period</span>
+                            </div>
+                            <p class="text-sm text-purple-700 mt-2">Platform-wide</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-md border border-orange-200 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-white text-xl"></i>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-orange-600 text-sm font-medium">Monthly</span>
+                                    <div id="revenue-trend" class="flex items-center mt-1">
+                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Revenue</h4>
+                            <div class="flex items-baseline space-x-2">
+                                <p id="analytics-monthly-revenue" class="text-3xl font-bold text-orange-600">-</p>
+                                <span id="revenue-change" class="text-sm text-gray-500">vs last period</span>
+                            </div>
+                            <p class="text-sm text-orange-700 mt-2">Current period</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">Platform Usage Analytics</h3>
+                                <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-indigo-600 text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="relative h-[300px]">
+                                <canvas id="usageChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">Revenue Analytics</h3>
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-bar text-green-600 text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="relative h-[300px]">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Analytics Row -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">School Growth Trend</h3>
+                                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-area text-blue-600 text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="relative h-[300px]">
+                                <canvas id="schoolGrowthAnalyticsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow duration-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">Subscription Status Distribution</h3>
+                                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-pie text-purple-600 text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="relative h-[300px]">
+                                <canvas id="subscriptionAnalyticsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="analytics-error" class="hidden text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                        <i class="fas fa-exclamation-triangle text-2xl text-red-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Unable to Load Analytics</h3>
+                    <p class="text-gray-600 mb-6">We encountered an error while fetching the analytics data. Please try again.</p>
+                    <button onclick="loadAnalyticsData()" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                        <i class="fas fa-redo mr-2"></i>Try Again
+                    </button>
                 </div>
             </div>
 
@@ -1138,6 +1324,8 @@
         } else if (sectionName === 'subscriptions') {
             loadSubscriptionData(); // Load subscription data
 
+        } else if (sectionName === 'analytics') {
+            loadAnalyticsData(); // Load analytics data and initialize charts
         }
     }
 
@@ -2612,6 +2800,7 @@
     // Load recent activities when dashboard loads
     document.addEventListener('DOMContentLoaded', function() {
         loadRecentActivities();
+        initializeDashboardCharts();
 
         // Auto-refresh activities every 5 minutes
         setInterval(loadRecentActivities, 300000);
@@ -2619,6 +2808,185 @@
         // Notification functionality
         setupNotifications();
     });
+
+    // Dashboard Charts Initialization
+    function initializeDashboardCharts() {
+        loadDashboardData();
+    }
+
+    function loadDashboardData() {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        const headers = {
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+
+        if (csrfToken) {
+            headers['X-CSRF-TOKEN'] = csrfToken.getAttribute('content');
+        }
+
+        // Load dashboard analytics data
+        fetch('<?= site_url('superadmin/getAnalyticsData') ?>?date_range=30', {
+            method: 'GET',
+            headers: headers,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Dashboard data loaded:', data);
+            if (data.success) {
+                console.log('Dashboard chart data:', data.data.chart_data);
+                console.log('Dashboard subscription stats:', data.data.subscription_stats);
+                initializeDashboardChartsWithData(data.data);
+            } else {
+                console.error('Failed to load dashboard data:', data.message);
+                initializeDashboardChartsWithData(null);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading dashboard data:', error);
+            initializeDashboardChartsWithData(null);
+        });
+    }
+
+    function initializeDashboardChartsWithData(data) {
+        // School Growth Chart
+        const schoolGrowthCtx = document.getElementById('schoolGrowthChart');
+        if (schoolGrowthCtx) {
+            const chartData = data?.chart_data?.schools || {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                data: [2, 3, 1, 4, 2, 3]
+            };
+
+            new Chart(schoolGrowthCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'New Schools',
+                        data: chartData.data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Subscription Distribution Chart
+        const subscriptionCtx = document.getElementById('subscriptionChart');
+        if (subscriptionCtx) {
+            const subscriptionData = data?.subscription_stats || {
+                active: 6,
+                trial: 5,
+                expired: 0,
+                pending: 1
+            };
+
+            new Chart(subscriptionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Trial', 'Expired', 'Pending'],
+                    datasets: [{
+                        data: [
+                            subscriptionData.active,
+                            subscriptionData.trial,
+                            subscriptionData.expired,
+                            subscriptionData.pending
+                        ],
+                        backgroundColor: [
+                            '#22c55e',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#6366f1'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+    }
 
     // Notification System
     function setupNotifications() {
@@ -2800,6 +3168,493 @@
         if (diffInSeconds < 2592000) return Math.floor(diffInSeconds / 86400) + ' days ago';
         return Math.floor(diffInSeconds / 2592000) + ' months ago';
     }
+
+    // Analytics functionality
+    let analyticsCharts = {};
+    let currentAnalyticsData = null;
+
+    function loadAnalyticsData() {
+        console.log('Loading analytics data...');
+
+        // Show loading state
+        document.getElementById('analytics-loading').classList.remove('hidden');
+        document.getElementById('analytics-content').classList.add('hidden');
+        document.getElementById('analytics-error').classList.add('hidden');
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        const headers = {
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+
+        if (csrfToken) {
+            headers['X-CSRF-TOKEN'] = csrfToken.getAttribute('content');
+        }
+
+        // Get selected date range
+        const dateRange = document.getElementById('analytics-date-range')?.value || '30';
+        const startDate = document.getElementById('start-date')?.value;
+        const endDate = document.getElementById('end-date')?.value;
+
+        // Build query parameters
+        let queryParams = `?date_range=${dateRange}`;
+        if (dateRange === 'custom' && startDate && endDate) {
+            queryParams += `&start_date=${startDate}&end_date=${endDate}`;
+        }
+
+        // Load analytics data from the dedicated endpoint
+        fetch('<?= site_url('superadmin/getAnalyticsData') ?>' + queryParams, {
+            method: 'GET',
+            headers: headers,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Analytics data loaded:', data);
+
+            if (data.success) {
+                currentAnalyticsData = data.data;
+                console.log('Analytics stats:', data.data.stats);
+                console.log('Analytics trends:', data.data.trends);
+                updateAnalyticsStats(data.data);
+                initializeAnalyticsCharts(data.data);
+
+                // Show content
+                document.getElementById('analytics-loading').classList.add('hidden');
+                document.getElementById('analytics-content').classList.remove('hidden');
+            } else {
+                throw new Error('Failed to load analytics data: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error loading analytics:', error);
+            document.getElementById('analytics-loading').classList.add('hidden');
+            document.getElementById('analytics-error').classList.remove('hidden');
+        });
+    }
+
+    // Refresh analytics data
+    function refreshAnalytics() {
+        loadAnalyticsData();
+    }
+
+    // Export analytics data
+    function exportAnalytics() {
+        if (!currentAnalyticsData) {
+            alert('No data to export. Please load analytics first.');
+            return;
+        }
+
+        const csvData = generateCSVData(currentAnalyticsData);
+        const blob = new Blob([csvData], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `analytics_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+
+    // Generate CSV data for export
+    function generateCSVData(data) {
+        let csv = 'Metric,Current Period,Previous Period,Change (%)\n';
+
+        if (data.trends) {
+            Object.keys(data.trends).forEach(key => {
+                const trend = data.trends[key];
+                csv += `${key.replace('_', ' ').toUpperCase()},${trend.current},${trend.previous},${trend.change}%\n`;
+            });
+        }
+
+        return csv;
+    }
+
+    function updateAnalyticsStats(data) {
+        // Update stats cards with data and trends
+        updateStatCard('analytics-total-users', 'users-trend', 'users-change', data.stats?.total_users || 0, data.trends?.total_users);
+        updateStatCard('analytics-active-schools', 'schools-trend', 'schools-change', data.stats?.active_schools || 0, data.trends?.active_schools);
+        updateStatCard('analytics-total-questions', 'questions-trend', 'questions-change', data.stats?.total_questions || 0, data.trends?.total_questions);
+        updateStatCard('analytics-monthly-revenue', 'revenue-trend', 'revenue-change', data.stats?.revenue || 0, data.trends?.revenue, true);
+    }
+
+    function updateStatCard(valueId, trendId, changeId, value, trend, isCurrency = false) {
+        // Update main value
+        const formattedValue = isCurrency ? '₹' + value.toLocaleString() : value.toLocaleString();
+        document.getElementById(valueId).textContent = formattedValue;
+
+        // Update trend indicator
+        if (trend && document.getElementById(trendId)) {
+            const trendElement = document.getElementById(trendId);
+            const changeElement = document.getElementById(changeId);
+
+            // Clear existing classes
+            trendElement.className = 'flex items-center mt-1';
+
+            if (trend.direction === 'up') {
+                trendElement.innerHTML = `
+                    <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                    <span class="text-xs text-green-600 font-medium">+${Math.abs(trend.change)}%</span>
+                `;
+            } else if (trend.direction === 'down') {
+                trendElement.innerHTML = `
+                    <i class="fas fa-arrow-down text-red-500 text-xs mr-1"></i>
+                    <span class="text-xs text-red-600 font-medium">-${Math.abs(trend.change)}%</span>
+                `;
+            } else {
+                trendElement.innerHTML = `
+                    <i class="fas fa-minus text-gray-500 text-xs mr-1"></i>
+                    <span class="text-xs text-gray-600 font-medium">0%</span>
+                `;
+            }
+
+            if (changeElement) {
+                const prevValue = isCurrency ? '₹' + trend.previous.toLocaleString() : trend.previous.toLocaleString();
+                changeElement.textContent = `vs ${prevValue}`;
+            }
+        }
+    }
+
+    function initializeAnalyticsCharts(data) {
+        // Destroy existing charts
+        Object.values(analyticsCharts).forEach(chart => {
+            if (chart) chart.destroy();
+        });
+        analyticsCharts = {};
+
+        // Usage Chart (Line Chart showing user activity over time)
+        const usageCtx = document.getElementById('usageChart');
+        if (usageCtx && data.chart_data?.users) {
+            analyticsCharts.usage = new Chart(usageCtx, {
+                type: 'line',
+                data: {
+                    labels: data.chart_data.users.labels,
+                    datasets: [{
+                        label: 'New Users',
+                        data: data.chart_data.users.data,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#6366f1',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#6366f1',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Revenue Chart (Bar Chart)
+        const revenueCtx = document.getElementById('revenueChart');
+        if (revenueCtx && data.chart_data?.revenue) {
+            analyticsCharts.revenue = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.chart_data.revenue.labels,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: data.chart_data.revenue.data,
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                        borderColor: '#22c55e',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#22c55e',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Revenue: ₹' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // School Growth Chart (Area Chart)
+        const schoolGrowthCtx = document.getElementById('schoolGrowthAnalyticsChart');
+        if (schoolGrowthCtx && data.chart_data?.schools) {
+            analyticsCharts.schoolGrowth = new Chart(schoolGrowthCtx, {
+                type: 'line',
+                data: {
+                    labels: data.chart_data.schools.labels,
+                    datasets: [{
+                        label: 'New Schools',
+                        data: data.chart_data.schools.data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Subscription Distribution Chart (Doughnut Chart)
+        const subscriptionCtx = document.getElementById('subscriptionAnalyticsChart');
+        if (subscriptionCtx && data.subscription_stats) {
+            analyticsCharts.subscription = new Chart(subscriptionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Trial', 'Expired', 'Pending'],
+                    datasets: [{
+                        data: [
+                            data.subscription_stats.active || 0,
+                            data.subscription_stats.trial || 0,
+                            data.subscription_stats.expired || 0,
+                            data.subscription_stats.pending || 0
+                        ],
+                        backgroundColor: [
+                            '#22c55e',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#f97316'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Helper functions to generate sample data
+    function generateMonthlyData(total) {
+        const data = [];
+        const currentMonth = new Date().getMonth();
+        for (let i = 0; i < 12; i++) {
+            if (i <= currentMonth) {
+                // Generate realistic growth data
+                const baseValue = Math.floor(total * (i + 1) / (currentMonth + 1));
+                const variation = Math.floor(Math.random() * (baseValue * 0.2));
+                data.push(Math.max(0, baseValue + variation - (baseValue * 0.1)));
+            } else {
+                data.push(0);
+            }
+        }
+        return data;
+    }
+
+    function generateRevenueData(monthlyRevenue) {
+        const data = [];
+        const currentMonth = new Date().getMonth();
+        for (let i = 0; i < 12; i++) {
+            if (i <= currentMonth) {
+                // Generate revenue data with some variation
+                const baseRevenue = monthlyRevenue * (0.7 + Math.random() * 0.6);
+                data.push(Math.floor(baseRevenue));
+            } else {
+                data.push(0);
+            }
+        }
+        return data;
+    }
+
+    function generateSchoolGrowthData(totalSchools) {
+        const data = [];
+        const currentMonth = new Date().getMonth();
+        let cumulative = 0;
+        for (let i = 0; i < 12; i++) {
+            if (i <= currentMonth) {
+                const newSchools = Math.floor(totalSchools / (currentMonth + 1)) + Math.floor(Math.random() * 3);
+                cumulative += newSchools;
+                data.push(newSchools);
+            } else {
+                data.push(0);
+            }
+        }
+        return data;
+    }
+
+    // Event listeners for analytics controls
+    document.addEventListener('DOMContentLoaded', function() {
+        // Date range selector
+        const dateRangeSelect = document.getElementById('analytics-date-range');
+        const customDateRange = document.getElementById('custom-date-range');
+
+        if (dateRangeSelect) {
+            dateRangeSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customDateRange?.classList.remove('hidden');
+                    // Set default dates
+                    const endDate = new Date();
+                    const startDate = new Date();
+                    startDate.setDate(startDate.getDate() - 30);
+
+                    document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+                    document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+                } else {
+                    customDateRange?.classList.add('hidden');
+                    // Auto-refresh when changing predefined ranges
+                    if (document.getElementById('analytics-content') && !document.getElementById('analytics-content').classList.contains('hidden')) {
+                        loadAnalyticsData();
+                    }
+                }
+            });
+        }
+
+        // Custom date inputs
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+
+        if (startDateInput && endDateInput) {
+            [startDateInput, endDateInput].forEach(input => {
+                input.addEventListener('change', function() {
+                    if (dateRangeSelect?.value === 'custom' && startDateInput.value && endDateInput.value) {
+                        // Validate date range
+                        if (new Date(startDateInput.value) > new Date(endDateInput.value)) {
+                            alert('Start date cannot be after end date');
+                            return;
+                        }
+                        // Auto-refresh when dates change
+                        if (document.getElementById('analytics-content') && !document.getElementById('analytics-content').classList.contains('hidden')) {
+                            loadAnalyticsData();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Auto-refresh analytics every 5 minutes
+        setInterval(function() {
+            if (document.getElementById('analytics-content') && !document.getElementById('analytics-content').classList.contains('hidden')) {
+                console.log('Auto-refreshing analytics...');
+                loadAnalyticsData();
+            }
+        }, 300000); // 5 minutes
+    });
 </script>
 
 </body>

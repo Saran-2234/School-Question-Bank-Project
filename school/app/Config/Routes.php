@@ -86,6 +86,7 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
 
     $routes->get('getSchoolDetails/(:num)', 'SuperAdmin::getSchoolDetails/$1');
     $routes->get('getSubscriptionData', 'SuperAdmin::getSubscriptionData');
+    $routes->get('getAnalyticsData', 'SuperAdmin::getAnalyticsData');
 
 });
 

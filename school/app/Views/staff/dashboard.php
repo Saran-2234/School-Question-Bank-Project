@@ -125,6 +125,11 @@
                     <i class="fas fa-plus-circle mr-3"></i>
                     Create Question
                 </a>
+                <a href="#" onclick="showSection('question-papers')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
+                    <i class="fas fa-file-alt mr-3"></i>
+                    Question Papers
+                </a>
                 <a href="#" onclick="showSection('subjects')"
                     class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-600 transition duration-200">
                     <i class="fas fa-book mr-3"></i>
@@ -280,7 +285,7 @@
                     </div>
 
                     <!-- Quick Actions -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
                             <div class="text-center">
                                 <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -302,6 +307,18 @@
                                 <p class="text-sm text-gray-600 mb-4">View and manage your created questions</p>
                                 <button onclick="showSection('questions')" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200">
                                     View Questions
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-file-alt text-orange-600 text-2xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-800 mb-2">Question Papers</h4>
+                                <p class="text-sm text-gray-600 mb-4">Create and manage question papers</p>
+                                <button onclick="showSection('question-papers')" class="w-full bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition duration-200">
+                                    Manage Papers
                                 </button>
                             </div>
                         </div>
@@ -604,6 +621,66 @@
                     </div>
                 </div>
 
+                <!-- Question Papers Section -->
+                <div id="question-papers-section" class="section hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800">Question Papers</h3>
+                                    <p class="text-sm text-gray-600">Create and manage question papers using your approved questions</p>
+                                </div>
+                                <button onclick="showCreateQuestionPaperModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                    <i class="fas fa-plus mr-2"></i>Create Question Paper
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question Papers List -->
+                        <div class="p-6">
+                            <div id="question-papers-loading" class="text-center py-8">
+                                <i class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"></i>
+                                <p class="text-gray-500">Loading question papers...</p>
+                            </div>
+
+                            <div id="question-papers-content" class="hidden">
+                                <!-- Filter and Search -->
+                                <div class="mb-6 flex flex-col sm:flex-row gap-4">
+                                    <div class="flex-1">
+                                        <input type="text" id="paper-search" placeholder="Search question papers..."
+                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <select id="paper-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                            <option value="">All Status</option>
+                                            <option value="draft">Draft</option>
+                                            <option value="published">Published</option>
+                                        </select>
+                                        <select id="paper-subject-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                            <option value="">All Subjects</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Papers Grid -->
+                                <div id="question-papers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <!-- Papers will be loaded here -->
+                                </div>
+
+                                <!-- Empty State -->
+                                <div id="no-papers-message" class="text-center py-12 hidden">
+                                    <i class="fas fa-file-alt text-gray-300 text-6xl mb-4"></i>
+                                    <h4 class="text-lg font-medium text-gray-600 mb-2">No Question Papers Yet</h4>
+                                    <p class="text-gray-500 mb-6">Create your first question paper to get started</p>
+                                    <button onclick="showCreateQuestionPaperModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-200">
+                                        <i class="fas fa-plus mr-2"></i>Create Question Paper
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Profile Section -->
                 <div id="profile-section" class="section hidden">
                     <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
@@ -755,6 +832,96 @@
         </div>
     </div>
 
+    <!-- Template Selection Modal -->
+    <div id="templateSelectionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Create Question Paper</h3>
+                    <p class="text-sm text-gray-600">Choose a template to get started</p>
+                </div>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideTemplateSelectionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Tamil Nadu SSLC Template -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 hover:bg-indigo-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-sslc')">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-graduation-cap text-indigo-600 text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu SSLC</h4>
+                            <p class="text-sm text-gray-600 mb-4">Official TN Board Class 10 format</p>
+                            <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                <span><i class="fas fa-clock mr-1"></i>2.5 Hours</span>
+                                <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                            </div>
+                            <button class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                                Use SSLC Template
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tamil Nadu HSC 1 Template -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-green-400 hover:bg-green-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc1')">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-university text-green-600 text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 1</h4>
+                            <p class="text-sm text-gray-600 mb-4">Plus One (Standard 11) format</p>
+                            <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
+                                <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                            </div>
+                            <button class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                Use HSC 1 Template
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tamil Nadu HSC 2 Template -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-emerald-400 hover:bg-emerald-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc2')">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-university text-emerald-600 text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 2</h4>
+                            <p class="text-sm text-gray-600 mb-4">Plus Two (Standard 12) format</p>
+                            <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
+                                <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                            </div>
+                            <button class="w-full bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors">
+                                Use HSC 2 Template
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Template -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-purple-400 hover:bg-purple-50 transition-all cursor-pointer template-card" onclick="selectTemplate('custom')">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-cogs text-purple-600 text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-gray-800 mb-2">Custom Template</h4>
+                            <p class="text-sm text-gray-600 mb-4">Design your own format</p>
+                            <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                <span><i class="fas fa-clock mr-1"></i>Flexible</span>
+                                <span><i class="fas fa-star mr-1"></i>Custom</span>
+                            </div>
+                            <button class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
+                                Create Custom
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 <script>
 // Dynamic subject loading from server
 
@@ -790,6 +957,7 @@ function showSection(sectionName) {
         'dashboard': 'Staff Dashboard',
         'questions': 'My Questions',
         'create-question': 'Create Question',
+        'question-papers': 'Question Papers',
         'subjects': 'Subjects',
         'reports': 'Reports',
         'profile': 'Profile'
@@ -815,6 +983,10 @@ function showSection(sectionName) {
     } else if (sectionName === 'subjects') {
         setTimeout(() => {
             loadSubjectsWithCounts();
+        }, 100);
+    } else if (sectionName === 'question-papers') {
+        setTimeout(() => {
+            loadQuestionPapers();
         }, 100);
     } else if (sectionName === 'reports') {
         setTimeout(() => {
@@ -2674,6 +2846,1898 @@ function markAllAsRead() {
     notifications.forEach(n => n.read = true);
     updateNotificationDisplay();
 }
+
+// Question Papers Management Functions
+function loadQuestionPapers() {
+    const loadingDiv = document.getElementById('question-papers-loading');
+    const contentDiv = document.getElementById('question-papers-content');
+    const gridDiv = document.getElementById('question-papers-grid');
+    const noDataDiv = document.getElementById('no-papers-message');
+
+    loadingDiv.classList.remove('hidden');
+    contentDiv.classList.add('hidden');
+
+    fetch('/staff/getQuestionPapers', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        loadingDiv.classList.add('hidden');
+        contentDiv.classList.remove('hidden');
+
+        if (data.success && data.data && data.data.length > 0) {
+            displayQuestionPapers(data.data);
+            noDataDiv.classList.add('hidden');
+            gridDiv.classList.remove('hidden');
+        } else {
+            gridDiv.classList.add('hidden');
+            noDataDiv.classList.remove('hidden');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading question papers:', error);
+        loadingDiv.classList.add('hidden');
+        contentDiv.classList.remove('hidden');
+        gridDiv.classList.add('hidden');
+        noDataDiv.classList.remove('hidden');
+    });
+}
+
+function displayQuestionPapers(papers) {
+    const gridDiv = document.getElementById('question-papers-grid');
+
+    let html = '';
+    papers.forEach(paper => {
+        const statusColor = paper.status === 'published' ? 'green' : 'yellow';
+        const statusText = paper.status === 'published' ? 'Published' : 'Draft';
+
+        html += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition duration-200">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-1">${paper.title}</h4>
+                        <p class="text-sm text-gray-600">${paper.subject} - Standard ${paper.standard}</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-${statusColor}-100 text-${statusColor}-800">
+                        ${statusText}
+                    </span>
+                </div>
+
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Duration:</span>
+                        <span class="font-medium">${paper.duration} hours</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Total Marks:</span>
+                        <span class="font-medium">${paper.total_marks}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Questions:</span>
+                        <span class="font-medium">${paper.question_count || 0}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Created:</span>
+                        <span class="font-medium">${formatDate(paper.created_at)}</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="viewQuestionPaper(${paper.id})"
+                            class="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition duration-200">
+                        <i class="fas fa-eye mr-1"></i>View
+                    </button>
+                    ${paper.status === 'draft' ? `
+                        <button onclick="editQuestionPaper(${paper.id})"
+                                class="flex-1 bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition duration-200">
+                            <i class="fas fa-edit mr-1"></i>Edit
+                        </button>
+                    ` : ''}
+                    <button onclick="downloadQuestionPaper(${paper.id})"
+                            class="bg-gray-600 text-white py-2 px-3 rounded text-sm hover:bg-gray-700 transition duration-200">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    gridDiv.innerHTML = html;
+}
+
+function showCreateQuestionPaperModal() {
+    document.getElementById('templateSelectionModal').classList.remove('hidden');
+}
+
+function hideTemplateSelectionModal() {
+    document.getElementById('templateSelectionModal').classList.add('hidden');
+}
+
+// Template Selection and Question Paper Creation
+function selectTemplate(templateType) {
+    hideTemplateSelectionModal();
+
+    // Show notification based on template type
+    switch(templateType) {
+        case 'tn-sslc':
+            showNotification('Tamil Nadu SSLC template selected! Ready for question paper creation.', 'success');
+            loadSSLCTemplate();
+            break;
+        case 'tn-hsc1':
+            showNotification('Tamil Nadu HSC 1 (Plus One) template selected! Ready for question paper creation.', 'success');
+            loadHSC1Template();
+            break;
+        case 'tn-hsc2':
+            showNotification('Tamil Nadu HSC 2 (Plus Two) template selected! Ready for question paper creation.', 'success');
+            loadHSC2Template();
+            break;
+        case 'custom':
+            showNotification('Custom template selected! You can design your own format.', 'info');
+            loadCustomTemplate();
+            break;
+        default:
+            showNotification('Please select a valid template.', 'error');
+    }
+}
+
+function loadSSLCTemplate() {
+    showSubjectModal('sslc');
+}
+
+function loadHSC1Template() {
+    showSubjectModal('hsc1');
+}
+
+function loadHSC2Template() {
+    showSubjectModal('hsc2');
+}
+
+function loadCustomTemplate() {
+    // For now, show a simple custom form
+    showQuestionPaperForm('custom', 'custom');
+}
+
+function showSubjectModal(templateType) {
+    const subjects = getSubjectsForTemplate(templateType);
+
+    let modalHTML = `
+        <div id="subjectSelectionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Select Subject</h3>
+                        <p class="text-sm text-gray-600 mt-1">Choose the subject for your ${templateType.toUpperCase()} question paper</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeSubjectModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    `;
+
+    subjects.forEach(subject => {
+        modalHTML += `
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:bg-green-50 cursor-pointer transition-all"
+                 onclick="selectSubjectTemplate('${subject.key}', '${templateType}')">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas ${subject.icon} text-green-600"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">${subject.name}</h4>
+                    <p class="text-sm text-gray-600 mt-1">${subject.description}</p>
+                </div>
+            </div>
+        `;
+    });
+
+    modalHTML += `
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function getSubjectsForTemplate(templateType) {
+    const subjects = {
+        'sslc': [
+            { key: 'mathematics', name: 'Mathematics', icon: 'fas fa-calculator', description: 'Algebra, Geometry, Statistics' },
+            { key: 'science', name: 'Science', icon: 'fas fa-flask', description: 'Physics, Chemistry, Biology' },
+            { key: 'socialScience', name: 'Social Science', icon: 'fas fa-globe', description: 'History, Geography, Civics' },
+            { key: 'tamil', name: 'Tamil', icon: 'fas fa-language', description: 'Literature and Grammar' },
+            { key: 'english', name: 'English', icon: 'fas fa-book', description: 'Literature and Grammar' }
+        ],
+        'hsc1': [
+            // Common Subjects
+            { key: 'tamil', name: 'Tamil', icon: 'fas fa-language', description: 'Literature and Grammar' },
+            { key: 'english', name: 'English', icon: 'fas fa-book', description: 'Literature and Grammar' },
+
+            // Science Group
+            { key: 'mathematics', name: 'Mathematics', icon: 'fas fa-calculator', description: 'Advanced Mathematics' },
+            { key: 'physics', name: 'Physics', icon: 'fas fa-atom', description: 'Mechanics, Waves, Heat' },
+            { key: 'chemistry', name: 'Chemistry', icon: 'fas fa-flask', description: 'Organic, Inorganic' },
+            { key: 'biology', name: 'Biology', icon: 'fas fa-dna', description: 'Botany, Zoology' },
+            { key: 'computerScience', name: 'Computer Science', icon: 'fas fa-laptop-code', description: 'Programming, Data Structures' },
+
+            // Commerce Group
+            { key: 'accountancy', name: 'Accountancy', icon: 'fas fa-calculator', description: 'Financial Accounting, Cost Accounting' },
+            { key: 'commerce', name: 'Commerce', icon: 'fas fa-briefcase', description: 'Business Studies, Trade' },
+            { key: 'economics', name: 'Economics', icon: 'fas fa-chart-line', description: 'Micro & Macro Economics' },
+            { key: 'businessMaths', name: 'Business Mathematics', icon: 'fas fa-chart-bar', description: 'Statistics, Business Maths' },
+
+            // Arts/Humanities Group
+            { key: 'history', name: 'History', icon: 'fas fa-landmark', description: 'Ancient, Medieval, Modern History' },
+            { key: 'geography', name: 'Geography', icon: 'fas fa-globe-americas', description: 'Physical, Human Geography' },
+            { key: 'politicalScience', name: 'Political Science', icon: 'fas fa-university', description: 'Indian Government, Politics' },
+            { key: 'sociology', name: 'Sociology', icon: 'fas fa-users', description: 'Social Studies, Society' },
+            { key: 'psychology', name: 'Psychology', icon: 'fas fa-brain', description: 'Human Behavior, Mental Processes' },
+            { key: 'philosophy', name: 'Philosophy', icon: 'fas fa-lightbulb', description: 'Logic, Ethics, Metaphysics' }
+        ],
+        'hsc2': [
+            // Common Subjects
+            { key: 'tamil', name: 'Tamil', icon: 'fas fa-language', description: 'Literature and Grammar' },
+            { key: 'english', name: 'English', icon: 'fas fa-book', description: 'Literature and Grammar' },
+
+            // Science Group
+            { key: 'mathematics', name: 'Mathematics', icon: 'fas fa-calculator', description: 'Calculus, Algebra, Differential Equations' },
+            { key: 'physics', name: 'Physics', icon: 'fas fa-atom', description: 'Electromagnetism, Modern Physics, Optics' },
+            { key: 'chemistry', name: 'Chemistry', icon: 'fas fa-flask', description: 'Physical, Organic, Inorganic Chemistry' },
+            { key: 'biology', name: 'Biology', icon: 'fas fa-dna', description: 'Genetics, Ecology, Biotechnology' },
+            { key: 'computerScience', name: 'Computer Science', icon: 'fas fa-laptop-code', description: 'Advanced Programming, Data Structures' },
+
+            // Commerce Group
+            { key: 'accountancy', name: 'Accountancy', icon: 'fas fa-calculator', description: 'Company Accounts, Analysis of Financial Statements' },
+            { key: 'commerce', name: 'Commerce', icon: 'fas fa-briefcase', description: 'Business Studies, Entrepreneurship' },
+            { key: 'economics', name: 'Economics', icon: 'fas fa-chart-line', description: 'Indian Economic Development' },
+            { key: 'businessMaths', name: 'Business Mathematics', icon: 'fas fa-chart-bar', description: 'Applied Statistics, Operations Research' },
+
+            // Arts/Humanities Group
+            { key: 'history', name: 'History', icon: 'fas fa-landmark', description: 'Modern World History, Indian History' },
+            { key: 'geography', name: 'Geography', icon: 'fas fa-globe-americas', description: 'India - Physical Features, Resources' },
+            { key: 'politicalScience', name: 'Political Science', icon: 'fas fa-university', description: 'Contemporary World Politics' },
+            { key: 'sociology', name: 'Sociology', icon: 'fas fa-users', description: 'Social Change and Development in India' },
+            { key: 'psychology', name: 'Psychology', icon: 'fas fa-brain', description: 'Psychology and Life' },
+            { key: 'philosophy', name: 'Philosophy', icon: 'fas fa-lightbulb', description: 'Ethics and Indian Philosophy' },
+
+            // Additional Subjects
+            { key: 'homeScience', name: 'Home Science', icon: 'fas fa-home', description: 'Nutrition, Child Development' },
+            { key: 'publicAdministration', name: 'Public Administration', icon: 'fas fa-building', description: 'Administrative Theory, Indian Administration' },
+            { key: 'anthropology', name: 'Anthropology', icon: 'fas fa-user-friends', description: 'Cultural and Social Anthropology' },
+            { key: 'communicativeEnglish', name: 'Communicative English', icon: 'fas fa-comments', description: 'Advanced English Communication' }
+        ]
+    };
+
+    return subjects[templateType] || [];
+}
+
+function closeSubjectModal() {
+    const modal = document.getElementById('subjectSelectionModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function selectSubjectTemplate(subject, templateType) {
+    console.log(`Selected ${subject} template for ${templateType}`);
+    closeSubjectModal();
+    showNotification(`${subject.charAt(0).toUpperCase() + subject.slice(1)} template selected! Ready to create question paper.`, 'success');
+
+    // Store selected template data
+    const template = getTemplateData(templateType, subject);
+
+    window.selectedTemplate = {
+        subject: subject,
+        type: templateType,
+        template: template
+    };
+
+    // Show question paper creation form
+    showQuestionPaperForm(subject, templateType);
+}
+
+function getTemplateData(templateType, subject) {
+    const templates = {
+        'sslc': {
+            'mathematics': {
+                name: 'SSLC Mathematics',
+                duration: '2.5 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'science': {
+                name: 'SSLC Science',
+                duration: '2.5 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            }
+        },
+        'hsc1': {
+            // Common Subjects
+            'tamil': {
+                name: 'HSC 1 Tamil',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'english': {
+                name: 'HSC 1 English',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+
+            // Science Group
+            'mathematics': {
+                name: 'HSC 1 Mathematics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'physics': {
+                name: 'HSC 1 Physics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'chemistry': {
+                name: 'HSC 1 Chemistry',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'biology': {
+                name: 'HSC 1 Biology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'computerScience': {
+                name: 'HSC 1 Computer Science',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+
+            // Commerce Group
+            'accountancy': {
+                name: 'HSC 1 Accountancy',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'commerce': {
+                name: 'HSC 1 Commerce',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'economics': {
+                name: 'HSC 1 Economics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'businessMaths': {
+                name: 'HSC 1 Business Mathematics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+
+            // Arts/Humanities Group
+            'history': {
+                name: 'HSC 1 History',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'geography': {
+                name: 'HSC 1 Geography',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'politicalScience': {
+                name: 'HSC 1 Political Science',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'sociology': {
+                name: 'HSC 1 Sociology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'psychology': {
+                name: 'HSC 1 Psychology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'philosophy': {
+                name: 'HSC 1 Philosophy',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            }
+        },
+        'hsc2': {
+            // Common Subjects
+            'tamil': {
+                name: 'HSC 2 Tamil',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'english': {
+                name: 'HSC 2 English',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+
+            // Science Group
+            'mathematics': {
+                name: 'HSC 2 Mathematics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'physics': {
+                name: 'HSC 2 Physics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'chemistry': {
+                name: 'HSC 2 Chemistry',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'biology': {
+                name: 'HSC 2 Biology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+            'computerScience': {
+                name: 'HSC 2 Computer Science',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+
+            // Commerce Group
+            'accountancy': {
+                name: 'HSC 2 Accountancy',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'commerce': {
+                name: 'HSC 2 Commerce',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'economics': {
+                name: 'HSC 2 Economics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'businessMaths': {
+                name: 'HSC 2 Business Mathematics',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                ]
+            },
+
+            // Arts/Humanities Group
+            'history': {
+                name: 'HSC 2 History',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'geography': {
+                name: 'HSC 2 Geography',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'politicalScience': {
+                name: 'HSC 2 Political Science',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'sociology': {
+                name: 'HSC 2 Sociology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'psychology': {
+                name: 'HSC 2 Psychology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'philosophy': {
+                name: 'HSC 2 Philosophy',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+
+            // Additional Subjects
+            'homeScience': {
+                name: 'HSC 2 Home Science',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'publicAdministration': {
+                name: 'HSC 2 Public Administration',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'anthropology': {
+                name: 'HSC 2 Anthropology',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            },
+            'communicativeEnglish': {
+                name: 'HSC 2 Communicative English',
+                duration: '3 Hours',
+                totalMarks: 100,
+                sections: [
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                ]
+            }
+        }
+    };
+
+    return templates[templateType]?.[subject] || {
+        name: 'Custom Template',
+        duration: '3 Hours',
+        totalMarks: 100,
+        sections: [
+            { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
+            { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+            { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+        ]
+    };
+}
+
+function showQuestionPaperForm(subject, templateType) {
+    const template = window.selectedTemplate.template;
+    let subjectName, displayTitle;
+
+    if (templateType === 'custom') {
+        subjectName = template.name || 'Custom Template';
+        displayTitle = `Create Question Paper - ${subjectName}`;
+    } else {
+        subjectName = subject ? (subject.charAt(0).toUpperCase() + subject.slice(1).replace(/([A-Z])/g, ' $1')) : 'Unknown Subject';
+        displayTitle = `Create ${templateType.toUpperCase()} Question Paper - ${subjectName}`;
+    }
+
+    // Create the question paper form modal
+    const formHTML = `
+        <div id="questionPaperFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
+                        <p class="text-sm text-gray-600 mt-1">Fill in the details and select questions for your paper</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeQuestionPaperForm()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Paper Details Form -->
+                    <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Paper Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
+                                <input type="text" id="paperTitle" required
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="e.g., Mid-term Examination - ${subjectName}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
+                                <select id="paperStandard" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="10" ${templateType === 'sslc' ? 'selected' : ''}>10th Standard</option>
+                                    <option value="11" ${templateType === 'hsc1' ? 'selected' : ''}>11th Standard</option>
+                                    <option value="12" ${templateType === 'hsc2' ? 'selected' : ''}>12th Standard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <input type="text" id="paperSubject" value="${subjectName}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                                <input type="text" id="examDuration" value="${template.duration}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                                <input type="number" id="totalMarks" value="${template.totalMarks}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
+                                <input type="text" id="academicYear" value="${new Date().getFullYear()}-${new Date().getFullYear() + 1}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Type</label>
+                                <select id="examType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="Mid-term">Mid-term Examination</option>
+                                    <option value="Final">Final Examination</option>
+                                    <option value="Unit Test">Unit Test</option>
+                                    <option value="Practice">Practice Test</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Date</label>
+                                <input type="date" id="examDate"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                            <textarea id="instructions" rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="Enter exam instructions...">1. Read all questions carefully before answering.
+2. Answer all questions.
+3. Write clearly and legibly.
+4. Time allowed: ${template.duration}.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Question Selection Sections -->
+                    <div id="questionSections">
+                        <!-- Sections will be loaded here -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-gray-200">
+                        <button type="button" onclick="closeQuestionPaperForm()"
+                                class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="previewQuestionPaper()"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-eye mr-2"></i>Preview
+                        </button>
+                        <button type="button" onclick="saveQuestionPaper()"
+                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                            <i class="fas fa-save mr-2"></i>Create Paper
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', formHTML);
+
+    // Load question sections
+    loadQuestionSections(template);
+}
+
+function closeQuestionPaperForm() {
+    const modal = document.getElementById('questionPaperFormModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function loadQuestionSections(template) {
+    const sectionsContainer = document.getElementById('questionSections');
+    let sectionsHTML = '';
+
+    template.sections.forEach((section, index) => {
+        sectionsHTML += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
+                        <p class="text-sm text-gray-600">${section.instructions} (${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} each)</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-600">
+                            Selected: <span id="selected-count-${index}" class="font-semibold text-green-600">0</span> / ${section.questionCount}
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            Marks: <span id="selected-marks-${index}" class="font-semibold text-blue-600">0</span> / ${section.totalMarks}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex gap-2">
+                        <button onclick="selectAllQuestions(${index})"
+                                class="px-3 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200">
+                            Select All
+                        </button>
+                        <button onclick="clearAllQuestions(${index})"
+                                class="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200">
+                            Clear All
+                        </button>
+                        <button onclick="loadQuestionsForSection(${index}, '${section.type}')"
+                                class="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
+                            <i class="fas fa-refresh mr-1"></i>Refresh Questions
+                        </button>
+                    </div>
+                </div>
+
+                <div id="questions-section-${index}" class="space-y-3">
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                        <p>Loading questions...</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    sectionsContainer.innerHTML = sectionsHTML;
+
+    // Load questions for each section
+    template.sections.forEach((section, index) => {
+        loadQuestionsForSection(index, section.type);
+    });
+}
+
+function loadQuestionsForSection(sectionIndex, questionType) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    const subject = window.selectedTemplate.subject;
+
+    // Show loading state
+    container.innerHTML = `
+        <div class="text-center py-8 text-gray-500">
+            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+            <p>Loading ${questionType} questions...</p>
+        </div>
+    `;
+
+    // Fetch questions from the staff's approved questions
+    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.questions) {
+            // Filter questions by type
+            const filteredQuestions = data.questions.filter(q => {
+                if (questionType === 'multiple_choice') return q.question_type === 'mcq';
+                if (questionType === 'short_answer') return q.question_type === 'short_answer';
+                if (questionType === 'long_answer') return q.question_type === 'long_answer';
+                return true;
+            });
+
+            displayQuestionsForSection(sectionIndex, filteredQuestions, questionType);
+        } else {
+            displayNoQuestionsMessage(sectionIndex, questionType, subject, 'No approved questions found for this section.');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading questions:', error);
+        displayNoQuestionsMessage(sectionIndex, questionType, subject, 'Error loading questions. Please try again.');
+    });
+}
+
+function displayQuestionsForSection(sectionIndex, questions, questionType) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+
+    if (!questions || questions.length === 0) {
+        displayNoQuestionsMessage(sectionIndex, questionType, window.selectedTemplate.subject, 'No questions available for this section.');
+        return;
+    }
+
+    let questionsHTML = '';
+    questions.forEach((question, qIndex) => {
+        const questionText = question.question_text.length > 100
+            ? question.question_text.substring(0, 100) + '...'
+            : question.question_text;
+
+        const difficulty = question.difficulty || 'Medium';
+        const marks = question.marks || 1;
+        const chapter = question.chapter_name || question.chapter || 'General';
+
+        questionsHTML += `
+            <div class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <input type="checkbox" id="question-${sectionIndex}-${qIndex}"
+                       class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
+                       data-question-id="${question.id}"
+                       data-question-text="${questionText.replace(/"/g, '&quot;')}"
+                       data-difficulty="${difficulty}"
+                       data-marks="${marks}"
+                       data-chapter="${chapter}"
+                       onchange="updateSelectedQuestions(${sectionIndex})">
+                <div class="flex-1">
+                    <label for="question-${sectionIndex}-${qIndex}" class="text-sm text-gray-800 cursor-pointer">
+                        <strong>Q${qIndex + 1}:</strong> ${questionText}
+                    </label>
+                    <div class="mt-1 text-xs text-gray-500 space-x-4">
+                        <span><i class="fas fa-book mr-1"></i>${chapter}</span>
+                        <span><i class="fas fa-signal mr-1"></i>${difficulty}</span>
+                        <span><i class="fas fa-star mr-1"></i>${marks} mark${marks > 1 ? 's' : ''}</span>
+                        <span><i class="fas fa-tag mr-1"></i>${question.question_type}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = questionsHTML;
+    updateSelectedQuestions(sectionIndex);
+}
+
+function displayNoQuestionsMessage(sectionIndex, questionType, subject, message) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    container.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-exclamation-triangle text-yellow-500 text-3xl mb-3"></i>
+            <p class="text-gray-600 mb-2">${message}</p>
+            <p class="text-sm text-gray-500 mb-4">You need approved ${questionType.replace('_', ' ')} questions for this section.</p>
+            <button type="button" onclick="redirectToQuestionCreation('${subject}', '${questionType}')"
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                Create Questions First
+            </button>
+        </div>
+    `;
+}
+
+function selectAllQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = true;
+    });
+    updateSelectedQuestions(sectionIndex);
+}
+
+function clearAllQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    updateSelectedQuestions(sectionIndex);
+}
+
+function updateSelectedQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+    const countElement = document.getElementById(`selected-count-${sectionIndex}`);
+    const marksElement = document.getElementById(`selected-marks-${sectionIndex}`);
+
+    // Calculate total marks for this section
+    let sectionMarks = 0;
+    checkboxes.forEach(checkbox => {
+        const marks = parseInt(checkbox.getAttribute('data-marks')) || 1;
+        sectionMarks += marks;
+    });
+
+    // Update section display
+    if (countElement) {
+        countElement.textContent = checkboxes.length;
+    }
+    if (marksElement) {
+        marksElement.textContent = sectionMarks;
+    }
+
+    // Update overall total marks
+    updateTotalMarks();
+}
+
+function updateTotalMarks() {
+    let totalMarks = 0;
+    const template = window.selectedTemplate.template;
+
+    template.sections.forEach((section, index) => {
+        const marksElement = document.getElementById(`selected-marks-${index}`);
+        if (marksElement) {
+            totalMarks += parseInt(marksElement.textContent) || 0;
+        }
+    });
+
+    const totalMarksElement = document.getElementById('totalMarks');
+    if (totalMarksElement) {
+        totalMarksElement.value = totalMarks;
+    }
+}
+
+function redirectToQuestionCreation(subject, questionType) {
+    closeQuestionPaperForm();
+    showNotification(`Redirecting to create ${questionType.replace('_', ' ')} questions for ${subject}`, 'info');
+
+    // Switch to create question section and pre-fill subject
+    setTimeout(() => {
+        showSection('create-question');
+        // Pre-select subject if possible
+        const subjectSelect = document.getElementById('subject');
+        if (subjectSelect) {
+            subjectSelect.value = subject;
+        }
+    }, 1500);
+}
+
+function previewQuestionPaper() {
+    const formData = collectFormData();
+    if (!validateFormData(formData, true)) { // true = isPreview
+        return;
+    }
+
+    // Generate preview HTML
+    const previewHTML = generatePreviewHTML(formData);
+
+    // Show preview modal
+    const previewModal = `
+        <div id="previewModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Question Paper Preview</h3>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closePreviewModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    ${previewHTML}
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                    <button onclick="closePreviewModal()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                        Close Preview
+                    </button>
+                    <button onclick="closePreviewModal(); saveQuestionPaper();" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-save mr-2"></i>Save Paper
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', previewModal);
+}
+
+function closePreviewModal() {
+    const modal = document.getElementById('previewModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function saveQuestionPaper() {
+    const formData = collectFormData();
+
+    if (!validateFormData(formData, false)) { // false = not preview
+        return;
+    }
+
+    // Show loading state
+    showNotification('Creating question paper...', 'info');
+
+    // Prepare data for API
+    const apiData = {
+        title: formData.title,
+        standard: formData.standard,
+        subject: formData.subject,
+        duration: formData.duration,
+        totalMarks: formData.totalMarks,
+        academicYear: formData.academicYear,
+        examType: formData.examType,
+        examDate: formData.examDate,
+        instructions: formData.instructions,
+        status: 'draft',
+        selectedQuestions: formData.selectedQuestions
+    };
+
+    fetch('/staff/createQuestionPaper', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(apiData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper created successfully!', 'success');
+            closeQuestionPaperForm();
+
+            // Reload question papers if we're on that section
+            if (document.getElementById('question-papers-section') && !document.getElementById('question-papers-section').classList.contains('hidden')) {
+                loadQuestionPapers();
+            }
+        } else {
+            showNotification(data.message || 'Failed to create question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error creating question paper:', error);
+        showNotification('Error creating question paper', 'error');
+    });
+}
+
+function collectFormData() {
+    const template = window.selectedTemplate.template;
+    const selectedQuestions = [];
+
+    // Collect selected questions from all sections
+    template.sections.forEach((section, sectionIndex) => {
+        const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+
+        checkboxes.forEach(checkbox => {
+            const questionId = checkbox.getAttribute('data-question-id');
+            const questionText = checkbox.getAttribute('data-question-text');
+            const difficulty = checkbox.getAttribute('data-difficulty');
+            const marks = checkbox.getAttribute('data-marks') || section.marksEach;
+            const chapter = checkbox.getAttribute('data-chapter');
+
+            if (questionId) {
+                selectedQuestions.push({
+                    question_id: parseInt(questionId),
+                    text: questionText,
+                    difficulty: difficulty,
+                    marks: parseInt(marks),
+                    chapter: chapter,
+                    section_name: section.name,
+                    section_type: section.type
+                });
+            }
+        });
+    });
+
+    // Get total marks from selected questions
+    const totalMarks = selectedQuestions.reduce((sum, q) => sum + q.marks, 0);
+
+    return {
+        title: document.getElementById('paperTitle').value,
+        standard: document.getElementById('paperStandard').value,
+        subject: document.getElementById('paperSubject').value,
+        duration: parseFloat(document.getElementById('examDuration').value.replace(' Hours', '')) || 3.0,
+        totalMarks: totalMarks,
+        selectedQuestions: selectedQuestions,
+        academicYear: document.getElementById('academicYear').value,
+        examType: document.getElementById('examType').value,
+        examDate: document.getElementById('examDate').value,
+        instructions: document.getElementById('instructions').value,
+        template: template
+    };
+}
+
+function validateFormData(formData, isPreview) {
+    if (!formData.title.trim()) {
+        showNotification('Please enter a paper title', 'error');
+        return false;
+    }
+
+    if (formData.selectedQuestions.length === 0) {
+        showNotification('Please select at least one question', 'error');
+        return false;
+    }
+
+    if (!isPreview && formData.totalMarks === 0) {
+        showNotification('Total marks cannot be zero', 'error');
+        return false;
+    }
+
+    return true;
+}
+
+function generatePreviewHTML(formData) {
+    let html = `
+        <div class="max-w-4xl mx-auto bg-white">
+            <div class="text-center mb-6 pb-4 border-b-2 border-gray-300">
+                <h1 class="text-2xl font-bold mb-2">${formData.title}</h1>
+                <div class="text-sm text-gray-600 space-x-4">
+                    <span>Subject: ${formData.subject}</span>
+                    <span>Standard: ${formData.standard}</span>
+                    <span>Duration: ${formData.duration} Hours</span>
+                    <span>Total Marks: ${formData.totalMarks}</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="font-semibold mb-2">Instructions:</h3>
+                <div class="text-sm text-gray-700 whitespace-pre-line">${formData.instructions}</div>
+            </div>
+
+            <div class="space-y-6">
+    `;
+
+    // Group questions by section
+    const questionsBySection = {};
+    formData.selectedQuestions.forEach(q => {
+        if (!questionsBySection[q.section_name]) {
+            questionsBySection[q.section_name] = [];
+        }
+        questionsBySection[q.section_name].push(q);
+    });
+
+    // Display questions by section
+    Object.keys(questionsBySection).forEach(sectionName => {
+        const questions = questionsBySection[sectionName];
+        const sectionMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+
+        html += `
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold mb-3 pb-2 border-b border-gray-200">
+                    ${sectionName} (${sectionMarks} marks)
+                </h3>
+                <div class="space-y-4">
+        `;
+
+        questions.forEach((question, index) => {
+            html += `
+                <div class="flex">
+                    <div class="w-8 text-right mr-3 font-medium">${index + 1}.</div>
+                    <div class="flex-1">
+                        <div class="mb-1">${question.text} <span class="text-sm text-gray-500">(${question.marks} mark${question.marks > 1 ? 's' : ''})</span></div>
+                        <div class="text-xs text-gray-500">Chapter: ${question.chapter} | Difficulty: ${question.difficulty}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    html += `
+            </div>
+        </div>
+    `;
+
+    return html;
+}
+
+// Template selection function
+function selectTemplate(templateType) {
+    hideTemplateSelectionModal();
+
+    // Show notification based on template type
+    switch(templateType) {
+        case 'tn-sslc':
+            showNotification('Tamil Nadu SSLC template selected! Ready for question paper creation.', 'success');
+            loadSSLCTemplate();
+            break;
+        case 'tn-hsc1':
+            showNotification('Tamil Nadu HSC 1 (Plus One) template selected! Ready for question paper creation.', 'success');
+            loadHSC1Template();
+            break;
+        case 'tn-hsc2':
+            showNotification('Tamil Nadu HSC 2 (Plus Two) template selected! Ready for question paper creation.', 'success');
+            loadHSC2Template();
+            break;
+        case 'custom':
+            showNotification('Custom template selected! You can design your own format.', 'info');
+            loadCustomTemplate();
+            break;
+        default:
+            showNotification('Please select a valid template.', 'error');
+    }
+}
+
+
+
+
+
+
+function showQuestionPaperForm(subject, templateType) {
+    const template = window.selectedTemplate.template;
+    const subjectName = subject ? (subject.charAt(0).toUpperCase() + subject.slice(1).replace(/([A-Z])/g, ' $1')) : 'Unknown Subject';
+    const displayTitle = `Create ${templateType.toUpperCase()} Question Paper - ${subjectName}`;
+
+    const modalHTML = `
+        <div id="questionPaperFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
+                        <p class="text-sm text-gray-600">Fill in the details and select questions for your paper</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeQuestionPaperForm()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Paper Details Form -->
+                    <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Paper Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
+                                <input type="text" id="paperTitle" required
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="e.g., Mid-term Examination - ${subjectName}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
+                                <input type="text" id="academicYear" value="${new Date().getFullYear()}-${new Date().getFullYear() + 1}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Type</label>
+                                <select id="examType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="Mid-term">Mid-term Examination</option>
+                                    <option value="Final">Final Examination</option>
+                                    <option value="Unit Test">Unit Test</option>
+                                    <option value="Practice">Practice Test</option>
+                                    <option value="Mock">Mock Examination</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Date</label>
+                                <input type="date" id="examDate"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                                <input type="text" id="examDuration" value="${template.duration}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                                <input type="number" id="totalMarks" value="${template.totalMarks}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                            <textarea id="instructions" rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="Enter exam instructions...">1. Read all questions carefully before answering.
+2. Answer all questions.
+3. Write clearly and legibly.
+4. Time allowed: ${template.duration}.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Question Selection Sections -->
+                    <div id="questionSections">
+                        ${template.sections.map((section, index) => `
+                            <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div>
+                                        <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
+                                        <p class="text-sm text-gray-600">${section.instructions} (${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} each)</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm text-gray-600">Selected: <span id="selected-count-${index}" class="font-semibold">0</span>/${section.questionCount}</div>
+                                        <div class="text-sm text-gray-600">Marks: <span id="selected-marks-${index}" class="font-semibold">0</span>/${section.totalMarks}</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4 flex gap-2">
+                                    <button type="button" onclick="loadQuestionsForSection(${index}, '${subject}', '${section.type}')"
+                                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                        <i class="fas fa-search mr-2"></i>Load Questions
+                                    </button>
+                                    <button type="button" onclick="selectAllQuestions(${index})"
+                                            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                        <i class="fas fa-check-double mr-2"></i>Select All
+                                    </button>
+                                    <button type="button" onclick="clearAllQuestions(${index})"
+                                            class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-200">
+                                        <i class="fas fa-times mr-2"></i>Clear All
+                                    </button>
+                                </div>
+
+                                <div id="questions-section-${index}" class="space-y-3">
+                                    <div class="text-center py-8 text-gray-500">
+                                        <i class="fas fa-search text-3xl mb-2"></i>
+                                        <p>Click "Load Questions" to see available questions for this section</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
+                        <button type="button" onclick="closeQuestionPaperForm()"
+                                class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="previewQuestionPaper()"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-eye mr-2"></i>Preview
+                        </button>
+                        <button type="button" onclick="saveQuestionPaper()"
+                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                            <i class="fas fa-save mr-2"></i>Create Paper
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeQuestionPaperForm() {
+    const modal = document.getElementById('questionPaperFormModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Question loading and selection functions
+function loadQuestionsForSection(sectionIndex, subject, questionType) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
+
+    // Get staff's approved questions for this subject and type
+    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}?type=${questionType}&status=approved`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.questions && data.questions.length > 0) {
+            displayQuestionsForSelection(sectionIndex, data.questions);
+        } else {
+            container.innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-exclamation-triangle text-yellow-500 text-3xl mb-3"></i>
+                    <p class="text-gray-600 mb-2">No approved ${questionType.replace('_', ' ')} questions found for ${subject}</p>
+                    <p class="text-sm text-gray-500 mb-4">You need approved questions for this section to create a question paper.</p>
+                    <button type="button" onclick="redirectToQuestionCreation('${subject}', '${questionType}')"
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        Create Questions First
+                    </button>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading questions:', error);
+        container.innerHTML = `
+            <div class="text-center py-8 text-red-500">
+                <i class="fas fa-exclamation-circle text-3xl mb-3"></i>
+                <p>Error loading questions. Please try again.</p>
+            </div>
+        `;
+    });
+}
+
+function displayQuestionsForSelection(sectionIndex, questions) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+
+    let questionsHTML = '';
+    questions.forEach((question, qIndex) => {
+        const questionText = question.question_text.length > 100
+            ? question.question_text.substring(0, 100) + '...'
+            : question.question_text;
+
+        const difficulty = question.difficulty || 'Medium';
+        const marks = question.marks || 1;
+        const chapter = question.chapter || 'General';
+
+        questionsHTML += `
+            <div class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <input type="checkbox" id="question-${sectionIndex}-${qIndex}"
+                       class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
+                       data-question-id="${question.id}"
+                       data-question-text="${questionText.replace(/"/g, '&quot;')}"
+                       data-difficulty="${difficulty}"
+                       data-marks="${marks}"
+                       data-chapter="${chapter}"
+                       onchange="updateSelectedQuestions(${sectionIndex})">
+                <div class="flex-1">
+                    <label for="question-${sectionIndex}-${qIndex}" class="text-sm text-gray-800 cursor-pointer">
+                        <strong>Q${qIndex + 1}:</strong> ${questionText}
+                    </label>
+                    <div class="mt-1 text-xs text-gray-500 space-x-4">
+                        <span><i class="fas fa-layer-group mr-1"></i>${difficulty}</span>
+                        <span><i class="fas fa-star mr-1"></i>${marks} mark${marks > 1 ? 's' : ''}</span>
+                        <span><i class="fas fa-book mr-1"></i>${chapter}</span>
+                        <span><i class="fas fa-question-circle mr-1"></i>${question.question_type}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = questionsHTML;
+    updateSelectedQuestions(sectionIndex);
+}
+
+function selectAllQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = true;
+    });
+    updateSelectedQuestions(sectionIndex);
+}
+
+function clearAllQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    updateSelectedQuestions(sectionIndex);
+}
+
+function updateSelectedQuestions(sectionIndex) {
+    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+    const countElement = document.getElementById(`selected-count-${sectionIndex}`);
+    const marksElement = document.getElementById(`selected-marks-${sectionIndex}`);
+
+    // Calculate total marks for this section
+    let sectionMarks = 0;
+    checkboxes.forEach(checkbox => {
+        const marks = parseInt(checkbox.getAttribute('data-marks')) || 0;
+        sectionMarks += marks;
+    });
+
+    // Update section display
+    if (countElement) {
+        countElement.textContent = checkboxes.length;
+    }
+    if (marksElement) {
+        marksElement.textContent = sectionMarks;
+    }
+
+    // Update overall total marks
+    updateTotalMarks();
+}
+
+function updateTotalMarks() {
+    const allMarksElements = document.querySelectorAll('[id^="selected-marks-"]');
+    let totalMarks = 0;
+
+    allMarksElements.forEach(element => {
+        totalMarks += parseInt(element.textContent) || 0;
+    });
+
+    const totalMarksInput = document.getElementById('totalMarks');
+    if (totalMarksInput) {
+        totalMarksInput.value = totalMarks;
+    }
+}
+
+function redirectToQuestionCreation(subject, questionType) {
+    showNotification(`Redirecting to create questions for ${subject} - ${questionType}`, 'info');
+    closeQuestionPaperForm();
+    setTimeout(() => {
+        showSection('create-question');
+    }, 1000);
+}
+
+function previewQuestionPaper() {
+    const formData = collectFormData();
+
+    if (!validateFormData(formData, true)) {
+        return;
+    }
+
+    showNotification('Preview functionality will be implemented soon!', 'info');
+}
+
+function saveQuestionPaper() {
+    const formData = collectFormData();
+
+    if (!validateFormData(formData, false)) {
+        return;
+    }
+
+    // Show loading state
+    showNotification('Creating question paper...', 'info');
+
+    // Prepare data for API
+    const apiData = {
+        title: formData.title,
+        standard: getStandardFromTemplate(),
+        subject: getSubjectFromTemplate(),
+        duration: parseFloat(formData.duration.replace(' Hours', '')),
+        totalMarks: formData.totalMarks,
+        academicYear: formData.academicYear,
+        examType: formData.examType,
+        examDate: formData.examDate,
+        instructions: formData.instructions,
+        status: 'draft',
+        selectedQuestions: formData.selectedQuestions
+    };
+
+    fetch('/staff/createQuestionPaper', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(apiData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper created successfully!', 'success');
+            closeQuestionPaperForm();
+
+            // Reload question papers if we're on that section
+            if (document.getElementById('question-papers-section') && !document.getElementById('question-papers-section').classList.contains('hidden')) {
+                setTimeout(() => {
+                    loadQuestionPapers();
+                }, 1000);
+            }
+        } else {
+            showNotification(data.message || 'Failed to create question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error creating question paper:', error);
+        showNotification('Error creating question paper', 'error');
+    });
+}
+
+function collectFormData() {
+    const template = window.selectedTemplate.template;
+    const selectedQuestions = [];
+
+    // Collect selected questions from all sections
+    template.sections.forEach((section, sectionIndex) => {
+        const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+
+        checkboxes.forEach(checkbox => {
+            const questionId = checkbox.getAttribute('data-question-id');
+            const questionText = checkbox.getAttribute('data-question-text');
+            const difficulty = checkbox.getAttribute('data-difficulty');
+            const marks = checkbox.getAttribute('data-marks') || section.marksEach;
+            const chapter = checkbox.getAttribute('data-chapter');
+
+            if (questionId) {
+                selectedQuestions.push({
+                    question_id: parseInt(questionId),
+                    text: questionText,
+                    difficulty: difficulty,
+                    marks: parseInt(marks),
+                    chapter: chapter,
+                    section_name: section.name,
+                    section_type: section.type
+                });
+            }
+        });
+    });
+
+    return {
+        title: document.getElementById('paperTitle').value,
+        duration: document.getElementById('examDuration').value,
+        totalMarks: parseInt(document.getElementById('totalMarks').value),
+        selectedQuestions: selectedQuestions,
+        academicYear: document.getElementById('academicYear').value,
+        examType: document.getElementById('examType').value,
+        examDate: document.getElementById('examDate').value,
+        instructions: document.getElementById('instructions').value,
+        template: template
+    };
+}
+
+function validateFormData(formData, isPreview = false) {
+    if (!formData.title.trim()) {
+        showNotification('Please enter a paper title', 'error');
+        return false;
+    }
+
+    if (formData.selectedQuestions.length === 0) {
+        showNotification('Please select at least one question', 'error');
+        return false;
+    }
+
+    return true;
+}
+
+function getStandardFromTemplate() {
+    const templateType = window.selectedTemplate.type;
+    switch(templateType) {
+        case 'sslc': return '10';
+        case 'hsc1': return '11';
+        case 'hsc2': return '12';
+        default: return '10';
+    }
+}
+
+function getSubjectFromTemplate() {
+    const subject = window.selectedTemplate.subject;
+    const subjectMap = {
+        'mathematics': 'Mathematics',
+        'science': 'Science',
+        'physics': 'Physics',
+        'chemistry': 'Chemistry',
+        'biology': 'Biology',
+        'computerScience': 'Computer Science',
+        'tamil': 'Tamil',
+        'english': 'English',
+        'socialScience': 'Social Science'
+    };
+
+    return subjectMap[subject] || 'General';
+}
+
+function viewQuestionPaper(paperId) {
+    // Implement view functionality
+    console.log('Viewing question paper:', paperId);
+}
+
+function editQuestionPaper(paperId) {
+    // Implement edit functionality
+    console.log('Editing question paper:', paperId);
+}
+
+function downloadQuestionPaper(paperId) {
+    // Implement download functionality
+    window.open(`/staff/downloadQuestionPaper/${paperId}`, '_blank');
+}
+
+// Utility functions for notifications
+function showSuccess(message) {
+    showNotification(message, 'success');
+}
+
+function showError(message) {
+    showNotification(message, 'error');
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transition-all duration-300 transform translate-x-full`;
+
+    // Set colors based on type
+    const colors = {
+        success: 'bg-green-500 text-white',
+        error: 'bg-red-500 text-white',
+        info: 'bg-blue-500 text-white',
+        warning: 'bg-yellow-500 text-black'
+    };
+
+    notification.className += ` ${colors[type] || colors.info}`;
+
+    // Set content
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2"></i>
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+
+    // Add to page
+    document.body.appendChild(notification);
+
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 300);
+    }, 5000);
+}
+
+// Template card hover effects
+document.addEventListener('DOMContentLoaded', function() {
+    // Add template card styling
+    const style = document.createElement('style');
+    style.textContent = `
+        .template-card {
+            transition: all 0.3s ease;
+        }
+        .template-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .template-card:hover .template-icon {
+            transform: scale(1.1);
+        }
+        .template-icon {
+            transition: transform 0.3s ease;
+        }
+    `;
+    document.head.appendChild(style);
+});
 
 // Initialize dashboard on page load
 document.addEventListener('DOMContentLoaded', function() {

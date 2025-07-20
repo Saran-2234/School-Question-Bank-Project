@@ -2254,58 +2254,94 @@
         const modal = document.createElement('div');
         modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
         modal.innerHTML = `
-            <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                <div class="flex justify-between items-center p-6 border-b">
-                    <h2 class="text-xl font-semibold text-gray-800">User Details</h2>
-                    <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
-                        &times;
+            <div class="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300">
+                <!-- Modal Header -->
+                <div class="flex justify-between items-center p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-indigo-600"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800">User Details</h2>
+                    </div>
+                    <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-all duration-200">
+                        <i class="fas fa-times text-xl"></i>
                     </button>
                 </div>
-                <div class="p-6">
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Name</label>
-                            <p class="text-gray-900 font-medium">${user.name}</p>
+
+                <!-- Modal Content -->
+                <div class="p-6 bg-gray-50">
+                    <!-- User Details Content -->
+                    <div>
+                        <!-- Basic Information -->
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-info-circle text-blue-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-800">Basic Information</h3>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="border-l-4 border-blue-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Full Name</label>
+                                        <p class="text-gray-900 font-semibold text-lg">${user.name}</p>
+                                    </div>
+                                    <div class="border-l-4 border-green-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                                        <p class="text-gray-900 font-medium">${user.email}</p>
+                                    </div>
+                                    ${user.phone ? `
+                                    <div class="border-l-4 border-purple-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                                        <p class="text-gray-900 font-medium">${user.phone}</p>
+                                    </div>
+                                    ` : ''}
+                                    <div class="border-l-4 border-yellow-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
+                                        <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full ${user.status === 'active' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}">
+                                            <i class="fas fa-${user.status === 'active' ? 'check-circle' : 'times-circle'} mr-1"></i>${user.status === 'active' ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-clipboard-list text-indigo-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-800">Additional Details</h3>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="border-l-4 border-indigo-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">School Assignment</label>
+                                        <p class="text-gray-900 font-medium">${user.school_name || 'No School Assigned'}</p>
+                                    </div>
+                                    ${user.designation ? `
+                                    <div class="border-l-4 border-orange-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Designation</label>
+                                        <p class="text-gray-900 font-medium">${user.designation}</p>
+                                    </div>
+                                    ` : ''}
+                                    <div class="border-l-4 border-green-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Registration Date</label>
+                                        <p class="text-gray-900 font-medium">${new Date(user.created_at).toLocaleDateString()}</p>
+                                    </div>
+                                    <div class="border-l-4 border-blue-500 pl-4">
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Last Updated</label>
+                                        <p class="text-gray-900 font-medium">${new Date(user.updated_at).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Email</label>
-                            <p class="text-gray-900">${user.email}</p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex justify-center space-x-4 pt-6 border-t border-gray-200">
+                            <button onclick="this.closest('.fixed').remove()"
+                                    class="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                                <i class="fas fa-times mr-2"></i>Close
+                            </button>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">School</label>
-                            <p class="text-gray-900">${user.school_name || 'No School Assigned'}</p>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Status</label>
-                            <span class="${user.status === 'active' ? 'status-active' : 'status-expired'} px-2 py-1 rounded-full text-xs font-medium">
-                                ${user.status === 'active' ? 'Active' : 'Inactive'}
-                            </span>
-                        </div>
-                        ${user.designation ? `
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Designation</label>
-                            <p class="text-gray-900">${user.designation}</p>
-                        </div>
-                        ` : ''}
-                        ${user.phone ? `
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Phone</label>
-                            <p class="text-gray-900">${user.phone}</p>
-                        </div>
-                        ` : ''}
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Created At</label>
-                            <p class="text-gray-900">${new Date(user.created_at).toLocaleDateString()}</p>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600">Last Updated</label>
-                            <p class="text-gray-900">${new Date(user.updated_at).toLocaleDateString()}</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end space-x-3 pt-6 border-t mt-6">
-                        <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                            Close
-                        </button>
                     </div>
                 </div>
             </div>

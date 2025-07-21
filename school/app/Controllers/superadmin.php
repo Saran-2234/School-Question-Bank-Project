@@ -423,6 +423,7 @@ public function rejectSchool($id)
             );
 
             // Send rejection email notification
+            log_message('debug', "Attempting to send rejection email to: {$school['email']}");
             $emailSent = $this->emailService->sendSchoolRejectionEmail(
                 $school['email'],
                 $school['name'],

@@ -145,6 +145,7 @@ $routes->get('schooladmin/getSchoolSettings', 'SchoolAdmin::getSchoolSettings');
 $routes->post('schooladmin/saveAllSettings', 'SchoolAdmin::saveAllSettings');
 
 // ✅ SchoolAdmin Question Review Routes
+$routes->get('schooladmin/getStaffMembers', 'SchoolAdmin::getStaffMembers');
 $routes->get('schooladmin/getQuestionsForReview', 'SchoolAdmin::getQuestionsForReview');
 $routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestion/$1');
 $routes->post('schooladmin/rejectQuestion/(:num)', 'SchoolAdmin::rejectQuestion/$1');

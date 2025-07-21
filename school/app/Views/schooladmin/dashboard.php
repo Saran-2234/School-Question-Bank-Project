@@ -532,7 +532,7 @@
 
                 <!-- Enhanced Filters -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Search Questions</label>
                             <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onkeyup="debounceSearch()">
@@ -579,6 +579,13 @@
                                 <option value="short_answer">Short Answer</option>
                                 <option value="long_answer">Long Answer</option>
                                 <option value="essay">Essay</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Staff</label>
+                            <select id="staff-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
+                                <option value="">All Staff</option>
+                                <!-- Staff options will be populated dynamically -->
                             </select>
                         </div>
                     </div>
@@ -2029,6 +2036,7 @@ function showSection(sectionName, targetElement = null) {
     // Load section-specific data
     if (sectionName === 'questions') {
         setTimeout(() => {
+            loadStaffForFilter(); // Load staff for the filter dropdown
             loadQuestionsForReview(1);
         }, 100);
     } else if (sectionName === 'staff') {
@@ -2528,6 +2536,7 @@ function loadQuestionsForReview(page = 1) {
     const subjectFilter = document.getElementById('subject-filter').value;
     const standardFilter = document.getElementById('standard-filter').value;
     const typeFilter = document.getElementById('type-filter').value;
+    const staffFilter = document.getElementById('staff-filter').value;
     const searchQuery = document.getElementById('question-search').value;
     const tableBody = document.getElementById('questions-review-table');
 
@@ -2557,6 +2566,9 @@ function loadQuestionsForReview(page = 1) {
     if (typeFilter) {
         url += '&type=' + encodeURIComponent(typeFilter);
     }
+    if (staffFilter) {
+        url += '&staff=' + encodeURIComponent(staffFilter);
+    }
     if (searchQuery) {
         url += '&search=' + encodeURIComponent(searchQuery);
     }
@@ -2567,6 +2579,7 @@ function loadQuestionsForReview(page = 1) {
         subject: subjectFilter,
         standard: standardFilter,
         type: typeFilter,
+        staff: staffFilter,
         search: searchQuery
     });
 
@@ -3082,6 +3095,7 @@ function clearFilters() {
     document.getElementById('subject-filter').value = '';
     document.getElementById('standard-filter').value = '';
     document.getElementById('type-filter').value = '';
+    document.getElementById('staff-filter').value = '';
     loadQuestionsForReview(1); // Reset to first page when clearing filters
 }
 
@@ -3092,6 +3106,35 @@ function debounceSearch() {
     searchTimeout = setTimeout(() => {
         loadQuestionsForReview(1);
     }, 500);
+}
+
+// Load staff members for the staff filter dropdown
+function loadStaffForFilter() {
+    fetch('<?= site_url('schooladmin/getStaffMembers') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const staffFilter = document.getElementById('staff-filter');
+            // Clear existing options except "All Staff"
+            staffFilter.innerHTML = '<option value="">All Staff</option>';
+
+            // Add staff options
+            data.staff.forEach(staff => {
+                const option = document.createElement('option');
+                option.value = staff.id;
+                option.textContent = staff.name;
+                staffFilter.appendChild(option);
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error loading staff members:', error);
+    });
 }
 
 // Export selected questions functionality

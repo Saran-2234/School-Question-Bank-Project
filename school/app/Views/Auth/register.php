@@ -95,9 +95,14 @@
           </div>
 
           <div id="otpContainer" class="hidden mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-sm text-gray-600 mb-3 flex items-center">
-              <i class="fas fa-envelope mr-2"></i> Enter the 6-digit OTP sent to your email:
-            </p>
+            <div class="flex justify-between items-center mb-3">
+              <p class="text-sm text-gray-600 flex items-center">
+                <i class="fas fa-envelope mr-2"></i> Enter the 6-digit OTP sent to your email:
+              </p>
+              <button type="button" id="editEmailBtn" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium transition">
+                <i class="fas fa-edit mr-1"></i>Edit Email
+              </button>
+            </div>
             <div class="flex justify-center space-x-3">
               <?php for ($i = 0; $i < 6; $i++): ?>
                 <input type="text" name="otp[]" maxlength="1" 
@@ -514,14 +519,39 @@
       // OTP input handling - Auto-tab functionality
       document.querySelectorAll('input[name="otp[]"]').forEach((input, index, all) => {
         input.addEventListener('input', (e) => {
+          // Only allow single digit
+          if (e.target.value.length > 1) {
+            e.target.value = e.target.value.slice(0, 1);
+          }
+
           if (e.target.value.length === 1 && index < all.length - 1) {
             all[index + 1].focus();
           }
         });
-        
+
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Backspace' && e.target.value.length === 0 && index > 0) {
             all[index - 1].focus();
+          }
+        });
+
+        // Safe paste handling that doesn't interfere with OTP sending
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+
+          // Get pasted content and extract only digits
+          const paste = (e.clipboardData || window.clipboardData).getData('text');
+          const digits = paste.replace(/\D/g, '');
+
+          if (digits.length > 0) {
+            // Fill inputs starting from current position
+            for (let i = 0; i < digits.length && (index + i) < all.length; i++) {
+              all[index + i].value = digits[i];
+            }
+
+            // Move focus to next empty input or last filled
+            const nextFocusIndex = Math.min(index + digits.length, all.length - 1);
+            all[nextFocusIndex].focus();
           }
         });
       });
@@ -679,7 +709,49 @@
             alert('Failed to verify OTP. Please try again.');
         });
       });
-      
+
+      // Edit Email Button - Allow user to change email and resend OTP
+      document.getElementById('editEmailBtn').addEventListener('click', function() {
+        // Reset OTP-related states
+        isOtpVerified = false;
+        otpSent = false;
+
+        // Clear OTP inputs
+        document.querySelectorAll('input[name="otp[]"]').forEach(input => {
+          input.value = '';
+        });
+
+        // Hide OTP-related elements
+        document.getElementById('otpContainer').classList.add('hidden');
+        document.getElementById('verifyOtpSection').classList.add('hidden');
+        document.getElementById('otpSuccess').classList.add('hidden');
+
+        // Clear any error messages
+        document.getElementById('email-error').classList.add('hidden');
+        document.getElementById('otp-error').classList.add('hidden');
+
+        // Enable email field for editing
+        const emailInput = document.getElementById('email');
+        emailInput.readOnly = false;
+        emailInput.classList.remove('bg-gray-100', 'input-error');
+        emailInput.focus(); // Focus on email field for user convenience
+
+        // Show and enable Send OTP button
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        sendOtpBtn.classList.remove('hidden');
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.innerHTML = 'Send OTP';
+
+        // Update step validity
+        checkStep1Validity();
+
+        // Show a helpful message
+        const otpSuccess = document.getElementById('otpSuccess');
+        otpSuccess.innerHTML = '<i class="fas fa-info-circle mr-1"></i> Please enter the correct email address and click Send OTP again.';
+        otpSuccess.classList.remove('hidden');
+        otpSuccess.className = 'text-blue-600 text-sm mt-2'; // Change to info styling
+      });
+
       // Next button for step 1
       document.getElementById('step1-next').addEventListener('click', function() {
         nextStep(1);

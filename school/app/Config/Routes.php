@@ -102,6 +102,11 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->post('updateSystemSettings', 'SuperAdmin::updateSystemSettings');
     $routes->post('updateSetting', 'SuperAdmin::updateSetting');
 
+    // Profile Management Routes
+    $routes->get('testProfile', 'SuperAdmin::testProfile');
+    $routes->get('getProfile', 'SuperAdmin::getProfile');
+    $routes->post('changePassword', 'SuperAdmin::changePassword');
+
 });
 
 // ✅ School status views

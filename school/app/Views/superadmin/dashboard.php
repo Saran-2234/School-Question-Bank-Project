@@ -1271,6 +1271,10 @@
             </div>
         </main>
     </div>
+
+    <!-- Include Profile Popup -->
+    <?php include APPPATH . 'Views/superadmin/profile_popup.php'; ?>
+
 <script>
     function showSection(sectionName, clickedElement = null) {
         document.querySelectorAll('.section').forEach(section => {
@@ -4060,6 +4064,9 @@
     });
 
 </script>
+
+<!-- Include Superadmin Profile JavaScript -->
+<script src="<?= base_url('js/superadmin_profile.js') ?>"></script>
 
 </body>
 </html>

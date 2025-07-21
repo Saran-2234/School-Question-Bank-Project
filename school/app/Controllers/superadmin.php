@@ -9,6 +9,7 @@ use App\Models\UserProfileModel;
 use App\Models\AuditLogModel;
 use App\Models\ActivityLogModel;
 use App\Models\SuperAdminLogModel;
+use App\Models\SuperAdminModel;
 use App\Models\SystemSettingsModel;
 use App\Services\AuditLogger;
 
@@ -25,6 +26,7 @@ class SuperAdmin extends BaseController
     protected $auditLogModel;
     protected $activityLogModel;
     protected $superAdminLogModel;
+    protected $superAdminModel;
     protected $systemSettingsModel;
     protected $auditLogger;
 
@@ -36,6 +38,7 @@ class SuperAdmin extends BaseController
         $this->auditLogModel = new AuditLogModel();
         $this->activityLogModel = new ActivityLogModel();
         $this->superAdminLogModel = new SuperAdminLogModel();
+        $this->superAdminModel = new SuperAdminModel();
         $this->systemSettingsModel = new SystemSettingsModel();
         $this->auditLogger = new AuditLogger();
     }
@@ -1531,6 +1534,146 @@ private function getMetricValue($metric, $startDate, $endDate)
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'An error occurred: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Test endpoint to check if routes are working
+     */
+    public function testProfile()
+    {
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Test endpoint working',
+            'session_data' => [
+                'logged_in' => session()->get('logged_in'),
+                'role' => session()->get('role'),
+                'user_id' => session()->get('user_id')
+            ]
+        ]);
+    }
+
+    /**
+     * Get superadmin profile data for popup
+     */
+    public function getProfile()
+    {
+        log_message('info', 'getProfile method called');
+
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            log_message('error', 'Unauthorized access to getProfile');
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        try {
+            $userId = session()->get('user_id') ?? 1;
+            log_message('info', 'Getting profile for user ID: ' . $userId);
+
+            $profile = $this->superAdminModel->getSuperAdminProfile($userId);
+            log_message('info', 'Profile data: ' . json_encode($profile));
+
+            if (!$profile) {
+                log_message('error', 'Profile not found for user ID: ' . $userId);
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Profile not found'
+                ]);
+            }
+
+            // Format the data for the popup
+            $formattedProfile = [
+                'name' => $profile['name'] ?? 'Super Administrator',
+                'email' => $profile['email'] ?? 'superadmin@gmail.com',
+                'role' => 'Super Administrator',
+                'status' => ucfirst($profile['status'] ?? 'active'),
+                'account_created' => isset($profile['created_at']) ? date('M j, Y', strtotime($profile['created_at'])) : 'Jan 15, 2024',
+                'last_login' => 'Today, ' . date('g:i A'),
+                'schools_managed' => $profile['statistics']['total_schools'] ?? 0,
+                'total_sessions' => $profile['statistics']['total_sessions'] ?? 0
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'profile' => $formattedProfile
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching superadmin profile: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to fetch profile data: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Change superadmin password
+     */
+    public function changePassword()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $currentPassword = $this->request->getPost('current_password');
+        $newPassword = $this->request->getPost('new_password');
+        $confirmPassword = $this->request->getPost('confirm_password');
+
+        // Validate input
+        if (empty($currentPassword) || empty($newPassword) || empty($confirmPassword)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'All fields are required'
+            ]);
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'New passwords do not match'
+            ]);
+        }
+
+        if (strlen($newPassword) < 6) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Password must be at least 6 characters long'
+            ]);
+        }
+
+        try {
+            $userId = session()->get('user_id') ?? 1;
+            $result = $this->superAdminModel->changePassword($userId, $currentPassword, $newPassword);
+
+            if ($result['success']) {
+                // Log password change
+                $this->auditLogger->logSuperAdminAction(
+                    'password_change',
+                    $userId,
+                    'Super admin changed password',
+                    null,
+                    null,
+                    null,
+                    null,
+                    'medium'
+                );
+            }
+
+            return $this->response->setJSON($result);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error changing superadmin password: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to change password'
             ]);
         }
     }

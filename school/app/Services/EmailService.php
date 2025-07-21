@@ -543,4 +543,210 @@ class EmailService
         </body>
         </html>";
     }
+
+    /**
+     * Send school approval notification email
+     */
+    public function sendSchoolApprovalEmail($schoolEmail, $schoolName, $schoolId = null)
+    {
+        try {
+            $subject = "🎉 School Registration Approved - Welcome to School Question Bank!";
+            $message = $this->getSchoolApprovalEmailTemplate($schoolName);
+
+            $this->email->setTo($schoolEmail);
+            $this->email->setFrom('learner22032000@gmail.com', 'School Question Bank');
+            $this->email->setSubject($subject);
+            $this->email->setMessage($message);
+            $this->email->setMailType('html');
+
+            $result = $this->email->send();
+            $this->logEmail($schoolId, null, $schoolEmail, $subject, $message, $result ? 'sent' : 'failed');
+
+            return $result;
+
+        } catch (\Exception $e) {
+            log_message('error', 'School approval email error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Send school rejection notification email
+     */
+    public function sendSchoolRejectionEmail($schoolEmail, $schoolName, $rejectionReason, $schoolId = null)
+    {
+        try {
+            $subject = "School Registration Update - School Question Bank";
+            $message = $this->getSchoolRejectionEmailTemplate($schoolName, $rejectionReason);
+
+            $this->email->setTo($schoolEmail);
+            $this->email->setFrom('learner22032000@gmail.com', 'School Question Bank');
+            $this->email->setSubject($subject);
+            $this->email->setMessage($message);
+            $this->email->setMailType('html');
+
+            $result = $this->email->send();
+            $this->logEmail($schoolId, null, $schoolEmail, $subject, $message, $result ? 'sent' : 'failed');
+
+            return $result;
+
+        } catch (\Exception $e) {
+            log_message('error', 'School rejection email error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get school approval email template
+     */
+    private function getSchoolApprovalEmailTemplate($schoolName)
+    {
+        $loginUrl = base_url('login/schooladmin');
+        $dashboardUrl = base_url('schooladmin/dashboard');
+
+        return "
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+            <title>School Registration Approved</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+                .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+                .success-icon { font-size: 48px; margin-bottom: 20px; }
+                .button { display: inline-block; background: #10b981; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
+                .button:hover { background: #059669; }
+                .info-box { background: #e6fffa; border-left: 4px solid #10b981; padding: 15px; margin: 20px 0; border-radius: 5px; }
+                .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; }
+                .features { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+            </style>
+        </head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <div class='success-icon'>🎉</div>
+                    <h1>Congratulations!</h1>
+                    <p>Your school registration has been approved</p>
+                </div>
+                <div class='content'>
+                    <h2>Welcome to School Question Bank, {$schoolName}!</h2>
+                    <p>Great news! Your school registration has been <strong>approved</strong> by our admin team. You can now access all the features of our platform.</p>
+
+                    <div class='info-box'>
+                        <h3>✅ What's Next?</h3>
+                        <p>You can now log in to your school admin dashboard and start using all the features:</p>
+                    </div>
+
+                    <div class='features'>
+                        <h3>🚀 Available Features:</h3>
+                        <ul>
+                            <li><strong>Question Management:</strong> Create and organize questions by subject and standard</li>
+                            <li><strong>Paper Generation:</strong> Generate question papers automatically</li>
+                            <li><strong>Staff Management:</strong> Add and manage your teaching staff</li>
+                            <li><strong>Analytics:</strong> Track usage and performance metrics</li>
+                            <li><strong>Collaboration:</strong> Enable team collaboration on question creation</li>
+                        </ul>
+                    </div>
+
+                    <div style='text-align: center; margin: 30px 0;'>
+                        <a href='{$loginUrl}' class='button'>🔐 Login to Your Dashboard</a>
+                    </div>
+
+                    <div class='info-box'>
+                        <h3>💡 Getting Started Tips:</h3>
+                        <ul>
+                            <li>Complete your school profile setup</li>
+                            <li>Add your subjects and standards</li>
+                            <li>Invite your staff members</li>
+                            <li>Start creating your first questions</li>
+                        </ul>
+                    </div>
+
+                    <p>If you need any assistance getting started, our support team is here to help!</p>
+                </div>
+                <div class='footer'>
+                    <p>Welcome to the School Question Bank family!</p>
+                    <p>📧 <a href='mailto:support@schoolquestionbank.com'>Contact Support</a> | 📞 +91-XXXXXXXXXX</p>
+                    <p>© " . date('Y') . " School Question Bank. All rights reserved.</p>
+                </div>
+            </div>
+        </body>
+        </html>";
+    }
+
+    /**
+     * Get school rejection email template
+     */
+    private function getSchoolRejectionEmailTemplate($schoolName, $rejectionReason)
+    {
+        $contactUrl = base_url('contact');
+        $registerUrl = base_url('register');
+
+        return "
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+            <title>School Registration Update</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+                .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+                .info-icon { font-size: 48px; margin-bottom: 20px; }
+                .button { display: inline-block; background: #3b82f6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
+                .button:hover { background: #2563eb; }
+                .reason-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 5px; }
+                .help-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; margin: 20px 0; border-radius: 5px; }
+                .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; }
+            </style>
+        </head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <div class='info-icon'>📋</div>
+                    <h1>Registration Update</h1>
+                    <p>School Question Bank</p>
+                </div>
+                <div class='content'>
+                    <h2>Dear {$schoolName},</h2>
+                    <p>Thank you for your interest in School Question Bank. After careful review, we regret to inform you that your school registration could not be approved at this time.</p>
+
+                    <div class='reason-box'>
+                        <h3>📝 Reason for Rejection:</h3>
+                        <p><strong>{$rejectionReason}</strong></p>
+                    </div>
+
+                    <div class='help-box'>
+                        <h3>🤝 What You Can Do:</h3>
+                        <ul>
+                            <li>Review the reason mentioned above</li>
+                            <li>Address the concerns raised</li>
+                            <li>Contact our support team for clarification</li>
+                            <li>Reapply once the issues are resolved</li>
+                        </ul>
+                    </div>
+
+                    <p>We understand this may be disappointing, but we're committed to maintaining high standards for all our partner schools. If you believe this decision was made in error or if you have questions about the rejection, please don't hesitate to contact us.</p>
+
+                    <div style='text-align: center; margin: 30px 0;'>
+                        <a href='{$contactUrl}' class='button'>📞 Contact Support</a>
+                        <a href='{$registerUrl}' class='button' style='background: #10b981;'>🔄 Apply Again</a>
+                    </div>
+
+                    <p>We appreciate your understanding and look forward to the possibility of working with you in the future.</p>
+                </div>
+                <div class='footer'>
+                    <p>Thank you for your interest in School Question Bank</p>
+                    <p>📧 <a href='mailto:support@schoolquestionbank.com'>Contact Support</a> | 📞 +91-XXXXXXXXXX</p>
+                    <p>© " . date('Y') . " School Question Bank. All rights reserved.</p>
+                </div>
+            </div>
+        </body>
+        </html>";
+    }
 }

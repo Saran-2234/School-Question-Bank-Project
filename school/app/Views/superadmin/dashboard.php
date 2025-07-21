@@ -1275,6 +1275,32 @@
     <!-- Include Profile Popup -->
     <?php include APPPATH . 'Views/superadmin/profile_popup.php'; ?>
 
+    <!-- Safe Action Popup (Non-intrusive) -->
+    <div id="safe-action-popup" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform scale-95 transition-transform duration-200" id="safe-popup-content">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div id="safe-popup-icon" class="w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                        <!-- Icon will be set by JS -->
+                    </div>
+                    <h3 id="safe-popup-title" class="text-lg font-semibold text-gray-900">Confirm Action</h3>
+                </div>
+                <p id="safe-popup-message" class="text-gray-600 mb-6">Are you sure you want to perform this action?</p>
+                <div id="safe-popup-input" class="hidden mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Reason</label>
+                    <textarea id="safe-popup-textarea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" placeholder="Enter reason..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button id="safe-popup-cancel" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">Cancel</button>
+                    <button id="safe-popup-confirm" class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Toast Notifications -->
+    <div id="safe-toast-container" class="fixed top-4 right-4 z-60 space-y-2"></div>
+
 <script>
     function showSection(sectionName, clickedElement = null) {
         document.querySelectorAll('.section').forEach(section => {
@@ -1476,53 +1502,72 @@
     }
 
     function approveSchool(id) {
-        if (confirm('Are you sure you want to approve this school?')) {
-            fetch(`/admin/schools/approve/${id}`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert("School approved successfully!");
-                    filterSchools('all');
-                } else {
-                    alert(data.message || 'Failed to approve school');
-                }
-            })
-            .catch(error => {
-                alert(error.message || 'Network error occurred');
-            });
-        }
+        showSafePopup({
+            type: 'confirm',
+            title: 'Approve School',
+            message: 'Are you sure you want to approve this school? This will activate their account and allow them to access the system.',
+            confirmText: 'Approve School',
+            confirmClass: 'bg-green-600 hover:bg-green-700',
+            onConfirm: function() {
+                fetch(`/admin/schools/approve/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showSafeToast("School approved successfully!", 'success');
+                        filterSchools('all');
+                    } else {
+                        showSafeToast(data.message || 'Failed to approve school', 'error');
+                    }
+                })
+                .catch(error => {
+                    showSafeToast(error.message || 'Network error occurred', 'error');
+                });
+            }
+        });
     }
 
     function rejectSchool(id) {
-        const reason = prompt('Please enter reason for rejection:');
-        if (reason) {
-            fetch(`/admin/schools/reject/${id}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({ reason: reason })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert("School rejected successfully!");
-                    filterSchools('all');
-                } else {
-                    alert(data.message || 'Failed to reject school');
+        showSafePopup({
+            type: 'warning',
+            title: 'Reject School',
+            message: 'Please provide a reason for rejecting this school application. This will help them understand why their application was not approved.',
+            showInput: true,
+            confirmText: 'Reject School',
+            confirmClass: 'bg-red-600 hover:bg-red-700',
+            onConfirm: function(reason) {
+                if (!reason || reason.trim() === '') {
+                    showSafeToast('Please provide a reason for rejection', 'warning');
+                    return false; // Don't close popup
                 }
-            })
-            .catch(error => {
-                alert(error.message || 'Network error occurred');
-            });
-        }
+
+                fetch(`/admin/schools/reject/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ reason: reason })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showSafeToast("School rejected successfully!", 'success');
+                        filterSchools('all');
+                    } else {
+                        showSafeToast(data.message || 'Failed to reject school', 'error');
+                    }
+                })
+                .catch(error => {
+                    showSafeToast(error.message || 'Network error occurred', 'error');
+                });
+            }
+        });
     }
     
 
@@ -2039,9 +2084,9 @@
     }
 
     function approveSchoolFromModal() {
-        if (currentSchoolId && confirm('Are you sure you want to approve this school?')) {
-            approveSchool(currentSchoolId);
+        if (currentSchoolId) {
             closeViewSchoolModal();
+            approveSchool(currentSchoolId);
         }
     }
 
@@ -2193,56 +2238,66 @@
     }
 
     function toggleUserStatus(userId) {
-        if (!confirm('Are you sure you want to toggle this user\'s status?')) {
-            return;
-        }
-
-        fetch(`<?= site_url('superadmin/toggleUserStatus') ?>/${userId}`, {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        showSafePopup({
+            type: 'confirm',
+            title: 'Toggle User Status',
+            message: 'Are you sure you want to change this user\'s status? This will affect their ability to access the system.',
+            confirmText: 'Toggle Status',
+            confirmClass: 'bg-blue-600 hover:bg-blue-700',
+            onConfirm: function() {
+                fetch(`<?= site_url('superadmin/toggleUserStatus') ?>/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showSafeToast(data.message, 'success');
+                        loadUsers(); // Reload users to reflect changes
+                    } else {
+                        showSafeToast(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error toggling user status:', error);
+                    showSafeToast('Failed to update user status', 'error');
+                });
             }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showSuccess(data.message);
-                loadUsers(); // Reload users to reflect changes
-            } else {
-                showError(data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error toggling user status:', error);
-            showError('Failed to update user status');
         });
     }
 
     function deleteUser(userId) {
-        if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-            return;
-        }
-
-        fetch(`<?= site_url('superadmin/deleteUser') ?>/${userId}`, {
-            method: 'DELETE',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        showSafePopup({
+            type: 'danger',
+            title: 'Delete User',
+            message: 'Are you sure you want to delete this user? This action cannot be undone and will permanently remove all user data.',
+            confirmText: 'Delete User',
+            confirmClass: 'bg-red-600 hover:bg-red-700',
+            onConfirm: function() {
+                fetch(`<?= site_url('superadmin/deleteUser') ?>/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showSafeToast(data.message, 'success');
+                        loadUsers(); // Reload users to reflect changes
+                    } else {
+                        showSafeToast(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting user:', error);
+                    showSafeToast('Failed to delete user', 'error');
+                });
             }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showSuccess(data.message);
-                loadUsers(); // Reload users to reflect changes
-            } else {
-                showError(data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error deleting user:', error);
-            showError('Failed to delete user');
         });
     }
 
@@ -4061,6 +4116,118 @@
                 }
             });
         }
+    });
+
+    // Safe Action Popup System (Non-intrusive)
+    let safePopupCallback = null;
+
+    function showSafePopup(config) {
+        const popup = document.getElementById('safe-action-popup');
+        const icon = document.getElementById('safe-popup-icon');
+        const title = document.getElementById('safe-popup-title');
+        const message = document.getElementById('safe-popup-message');
+        const input = document.getElementById('safe-popup-input');
+        const textarea = document.getElementById('safe-popup-textarea');
+        const confirmBtn = document.getElementById('safe-popup-confirm');
+
+        // Set icon and colors
+        const iconConfig = {
+            confirm: { icon: 'fas fa-question-circle', bg: 'bg-blue-100', color: 'text-blue-600' },
+            warning: { icon: 'fas fa-exclamation-triangle', bg: 'bg-yellow-100', color: 'text-yellow-600' },
+            danger: { icon: 'fas fa-exclamation-circle', bg: 'bg-red-100', color: 'text-red-600' }
+        };
+
+        const currentIcon = iconConfig[config.type] || iconConfig.confirm;
+        icon.className = `w-12 h-12 rounded-full flex items-center justify-center mr-4 ${currentIcon.bg}`;
+        icon.innerHTML = `<i class="${currentIcon.icon} ${currentIcon.color}"></i>`;
+
+        // Set content
+        title.textContent = config.title || 'Confirm Action';
+        message.textContent = config.message || 'Are you sure?';
+
+        // Handle input field
+        if (config.showInput) {
+            input.classList.remove('hidden');
+            textarea.value = '';
+            textarea.focus();
+        } else {
+            input.classList.add('hidden');
+        }
+
+        // Set button text and color
+        confirmBtn.textContent = config.confirmText || 'Confirm';
+        confirmBtn.className = `px-4 py-2 text-white rounded-md transition-colors ${config.confirmClass || 'bg-blue-600 hover:bg-blue-700'}`;
+
+        // Store callback
+        safePopupCallback = config.onConfirm;
+
+        // Show popup
+        popup.classList.remove('hidden');
+        document.getElementById('safe-popup-content').classList.remove('scale-95');
+        document.getElementById('safe-popup-content').classList.add('scale-100');
+    }
+
+    function closeSafePopup() {
+        const popup = document.getElementById('safe-action-popup');
+        document.getElementById('safe-popup-content').classList.add('scale-95');
+        document.getElementById('safe-popup-content').classList.remove('scale-100');
+        setTimeout(() => {
+            popup.classList.add('hidden');
+        }, 200);
+        safePopupCallback = null;
+    }
+
+    function confirmSafeAction() {
+        const textarea = document.getElementById('safe-popup-textarea');
+        const inputValue = textarea.value.trim();
+
+        if (safePopupCallback) {
+            const result = safePopupCallback(inputValue);
+            if (result !== false) {
+                closeSafePopup();
+            }
+        } else {
+            closeSafePopup();
+        }
+    }
+
+    // Safe toast notifications
+    function showSafeToast(message, type = 'success') {
+        const container = document.getElementById('safe-toast-container');
+        const toast = document.createElement('div');
+
+        const typeConfig = {
+            success: { bg: 'bg-green-500', icon: 'fas fa-check-circle' },
+            error: { bg: 'bg-red-500', icon: 'fas fa-exclamation-circle' },
+            warning: { bg: 'bg-yellow-500', icon: 'fas fa-exclamation-triangle' },
+            info: { bg: 'bg-blue-500', icon: 'fas fa-info-circle' }
+        };
+
+        const config = typeConfig[type] || typeConfig.success;
+
+        toast.className = `flex items-center p-4 rounded-lg shadow-lg text-white transform translate-x-full transition-transform duration-300 ${config.bg}`;
+        toast.innerHTML = `
+            <i class="${config.icon} mr-3"></i>
+            <span class="flex-1">${message}</span>
+            <button onclick="this.parentElement.remove()" class="ml-3 hover:text-gray-200">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => toast.classList.remove('translate-x-full'), 10);
+        setTimeout(() => {
+            toast.classList.add('translate-x-full');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Event listeners for safe popup
+    document.getElementById('safe-popup-cancel').addEventListener('click', closeSafePopup);
+    document.getElementById('safe-popup-confirm').addEventListener('click', confirmSafeAction);
+    document.getElementById('safe-action-popup').addEventListener('click', function(e) {
+        if (e.target === this) closeSafePopup();
     });
 
 </script>

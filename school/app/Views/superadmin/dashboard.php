@@ -1275,203 +1275,7 @@
     <!-- Include Profile Popup -->
     <?php include APPPATH . 'Views/superadmin/profile_popup.php'; ?>
 
-    <!-- Enhanced Popup System for School Management -->
-    <div id="enhanced-popup-overlay" class="fixed inset-0 z-50 hidden overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen p-4">
-            <!-- Backdrop -->
-            <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeEnhancedPopup()"></div>
-
-            <!-- Popup Container -->
-            <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full mx-auto transform transition-all scale-95" id="enhanced-popup-container">
-                <!-- Popup Header -->
-                <div class="flex items-center justify-between p-6 border-b border-gray-200" id="enhanced-popup-header">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center" id="enhanced-popup-icon">
-                            <!-- Icon will be inserted here -->
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-800" id="enhanced-popup-title">Title</h3>
-                    </div>
-                    <button onclick="closeEnhancedPopup()" class="text-gray-400 hover:text-gray-600 transition-colors">
-                        <i class="fas fa-times text-lg"></i>
-                    </button>
-                </div>
-
-                <!-- Popup Content -->
-                <div class="p-6" id="enhanced-popup-content">
-                    <p class="text-gray-600 mb-6" id="enhanced-popup-message">Message content</p>
-
-                    <!-- Input field for rejection reason (hidden by default) -->
-                    <div id="enhanced-popup-input-container" class="hidden mb-4">
-                        <label for="enhanced-popup-input" class="block text-sm font-medium text-gray-700 mb-2">Rejection Reason</label>
-                        <textarea id="enhanced-popup-input" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Please provide a reason for rejection..."></textarea>
-                    </div>
-                </div>
-
-                <!-- Popup Actions -->
-                <div class="flex justify-end space-x-3 p-6 border-t border-gray-200" id="enhanced-popup-actions">
-                    <!-- Buttons will be inserted here -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Success/Error Toast Notifications -->
-    <div id="toast-container" class="fixed top-4 right-4 z-60 space-y-2">
-        <!-- Toast notifications will be inserted here -->
-    </div>
-
 <script>
-    let currentSection = 'dashboard';
-    let currentSchoolId = null;
-
-    // Enhanced Popup System
-    function showEnhancedPopup(config) {
-        const overlay = document.getElementById('enhanced-popup-overlay');
-        const container = document.getElementById('enhanced-popup-container');
-        const icon = document.getElementById('enhanced-popup-icon');
-        const title = document.getElementById('enhanced-popup-title');
-        const message = document.getElementById('enhanced-popup-message');
-        const actions = document.getElementById('enhanced-popup-actions');
-        const inputContainer = document.getElementById('enhanced-popup-input-container');
-        const input = document.getElementById('enhanced-popup-input');
-
-        // Set icon and colors based on type
-        const types = {
-            confirm: {
-                icon: 'fas fa-question-circle',
-                iconBg: 'bg-blue-100',
-                iconColor: 'text-blue-600'
-            },
-            success: {
-                icon: 'fas fa-check-circle',
-                iconBg: 'bg-green-100',
-                iconColor: 'text-green-600'
-            },
-            error: {
-                icon: 'fas fa-exclamation-circle',
-                iconBg: 'bg-red-100',
-                iconColor: 'text-red-600'
-            },
-            warning: {
-                icon: 'fas fa-exclamation-triangle',
-                iconBg: 'bg-yellow-100',
-                iconColor: 'text-yellow-600'
-            },
-            info: {
-                icon: 'fas fa-info-circle',
-                iconBg: 'bg-indigo-100',
-                iconColor: 'text-indigo-600'
-            }
-        };
-
-        const typeConfig = types[config.type] || types.info;
-
-        // Set icon
-        icon.className = `w-10 h-10 rounded-full flex items-center justify-center ${typeConfig.iconBg}`;
-        icon.innerHTML = `<i class="${typeConfig.icon} ${typeConfig.iconColor}"></i>`;
-
-        // Set title and message
-        title.textContent = config.title || 'Notification';
-        message.textContent = config.message || '';
-
-        // Handle input field for rejection
-        if (config.showInput) {
-            inputContainer.classList.remove('hidden');
-            input.value = '';
-            input.focus();
-        } else {
-            inputContainer.classList.add('hidden');
-        }
-
-        // Set actions
-        actions.innerHTML = '';
-        if (config.buttons) {
-            config.buttons.forEach(button => {
-                const btn = document.createElement('button');
-                btn.className = button.class || 'px-4 py-2 text-sm font-medium rounded-lg';
-                btn.textContent = button.text;
-                btn.onclick = () => {
-                    if (button.action) {
-                        const inputValue = config.showInput ? input.value.trim() : null;
-                        button.action(inputValue);
-                    }
-                    if (button.close !== false) {
-                        closeEnhancedPopup();
-                    }
-                };
-                actions.appendChild(btn);
-            });
-        }
-
-        // Show popup with animation
-        overlay.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-
-        setTimeout(() => {
-            container.classList.remove('scale-95');
-            container.classList.add('scale-100');
-        }, 10);
-    }
-
-    function closeEnhancedPopup() {
-        const overlay = document.getElementById('enhanced-popup-overlay');
-        const container = document.getElementById('enhanced-popup-container');
-
-        container.classList.add('scale-95');
-        container.classList.remove('scale-100');
-
-        setTimeout(() => {
-            overlay.classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }, 150);
-    }
-
-    // Toast Notification System
-    function showToast(message, type = 'success', duration = 3000) {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-
-        const types = {
-            success: 'bg-green-500 text-white',
-            error: 'bg-red-500 text-white',
-            warning: 'bg-yellow-500 text-white',
-            info: 'bg-blue-500 text-white'
-        };
-
-        const icons = {
-            success: 'fas fa-check-circle',
-            error: 'fas fa-exclamation-circle',
-            warning: 'fas fa-exclamation-triangle',
-            info: 'fas fa-info-circle'
-        };
-
-        toast.className = `flex items-center p-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 ${types[type] || types.info}`;
-        toast.innerHTML = `
-            <i class="${icons[type] || icons.info} mr-3"></i>
-            <span class="flex-1">${message}</span>
-            <button onclick="this.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
-                <i class="fas fa-times"></i>
-            </button>
-        `;
-
-        container.appendChild(toast);
-
-        // Animate in
-        setTimeout(() => {
-            toast.classList.remove('translate-x-full');
-        }, 10);
-
-        // Auto remove
-        setTimeout(() => {
-            toast.classList.add('translate-x-full');
-            setTimeout(() => {
-                if (toast.parentElement) {
-                    toast.remove();
-                }
-            }, 300);
-        }, duration);
-    }
-
     function showSection(sectionName, clickedElement = null) {
         document.querySelectorAll('.section').forEach(section => {
             section.classList.remove('active');
@@ -1672,90 +1476,53 @@
     }
 
     function approveSchool(id) {
-        showEnhancedPopup({
-            type: 'confirm',
-            title: 'Approve School',
-            message: 'Are you sure you want to approve this school? This action will activate the school and allow them to access the system.',
-            buttons: [
-                {
-                    text: 'Cancel',
-                    class: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors',
-                    action: null
-                },
-                {
-                    text: 'Approve School',
-                    class: 'px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors',
-                    action: () => {
-                        fetch(`/admin/schools/approve/${id}`, {
-                            method: 'POST',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            }
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                showToast('School approved successfully!', 'success');
-                                filterSchools('all');
-                            } else {
-                                showToast(data.message || 'Failed to approve school', 'error');
-                            }
-                        })
-                        .catch(error => {
-                            showToast(error.message || 'Network error occurred', 'error');
-                        });
-                    }
+        if (confirm('Are you sure you want to approve this school?')) {
+            fetch(`/admin/schools/approve/${id}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 }
-            ]
-        });
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School approved successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to approve school');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
     }
 
     function rejectSchool(id) {
-        showEnhancedPopup({
-            type: 'warning',
-            title: 'Reject School',
-            message: 'Please provide a reason for rejecting this school application. This will help the school understand why their application was not approved.',
-            showInput: true,
-            buttons: [
-                {
-                    text: 'Cancel',
-                    class: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors',
-                    action: null
+        const reason = prompt('Please enter reason for rejection:');
+        if (reason) {
+            fetch(`/admin/schools/reject/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
-                {
-                    text: 'Reject School',
-                    class: 'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors',
-                    action: (reason) => {
-                        if (!reason || reason.trim() === '') {
-                            showToast('Please provide a reason for rejection', 'warning');
-                            return false; // Don't close popup
-                        }
-
-                        fetch(`/admin/schools/reject/${id}`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            },
-                            body: JSON.stringify({ reason: reason })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                showToast('School rejected successfully!', 'success');
-                                filterSchools('all');
-                            } else {
-                                showToast(data.message || 'Failed to reject school', 'error');
-                            }
-                        })
-                        .catch(error => {
-                            showToast(error.message || 'Network error occurred', 'error');
-                        });
-                    }
+                body: JSON.stringify({ reason: reason })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("School rejected successfully!");
+                    filterSchools('all');
+                } else {
+                    alert(data.message || 'Failed to reject school');
                 }
-            ]
-        });
+            })
+            .catch(error => {
+                alert(error.message || 'Network error occurred');
+            });
+        }
     }
     
 
@@ -2272,16 +2039,16 @@
     }
 
     function approveSchoolFromModal() {
-        if (currentSchoolId) {
-            closeViewSchoolModal();
+        if (currentSchoolId && confirm('Are you sure you want to approve this school?')) {
             approveSchool(currentSchoolId);
+            closeViewSchoolModal();
         }
     }
 
     function rejectSchoolFromModal() {
         if (currentSchoolId) {
-            closeViewSchoolModal();
             rejectSchool(currentSchoolId);
+            closeViewSchoolModal();
         }
     }
 
@@ -2426,84 +2193,56 @@
     }
 
     function toggleUserStatus(userId) {
-        showEnhancedPopup({
-            type: 'confirm',
-            title: 'Toggle User Status',
-            message: 'Are you sure you want to change this user\'s status? This will affect their ability to access the system.',
-            buttons: [
-                {
-                    text: 'Cancel',
-                    class: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors',
-                    action: null
-                },
-                {
-                    text: 'Toggle Status',
-                    class: 'px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors',
-                    action: () => {
-                        fetch(`<?= site_url('superadmin/toggleUserStatus') ?>/${userId}`, {
-                            method: 'POST',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            }
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                showToast(data.message, 'success');
-                                loadUsers(); // Reload users to reflect changes
-                            } else {
-                                showToast(data.message, 'error');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error toggling user status:', error);
-                            showToast('Failed to update user status', 'error');
-                        });
-                    }
-                }
-            ]
+        if (!confirm('Are you sure you want to toggle this user\'s status?')) {
+            return;
+        }
+
+        fetch(`<?= site_url('superadmin/toggleUserStatus') ?>/${userId}`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+                loadUsers(); // Reload users to reflect changes
+            } else {
+                showError(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling user status:', error);
+            showError('Failed to update user status');
         });
     }
 
     function deleteUser(userId) {
-        showEnhancedPopup({
-            type: 'error',
-            title: 'Delete User',
-            message: 'Are you sure you want to delete this user? This action cannot be undone and will permanently remove all user data.',
-            buttons: [
-                {
-                    text: 'Cancel',
-                    class: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors',
-                    action: null
-                },
-                {
-                    text: 'Delete User',
-                    class: 'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors',
-                    action: () => {
-                        fetch(`<?= site_url('superadmin/deleteUser') ?>/${userId}`, {
-                            method: 'DELETE',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            }
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                showToast(data.message, 'success');
-                                loadUsers(); // Reload users to reflect changes
-                            } else {
-                                showToast(data.message, 'error');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error deleting user:', error);
-                            showToast('Failed to delete user', 'error');
-                        });
-                    }
-                }
-            ]
+        if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+            return;
+        }
+
+        fetch(`<?= site_url('superadmin/deleteUser') ?>/${userId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+                loadUsers(); // Reload users to reflect changes
+            } else {
+                showError(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting user:', error);
+            showError('Failed to delete user');
         });
     }
 

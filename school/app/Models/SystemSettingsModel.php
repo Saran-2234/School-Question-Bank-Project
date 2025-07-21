@@ -4,21 +4,25 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
+/**
+ * SuperAdmin Settings Model
+ * Handles global system settings for superadmin (NOT school-specific settings)
+ */
 class SystemSettingsModel extends Model
 {
-    protected $table = 'school_settings';
+    protected $table = 'superadmin_settings';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
     protected $returnType = 'array';
-    protected $useSoftDeletes = true;
+    protected $useSoftDeletes = false; // Disabled soft deletes
     protected $protectFields = true;
     protected $allowedFields = [
-        'school_id',
         'setting_key',
         'setting_value',
         'setting_type',
         'category',
-        'description'
+        'description',
+        'is_active'
     ];
 
     // Dates
@@ -26,13 +30,12 @@ class SystemSettingsModel extends Model
     protected $dateFormat = 'datetime';
     protected $createdField = 'created_at';
     protected $updatedField = 'updated_at';
-    protected $deletedField = 'deleted_at';
 
     // Validation
     protected $validationRules = [
         'setting_key' => 'required|max_length[100]',
         'setting_value' => 'required',
-        'setting_type' => 'required|in_list[string,integer,boolean,json,decimal]',
+        'setting_type' => 'required|in_list[string,integer,boolean,json]', // Removed decimal for now
         'category' => 'required|max_length[50]'
     ];
 
@@ -43,18 +46,18 @@ class SystemSettingsModel extends Model
     ];
 
     /**
-     * Get all global system settings organized by category
+     * Get all global superadmin settings organized by category
      */
     public function getAllSettings()
     {
         try {
-            // Get global settings (school_id = 1 for system-wide settings)
-            $settings = $this->where('school_id', 1)
+            // Get all active superadmin settings
+            $settings = $this->where('is_active', 1)
                             ->orderBy('category', 'ASC')
                             ->orderBy('setting_key', 'ASC')
                             ->findAll();
 
-            log_message('info', 'Found ' . count($settings) . ' system settings');
+            log_message('info', 'Found ' . count($settings) . ' superadmin settings');
 
             $organized = [];
             foreach ($settings as $setting) {
@@ -76,12 +79,11 @@ class SystemSettingsModel extends Model
     }
 
     /**
-     * Get a specific global system setting value
+     * Get a specific global superadmin setting value
      */
     public function getSetting($key, $default = null)
     {
-        $setting = $this->where('school_id', 1)
-                        ->where('setting_key', $key)
+        $setting = $this->where('setting_key', $key)
                         ->first();
 
         if (!$setting) {
@@ -92,24 +94,23 @@ class SystemSettingsModel extends Model
     }
 
     /**
-     * Set a global system setting value
+     * Set a global superadmin setting value
      */
     public function setSetting($key, $value, $type = 'string', $category = 'general', $description = '')
     {
         $stringValue = $this->valueToString($value, $type);
 
         $data = [
-            'school_id' => 1, // 1 = global system setting
             'setting_key' => $key,
             'setting_value' => $stringValue,
             'setting_type' => $type,
             'category' => $category,
-            'description' => $description
+            'description' => $description,
+            'is_active' => 1  // Default to active
         ];
 
         // Check if setting exists
-        $existing = $this->where('school_id', 1)
-                        ->where('setting_key', $key)
+        $existing = $this->where('setting_key', $key)
                         ->first();
 
         if ($existing) {
@@ -124,7 +125,7 @@ class SystemSettingsModel extends Model
     }
 
     /**
-     * Update multiple global system settings at once
+     * Update multiple global superadmin settings at once
      */
     public function updateSettings($settings)
     {
@@ -133,8 +134,7 @@ class SystemSettingsModel extends Model
         foreach ($settings as $category => $categorySettings) {
             foreach ($categorySettings as $key => $value) {
                 // Check if setting exists and is editable
-                $existing = $this->where('school_id', 1)
-                                ->where('setting_key', $key)
+                $existing = $this->where('setting_key', $key)
                                 ->first();
 
                 if ($existing && !$this->isSettingEditable($key)) {
@@ -162,8 +162,6 @@ class SystemSettingsModel extends Model
                 return filter_var($value, FILTER_VALIDATE_BOOLEAN);
             case 'integer':
                 return (int) $value;
-            case 'decimal':
-                return (float) $value;
             case 'json':
                 return json_decode($value, true);
             case 'string':
@@ -183,7 +181,6 @@ class SystemSettingsModel extends Model
             case 'json':
                 return json_encode($value);
             case 'integer':
-            case 'decimal':
             case 'string':
             default:
                 return (string) $value;
@@ -199,8 +196,6 @@ class SystemSettingsModel extends Model
             return 'boolean';
         } elseif (is_int($value)) {
             return 'integer';
-        } elseif (is_float($value)) {
-            return 'decimal';
         } elseif (is_array($value)) {
             return 'json';
         } else {
@@ -242,55 +237,55 @@ class SystemSettingsModel extends Model
     }
 
     /**
-     * Initialize default global system settings
+     * Initialize default global superadmin settings
      */
     public function initializeDefaults()
     {
         try {
-            log_message('info', 'Initializing default system settings...');
+            log_message('info', 'Initializing default superadmin settings...');
 
             $defaultSettings = [
                 // Platform Configuration
-                ['school_id' => 1, 'setting_key' => 'trial_period_days', 'setting_value' => '30', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Trial period duration in days'],
-                ['school_id' => 1, 'setting_key' => 'max_questions_trial', 'setting_value' => '50', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Maximum questions allowed in trial'],
-                ['school_id' => 1, 'setting_key' => 'max_schools_limit', 'setting_value' => '1000', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Maximum schools allowed on platform'],
-                ['school_id' => 1, 'setting_key' => 'platform_name', 'setting_value' => 'School Question Bank', 'setting_type' => 'string', 'category' => 'platform', 'description' => 'Platform display name'],
+                ['setting_key' => 'trial_period_days', 'setting_value' => '30', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Trial period duration in days'],
+                ['setting_key' => 'max_questions_trial', 'setting_value' => '50', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Maximum questions allowed in trial'],
+                ['setting_key' => 'max_schools_limit', 'setting_value' => '1000', 'setting_type' => 'integer', 'category' => 'platform', 'description' => 'Maximum schools allowed on platform'],
+                ['setting_key' => 'platform_name', 'setting_value' => 'School Question Bank', 'setting_type' => 'string', 'category' => 'platform', 'description' => 'Platform display name'],
 
                 // Email Notifications
-                ['school_id' => 1, 'setting_key' => 'email_trial_expiration', 'setting_value' => '1', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send trial expiration warnings'],
-                ['school_id' => 1, 'setting_key' => 'email_new_registrations', 'setting_value' => '1', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send new school registration notifications'],
-                ['school_id' => 1, 'setting_key' => 'email_daily_reports', 'setting_value' => '0', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send daily usage reports'],
-                ['school_id' => 1, 'setting_key' => 'admin_email', 'setting_value' => 'admin@schoolquestionbank.com', 'setting_type' => 'string', 'category' => 'notifications', 'description' => 'Admin email for notifications'],
+                ['setting_key' => 'email_trial_expiration', 'setting_value' => '1', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send trial expiration warnings'],
+                ['setting_key' => 'email_new_registrations', 'setting_value' => '1', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send new school registration notifications'],
+                ['setting_key' => 'email_daily_reports', 'setting_value' => '0', 'setting_type' => 'boolean', 'category' => 'notifications', 'description' => 'Send daily usage reports'],
+                ['setting_key' => 'admin_email', 'setting_value' => 'admin@schoolquestionbank.com', 'setting_type' => 'string', 'category' => 'notifications', 'description' => 'Admin email for notifications'],
 
                 // System Configuration
-                ['school_id' => 1, 'setting_key' => 'system_timezone', 'setting_value' => 'Asia/Kolkata', 'setting_type' => 'string', 'category' => 'system', 'description' => 'System timezone'],
-                ['school_id' => 1, 'setting_key' => 'system_maintenance_mode', 'setting_value' => '0', 'setting_type' => 'boolean', 'category' => 'system', 'description' => 'Enable maintenance mode'],
-                ['school_id' => 1, 'setting_key' => 'system_version', 'setting_value' => '1.0.0', 'setting_type' => 'string', 'category' => 'system', 'description' => 'System version'],
-                ['school_id' => 1, 'setting_key' => 'backup_frequency', 'setting_value' => 'daily', 'setting_type' => 'string', 'category' => 'system', 'description' => 'Backup frequency'],
+                ['setting_key' => 'system_timezone', 'setting_value' => 'Asia/Kolkata', 'setting_type' => 'string', 'category' => 'system', 'description' => 'System timezone'],
+                ['setting_key' => 'system_maintenance_mode', 'setting_value' => '0', 'setting_type' => 'boolean', 'category' => 'system', 'description' => 'Enable maintenance mode'],
+                ['setting_key' => 'system_version', 'setting_value' => '1.0.0', 'setting_type' => 'string', 'category' => 'system', 'description' => 'System version'],
+                ['setting_key' => 'backup_frequency', 'setting_value' => 'daily', 'setting_type' => 'string', 'category' => 'system', 'description' => 'Backup frequency'],
 
                 // Security Settings
-                ['school_id' => 1, 'setting_key' => 'session_timeout', 'setting_value' => '3600', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Session timeout in seconds'],
-                ['school_id' => 1, 'setting_key' => 'max_login_attempts', 'setting_value' => '5', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Maximum login attempts before lockout'],
-                ['school_id' => 1, 'setting_key' => 'password_min_length', 'setting_value' => '8', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Minimum password length'],
+                ['setting_key' => 'session_timeout', 'setting_value' => '3600', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Session timeout in seconds'],
+                ['setting_key' => 'max_login_attempts', 'setting_value' => '5', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Maximum login attempts before lockout'],
+                ['setting_key' => 'password_min_length', 'setting_value' => '8', 'setting_type' => 'integer', 'category' => 'security', 'description' => 'Minimum password length'],
             ];
 
             $insertedCount = 0;
             foreach ($defaultSettings as $setting) {
                 // Check if setting already exists
-                $existing = $this->where('school_id', 1)
-                                ->where('setting_key', $setting['setting_key'])
+                $existing = $this->where('setting_key', $setting['setting_key'])
                                 ->first();
                 if (!$existing) {
                     $setting['created_at'] = date('Y-m-d H:i:s');
                     $setting['updated_at'] = date('Y-m-d H:i:s');
+                    $setting['is_active'] = 1; // Default to active
                     $this->insert($setting);
                     $insertedCount++;
                 }
             }
 
-            log_message('info', "Inserted {$insertedCount} new default settings");
+            log_message('info', "Inserted {$insertedCount} new default superadmin settings");
         } catch (\Exception $e) {
-            log_message('error', 'Error initializing default settings: ' . $e->getMessage());
+            log_message('error', 'Error initializing default superadmin settings: ' . $e->getMessage());
             throw $e;
         }
     }

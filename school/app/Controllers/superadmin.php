@@ -24,6 +24,7 @@ class SuperAdmin extends BaseController
     protected $userModel;
     protected $userProfileModel;
     protected $auditLogModel;
+    protected $emailService;
     protected $activityLogModel;
     protected $superAdminLogModel;
     protected $superAdminModel;
@@ -41,6 +42,7 @@ class SuperAdmin extends BaseController
         $this->superAdminModel = new SuperAdminModel();
         $this->systemSettingsModel = new SystemSettingsModel();
         $this->auditLogger = new AuditLogger();
+        $this->emailService = new \App\Services\EmailService();
     }
 
     public function dashboard()
@@ -326,6 +328,18 @@ public function approveSchool($id)
                 ['status' => 'active'],
                 'high'
             );
+
+            // Send approval email notification
+            $emailSent = $this->emailService->sendSchoolApprovalEmail(
+                $school['email'],
+                $school['name'],
+                $id
+            );
+
+            if (!$emailSent) {
+                log_message('error', "Failed to send approval email to school: {$school['email']}");
+            }
+
         } catch (\Exception $e) {
             log_message('error', "Failed to log school approval audit: " . $e->getMessage());
         }
@@ -361,27 +375,44 @@ public function rejectSchool($id)
 
 
     if ($updated) {
-        // Log the audit action
-        $this->auditLogger->logRejection(
-            'school',
-            $id,
-            $school['name'],
-            $reason,
-            session()->get('user_id'),
-            $id
-        );
+        try {
+            // Log the audit action
+            $this->auditLogger->logRejection(
+                'school',
+                $id,
+                $school['name'],
+                $reason,
+                session()->get('user_id'),
+                $id
+            );
 
-        // Log super admin action
-        $this->auditLogger->logSuperAdminAction(
-            'reject_school',
-            session()->get('user_id'),
-            "Rejected school registration: {$school['name']} - Reason: {$reason}",
-            $id,
-            null,
-            ['status' => $school['status']],
-            ['status' => 'rejected', 'rejection_reason' => $reason],
-            'high'
-        );
+            // Log super admin action
+            $this->auditLogger->logSuperAdminAction(
+                'reject_school',
+                session()->get('user_id'),
+                "Rejected school registration: {$school['name']} - Reason: {$reason}",
+                $id,
+                null,
+                ['status' => $school['status']],
+                ['status' => 'rejected', 'rejection_reason' => $reason],
+                'high'
+            );
+
+            // Send rejection email notification
+            $emailSent = $this->emailService->sendSchoolRejectionEmail(
+                $school['email'],
+                $school['name'],
+                $reason,
+                $id
+            );
+
+            if (!$emailSent) {
+                log_message('error', "Failed to send rejection email to school: {$school['email']}");
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', "Failed to log school rejection audit: " . $e->getMessage());
+        }
     }
 
 

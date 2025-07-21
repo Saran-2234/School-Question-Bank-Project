@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\SchoolModel;
 use App\Services\AuditLogger;
+use App\Services\EmailService;
 
 class SchoolController extends BaseController
 {
@@ -175,11 +176,33 @@ public function active()
 public function approve($id)
 {
     $schoolModel = new SchoolModel();
-    
+    $emailService = new EmailService();
+
+    // Get school details before approval
+    $school = $schoolModel->find($id);
+    if (!$school) {
+        return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+    }
+
     if ($schoolModel->approveSchool($id)) {
+        // Send approval email
+        try {
+            $emailSent = $emailService->sendSchoolApprovalEmail(
+                $school['email'],
+                $school['name'],
+                $id
+            );
+
+            if (!$emailSent) {
+                log_message('error', "Failed to send approval email to school: {$school['email']}");
+            }
+        } catch (\Exception $e) {
+            log_message('error', "Error sending approval email: " . $e->getMessage());
+        }
+
         return $this->response->setJSON(['success' => true]);
     }
-    
+
     return $this->response->setJSON(['success' => false, 'message' => 'Failed to approve school']);
 }
 public function rejectSchool($id)
@@ -193,10 +216,37 @@ public function rejectSchool($id)
         ]);
     }
 
-    $updated = $this->schoolModel->update($id, [
+    $schoolModel = new SchoolModel();
+    $emailService = new EmailService();
+
+    // Get school details before rejection
+    $school = $schoolModel->find($id);
+    if (!$school) {
+        return $this->response->setJSON(['success' => false, 'message' => 'School not found']);
+    }
+
+    $updated = $schoolModel->update($id, [
         'status' => 'rejected',
         'rejection_reason' => $reason
     ]);
+
+    if ($updated) {
+        // Send rejection email
+        try {
+            $emailSent = $emailService->sendSchoolRejectionEmail(
+                $school['email'],
+                $school['name'],
+                $reason,
+                $id
+            );
+
+            if (!$emailSent) {
+                log_message('error', "Failed to send rejection email to school: {$school['email']}");
+            }
+        } catch (\Exception $e) {
+            log_message('error', "Error sending rejection email: " . $e->getMessage());
+        }
+    }
 
     return $this->response->setJSON([
         'success' => $updated,

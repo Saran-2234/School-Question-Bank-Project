@@ -9,6 +9,7 @@ use App\Models\UserProfileModel;
 use App\Models\AuditLogModel;
 use App\Models\ActivityLogModel;
 use App\Models\SuperAdminLogModel;
+use App\Models\SystemSettingsModel;
 use App\Services\AuditLogger;
 
 use App\Models\SubscriptionModel;
@@ -24,6 +25,7 @@ class SuperAdmin extends BaseController
     protected $auditLogModel;
     protected $activityLogModel;
     protected $superAdminLogModel;
+    protected $systemSettingsModel;
     protected $auditLogger;
 
     public function __construct()
@@ -34,6 +36,7 @@ class SuperAdmin extends BaseController
         $this->auditLogModel = new AuditLogModel();
         $this->activityLogModel = new ActivityLogModel();
         $this->superAdminLogModel = new SuperAdminLogModel();
+        $this->systemSettingsModel = new SystemSettingsModel();
         $this->auditLogger = new AuditLogger();
     }
 
@@ -1370,4 +1373,159 @@ private function getMetricValue($metric, $startDate, $endDate)
     }
 }
 
+    /**
+     * Get system settings
+     */
+    public function getSystemSettings()
+    {
+        try {
+            // Check if user is authorized
+            if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Access denied'
+                ]);
+            }
+
+            // Initialize defaults if not already done
+            $this->systemSettingsModel->initializeDefaults();
+
+            $settings = $this->systemSettingsModel->getAllSettings();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $settings
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to get system settings: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load system settings: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Update system settings
+     */
+    public function updateSystemSettings()
+    {
+        try {
+            $settingsData = $this->request->getJSON(true);
+
+            if (empty($settingsData)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No settings data provided'
+                ]);
+            }
+
+            // Update settings
+            $updated = $this->systemSettingsModel->updateSettings($settingsData);
+
+            if ($updated) {
+                // Log the action
+                $userId = session()->get('user_id');
+                $this->auditLogger->logSuperAdminAction(
+                    'system_settings_updated',
+                    $userId,
+                    'Updated system settings',
+                    null,
+                    null,
+                    [],
+                    $settingsData,
+                    'medium'
+                );
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'System settings updated successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update system settings'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to update system settings: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Update individual setting
+     */
+    public function updateSetting()
+    {
+        try {
+            $data = $this->request->getJSON(true);
+
+            if (!isset($data['key']) || !isset($data['value'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Setting key and value are required'
+                ]);
+            }
+
+            // Get existing setting to check if it's editable
+            $existing = $this->systemSettingsModel->where('setting_key', $data['key'])->first();
+
+            if (!$existing) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Setting not found'
+                ]);
+            }
+
+            if (!$existing['is_editable']) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'This setting cannot be modified'
+                ]);
+            }
+
+            // Update the setting
+            $updated = $this->systemSettingsModel->setSetting(
+                $data['key'],
+                $data['value'],
+                $existing['setting_type'],
+                $existing['category']
+            );
+
+            if ($updated) {
+                // Log the action
+                $userId = session()->get('user_id');
+                $this->auditLogger->logSuperAdminAction(
+                    'system_setting_updated',
+                    $userId,
+                    "Updated setting: {$data['key']}",
+                    null,
+                    null,
+                    ['value' => $existing['setting_value']],
+                    ['value' => $data['value']],
+                    'low'
+                );
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Setting updated successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update setting'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to update setting: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ]);
+        }
+    }
 }

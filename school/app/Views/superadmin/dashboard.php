@@ -1128,46 +1128,47 @@
             <!-- System Settings Section -->
             <div id="system-section" class="section hidden">
                 <div class="bg-white rounded-xl shadow-md">
-                    <div class="p-6 border-b">
-                        <h3 class="text-lg font-semibold">System Settings</h3>
+                    <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-cogs text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">System Settings</h3>
+                                    <p class="text-sm text-gray-600">Configure global system parameters</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button id="refresh-settings-btn" onclick="loadSystemSettings()" class="text-gray-500 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-all duration-200">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="p-6 space-y-6">
-                        <div>
-                            <h4 class="font-semibold mb-3">Platform Configuration</h4>
-                            <div class="grid md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Trial Period
-                                        (days)</label>
-                                    <input type="number" value="30"
-                                        class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Max Questions
-                                        (Trial)</label>
-                                    <input type="number" value="50"
-                                        class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-indigo-500">
-                                </div>
-                            </div>
+
+                    <!-- Loading State -->
+                    <div id="settings-loading" class="text-center py-12">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
+                            <i class="fas fa-spinner fa-spin text-2xl text-indigo-600"></i>
                         </div>
-                        <div>
-                            <h4 class="font-semibold mb-3">Email Notifications</h4>
-                            <div class="space-y-3">
-                                <label class="flex items-center">
-                                    <input type="checkbox" checked class="mr-3">
-                                    <span>Trial expiration warnings</span>
-                                </label>
-                                <label class="flex items-center">
-                                    <input type="checkbox" checked class="mr-3">
-                                    <span>New school registrations</span>
-                                </label>
-                                <label class="flex items-center">
-                                    <input type="checkbox" class="mr-3">
-                                    <span>Daily usage reports</span>
-                                </label>
-                            </div>
+                        <p class="text-gray-600 text-lg">Loading system settings...</p>
+                    </div>
+
+                    <!-- Settings Content -->
+                    <div id="settings-content" class="hidden p-6 bg-gray-50">
+                        <!-- Settings will be dynamically loaded here -->
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="settings-error" class="hidden text-center py-12">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                            <i class="fas fa-exclamation-triangle text-2xl text-red-600"></i>
                         </div>
-                        <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">
-                            Save Settings
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Unable to Load Settings</h3>
+                        <p class="text-gray-600 mb-6">We encountered an error while fetching the system settings.</p>
+                        <button onclick="loadSystemSettings()" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-200">
+                            <i class="fas fa-redo mr-2"></i>Try Again
                         </button>
                     </div>
                 </div>
@@ -3746,6 +3747,305 @@
             }
         }, 300000); // 5 minutes
     });
+
+    // System Settings Functions
+    function loadSystemSettings() {
+        console.log('Loading system settings...');
+
+        // Show loading state
+        document.getElementById('settings-loading').classList.remove('hidden');
+        document.getElementById('settings-content').classList.add('hidden');
+        document.getElementById('settings-error').classList.add('hidden');
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        const headers = {
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+
+        if (csrfToken) {
+            headers['X-CSRF-TOKEN'] = csrfToken.getAttribute('content');
+        }
+
+        fetch('<?= site_url('superadmin/getSystemSettings') ?>', {
+            method: 'GET',
+            headers: headers
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('System settings loaded:', data.data);
+                displaySystemSettings(data.data);
+
+                // Show content
+                document.getElementById('settings-loading').classList.add('hidden');
+                document.getElementById('settings-content').classList.remove('hidden');
+            } else {
+                throw new Error('Failed to load system settings: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error loading system settings:', error);
+            document.getElementById('settings-loading').classList.add('hidden');
+            document.getElementById('settings-error').classList.remove('hidden');
+        });
+    }
+
+    function displaySystemSettings(settings) {
+        const container = document.getElementById('settings-content');
+        let html = '';
+
+        // Group settings by category
+        const categories = {
+            'platform': {
+                title: 'Platform Configuration',
+                icon: 'fas fa-server',
+                color: 'blue'
+            },
+            'notifications': {
+                title: 'Email Notifications',
+                icon: 'fas fa-envelope',
+                color: 'green'
+            },
+            'system': {
+                title: 'System Configuration',
+                icon: 'fas fa-cog',
+                color: 'indigo'
+            },
+            'security': {
+                title: 'Security Settings',
+                icon: 'fas fa-shield-alt',
+                color: 'red'
+            }
+        };
+
+        Object.keys(categories).forEach(categoryKey => {
+            if (settings[categoryKey]) {
+                const category = categories[categoryKey];
+                html += `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 mb-6">
+                        <div class="flex items-center p-6 border-b border-gray-200">
+                            <div class="w-8 h-8 bg-${category.color}-100 rounded-lg flex items-center justify-center mr-3">
+                                <i class="${category.icon} text-${category.color}-600"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800">${category.title}</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                `;
+
+                Object.keys(settings[categoryKey]).forEach(settingKey => {
+                    const setting = settings[categoryKey][settingKey];
+                    html += generateSettingField(settingKey, setting, categoryKey);
+                });
+
+                html += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        // Add save button
+        html += `
+            <div class="flex justify-center pt-6 border-t border-gray-200">
+                <button onclick="saveSystemSettings()" class="px-8 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl hover:from-indigo-600 hover:to-indigo-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    <i class="fas fa-save mr-2"></i>Save All Settings
+                </button>
+            </div>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    function generateSettingField(key, setting, category) {
+        const isEditable = setting.is_editable;
+        const fieldId = `setting_${key}`;
+        const readonlyClass = !isEditable ? 'bg-gray-100 cursor-not-allowed' : '';
+        const readonlyAttr = !isEditable ? 'readonly disabled' : '';
+
+        let fieldHtml = '';
+        let lockIcon = !isEditable ? '<i class="fas fa-lock text-gray-400 ml-2" title="This setting cannot be modified"></i>' : '';
+
+        switch (setting.type) {
+            case 'boolean':
+                fieldHtml = `
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <label class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">${formatSettingLabel(key)}</span>
+                                ${lockIcon}
+                                ${setting.description ? `<p class="text-xs text-gray-500 mt-1">${setting.description}</p>` : ''}
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="${fieldId}" ${setting.value ? 'checked' : ''} ${readonlyAttr}
+                                       class="toggle-switch ${readonlyClass}" data-key="${key}" data-category="${category}"
+                                       onchange="updateSettingValue('${key}', this.checked, '${category}')">
+                            </div>
+                        </label>
+                    </div>
+                `;
+                break;
+            case 'integer':
+            case 'decimal':
+                fieldHtml = `
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            ${formatSettingLabel(key)} ${lockIcon}
+                        </label>
+                        ${setting.description ? `<p class="text-xs text-gray-500 mb-2">${setting.description}</p>` : ''}
+                        <input type="number" id="${fieldId}" value="${setting.value}" ${readonlyAttr}
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${readonlyClass}"
+                               data-key="${key}" data-category="${category}"
+                               onchange="updateSettingValue('${key}', this.value, '${category}')">
+                    </div>
+                `;
+                break;
+            default: // string
+                if (key.includes('email')) {
+                    fieldHtml = `
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                ${formatSettingLabel(key)} ${lockIcon}
+                            </label>
+                            ${setting.description ? `<p class="text-xs text-gray-500 mb-2">${setting.description}</p>` : ''}
+                            <input type="email" id="${fieldId}" value="${setting.value}" ${readonlyAttr}
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${readonlyClass}"
+                                   data-key="${key}" data-category="${category}"
+                                   onchange="updateSettingValue('${key}', this.value, '${category}')">
+                        </div>
+                    `;
+                } else if (key.includes('frequency') || key.includes('timezone')) {
+                    let options = '';
+                    if (key.includes('frequency')) {
+                        options = '<option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>';
+                    } else if (key.includes('timezone')) {
+                        options = '<option value="Asia/Kolkata">Asia/Kolkata (IST)</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York (EST)</option>';
+                    }
+
+                    fieldHtml = `
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                ${formatSettingLabel(key)} ${lockIcon}
+                            </label>
+                            ${setting.description ? `<p class="text-xs text-gray-500 mb-2">${setting.description}</p>` : ''}
+                            <select id="${fieldId}" ${readonlyAttr}
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${readonlyClass}"
+                                    data-key="${key}" data-category="${category}"
+                                    onchange="updateSettingValue('${key}', this.value, '${category}')">
+                                ${options}
+                            </select>
+                        </div>
+                    `;
+                } else {
+                    fieldHtml = `
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                ${formatSettingLabel(key)} ${lockIcon}
+                            </label>
+                            ${setting.description ? `<p class="text-xs text-gray-500 mb-2">${setting.description}</p>` : ''}
+                            <input type="text" id="${fieldId}" value="${setting.value}" ${readonlyAttr}
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${readonlyClass}"
+                                   data-key="${key}" data-category="${category}"
+                                   onchange="updateSettingValue('${key}', this.value, '${category}')">
+                        </div>
+                    `;
+                }
+                break;
+        }
+
+        return fieldHtml;
+    }
+
+    function formatSettingLabel(key) {
+        return key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    let settingsChanges = {};
+
+    function updateSettingValue(key, value, category) {
+        // Store the change
+        if (!settingsChanges[category]) {
+            settingsChanges[category] = {};
+        }
+        settingsChanges[category][key] = value;
+
+        console.log('Setting changed:', key, '=', value);
+
+        // Show visual feedback
+        const field = document.getElementById(`setting_${key}`);
+        if (field) {
+            field.classList.add('border-yellow-400', 'bg-yellow-50');
+            setTimeout(() => {
+                field.classList.remove('border-yellow-400', 'bg-yellow-50');
+            }, 1000);
+        }
+    }
+
+    function saveSystemSettings() {
+        if (Object.keys(settingsChanges).length === 0) {
+            showNotification('No changes to save', 'info');
+            return;
+        }
+
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+        button.disabled = true;
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        const headers = {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+
+        if (csrfToken) {
+            headers['X-CSRF-TOKEN'] = csrfToken.getAttribute('content');
+        }
+
+        fetch('<?= site_url('superadmin/updateSystemSettings') ?>', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(settingsChanges)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                settingsChanges = {}; // Clear changes
+
+                // Remove visual indicators
+                document.querySelectorAll('[data-key]').forEach(field => {
+                    field.classList.remove('border-yellow-400', 'bg-yellow-50');
+                });
+            } else {
+                showNotification(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving settings:', error);
+            showNotification('Failed to save settings', 'error');
+        })
+        .finally(() => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+
+    // Load system settings when the section is shown
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load settings when system section is first shown
+        const systemMenuItem = document.querySelector('[onclick="showSection(\'system\')"]');
+        if (systemMenuItem) {
+            systemMenuItem.addEventListener('click', function() {
+                // Only load if not already loaded
+                if (document.getElementById('settings-content').classList.contains('hidden')) {
+                    loadSystemSettings();
+                }
+            });
+        }
+    });
+
 </script>
 
 </body>

@@ -88,6 +88,11 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->get('getSubscriptionData', 'SuperAdmin::getSubscriptionData');
     $routes->get('getAnalyticsData', 'SuperAdmin::getAnalyticsData');
 
+    // System Settings Routes
+    $routes->get('getSystemSettings', 'SuperAdmin::getSystemSettings');
+    $routes->post('updateSystemSettings', 'SuperAdmin::updateSystemSettings');
+    $routes->post('updateSetting', 'SuperAdmin::updateSetting');
+
 });
 
 // ✅ School status views

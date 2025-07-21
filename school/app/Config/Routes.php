@@ -24,6 +24,15 @@ $routes->get('logout', 'Auth::logout');
 // Universal logout route (can be used by all user types)
 $routes->get('auth/logout', 'Auth::logout');
 
+// ✅ Forgot Password routes
+$routes->get('forgot-password/reset', 'ForgotPassword::resetFormFromUrl'); // Handle reset links from email (must come before the general route)
+$routes->post('forgot-password/send', 'ForgotPassword::sendResetLink');
+$routes->post('forgot-password/reset', 'ForgotPassword::resetPassword');
+$routes->get('forgot-password/(:segment)', 'ForgotPassword::index/$1');
+$routes->get('forgot-password', 'ForgotPassword::index'); // Default to user type
+$routes->get('auth/reset-password/(:segment)', 'ForgotPassword::resetForm/$1');
+$routes->get('staff/reset-password/(:segment)', 'ForgotPassword::resetForm/$1');
+
 // ✅ Dashboard routes
 $routes->get('superadmin/dashboard', 'SuperAdmin::dashboard');
 $routes->get('schooladmin/dashboard', 'SchoolAdmin::dashboard');

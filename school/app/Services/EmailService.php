@@ -147,20 +147,15 @@ class EmailService
     /**
      * Send password reset email
      */
-    public function sendPasswordResetEmail($userEmail, $userName, $resetToken, $schoolId = null, $userId = null)
+    public function sendPasswordResetEmail($userEmail, $userName, $resetToken, $userType = 'user', $schoolId = null, $userId = null)
     {
         try {
             $subject = "Password Reset Request - School Question Bank";
-            $resetLink = base_url("staff/reset-password/{$resetToken}");
 
-            $message = "
-            <h2>Password Reset Request</h2>
-            <p>Hello {$userName},</p>
-            <p>You requested a password reset for your School Question Bank account.</p>
-            <p><a href='{$resetLink}' style='background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Reset Password</a></p>
-            <p>This link will expire in 1 hour.</p>
-            <p>If you didn't request this, please ignore this email.</p>
-            ";
+            // Use unified reset link format that redirects to landing page modal
+            $resetLink = base_url("forgot-password/reset?token={$resetToken}");
+
+            $message = $this->getPasswordResetEmailTemplate($userName, $resetLink, $userType);
 
             $this->email->setTo($userEmail);
             $this->email->setFrom('learner22032000@gmail.com', 'School Question Bank');
@@ -177,6 +172,72 @@ class EmailService
             log_message('error', 'Password reset email error: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Get password reset email template
+     */
+    private function getPasswordResetEmailTemplate($userName, $resetLink, $userType = 'user')
+    {
+        $accountType = $userType === 'school' ? 'School Admin' : 'Staff';
+
+        return "
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+            <title>Password Reset Request</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+                .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+                .button { display: inline-block; background: #667eea; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
+                .button:hover { background: #5a6fd8; }
+                .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; }
+                .security-info { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px; margin: 20px 0; }
+            </style>
+        </head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <h1>🔐 Password Reset Request</h1>
+                    <p>School Question Bank System</p>
+                </div>
+                <div class='content'>
+                    <h2>Hello {$userName},</h2>
+                    <p>We received a request to reset the password for your <strong>{$accountType}</strong> account.</p>
+
+                    <div style='text-align: center; margin: 30px 0;'>
+                        <a href='{$resetLink}' class='button'>Reset My Password</a>
+                    </div>
+
+                    <div class='security-info'>
+                        <h3>🛡️ Security Information:</h3>
+                        <ul>
+                            <li>This link will expire in <strong>1 hour</strong></li>
+                            <li>You can only use this link once</li>
+                            <li>If you didn't request this reset, please ignore this email</li>
+                            <li>Your password will remain unchanged until you create a new one</li>
+                        </ul>
+                    </div>
+
+                    <div class='warning'>
+                        <strong>⚠️ Important:</strong> If you didn't request this password reset, someone may be trying to access your account. Please contact your system administrator immediately.
+                    </div>
+
+                    <p>If the button above doesn't work, copy and paste this link into your browser:</p>
+                    <p style='word-break: break-all; background: #f0f0f0; padding: 10px; border-radius: 5px; font-family: monospace;'>{$resetLink}</p>
+                </div>
+                <div class='footer'>
+                    <p>This email was sent from School Question Bank System</p>
+                    <p>© " . date('Y') . " School Question Bank. All rights reserved.</p>
+                </div>
+            </div>
+        </body>
+        </html>";
     }
 
     /**

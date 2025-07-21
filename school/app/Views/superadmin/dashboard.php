@@ -174,6 +174,7 @@
                     </div>
                     <span>Audit Logs</span>
                 </a>
+
             </div>
         </nav>
         <!-- Logout Button at Bottom -->

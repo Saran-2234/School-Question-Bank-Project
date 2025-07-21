@@ -115,8 +115,8 @@
           </div>
 
           <div class="mt-6 flex justify-end">
-            <button type="button" id="step1-next" 
-                    class="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            <button type="button" id="step1-next"
+                    class="px-6 py-2.5 bg-gray-400 text-gray-600 rounded-lg cursor-not-allowed transition"
                     disabled>
               Next <i class="fas fa-arrow-right ml-2"></i>
             </button>
@@ -251,6 +251,29 @@
     </div>
   </div>
 
+  <!-- Cancel Confirmation Modal -->
+  <div id="cancelConfirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95">
+      <div class="p-6">
+        <div class="flex items-center justify-center w-16 h-16 mx-auto bg-red-100 rounded-full mb-4">
+          <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 text-center mb-2">Cancel Registration?</h3>
+        <p class="text-gray-600 text-center mb-6">
+          Are you sure you want to cancel your registration? All entered information will be lost and you'll need to start over.
+        </p>
+        <div class="flex space-x-3">
+          <button id="confirmCancel" class="flex-1 bg-red-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-700 transition duration-200 flex items-center justify-center">
+            <i class="fas fa-check mr-2"></i>Yes, Cancel
+          </button>
+          <button id="keepRegistering" class="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-medium hover:bg-gray-300 transition duration-200 flex items-center justify-center">
+            <i class="fas fa-arrow-left mr-2"></i>Keep Going
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     let currentStep = 1;
     let isOtpVerified = false;
@@ -371,8 +394,8 @@
           document.getElementById('email-error').classList.add('hidden');
         }
         
-        // Validate OTP if sent but not verified
-        if (otpSent && !isOtpVerified) {
+        // Always require OTP verification to proceed
+        if (!isOtpVerified) {
           alert('Please verify your OTP before proceeding.');
           isValid = false;
         }
@@ -696,13 +719,20 @@
       const schoolName = document.getElementById('schoolName').value.trim();
       const email = document.getElementById('email').value.trim();
       const nextBtn = document.getElementById('step1-next');
-      
-      if (schoolName !== '' && email !== '' && email.includes('@') && email.includes('.') && (otpSent ? isOtpVerified : true)) {
+
+      // Next button should only be enabled if OTP is verified
+      if (schoolName !== '' && email !== '' && email.includes('@') && email.includes('.') && isOtpVerified) {
         nextBtn.disabled = false;
+        nextBtn.classList.remove('bg-gray-400', 'text-gray-600', 'cursor-not-allowed');
+        nextBtn.classList.add('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
       } else {
         nextBtn.disabled = true;
+        nextBtn.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+        nextBtn.classList.add('bg-gray-400', 'text-gray-600', 'cursor-not-allowed');
       }
     }
+
+
 
     function checkStep2Validity() {
       const plan = document.getElementById('plan').value;
@@ -714,6 +744,67 @@
         nextBtn.disabled = true;
       }
     }
+
+    // Reset registration form to initial state
+    function resetRegistrationForm() {
+      // Reset step to 1
+      currentStep = 1;
+
+      // Reset flags
+      isOtpVerified = false;
+      otpSent = false;
+
+      // Clear all form fields
+      document.getElementById('registrationForm').reset();
+
+      // Reset step visibility
+      document.querySelectorAll('.step-slide').forEach(step => {
+        step.classList.remove('active');
+      });
+      document.getElementById('step-1').classList.add('active');
+
+      // Reset progress indicator
+      updateProgressIndicator();
+
+      // Reset step 1 elements
+      const emailInput = document.getElementById('email');
+      emailInput.readOnly = false;
+      emailInput.classList.remove('bg-gray-100');
+
+      // Hide OTP related elements
+      document.getElementById('otpContainer').classList.add('hidden');
+      document.getElementById('verifyOtpSection').classList.add('hidden');
+      document.getElementById('otpSuccess').classList.add('hidden');
+
+      // Reset Send OTP button
+      const sendOtpBtn = document.getElementById('sendOtpBtn');
+      sendOtpBtn.classList.remove('hidden');
+      sendOtpBtn.disabled = false;
+      sendOtpBtn.innerHTML = 'Send OTP';
+
+      // Reset step buttons
+      checkStep1Validity();
+      checkStep2Validity();
+
+      // Clear any error messages
+      document.querySelectorAll('.error-message').forEach(error => {
+        error.classList.add('hidden');
+      });
+
+      // Remove error styling from inputs
+      document.querySelectorAll('.input-error').forEach(input => {
+        input.classList.remove('input-error');
+      });
+
+      // Reset plan selection
+      document.querySelectorAll('.plan-option').forEach(option => {
+        option.classList.remove('border-indigo-500', 'bg-indigo-50');
+        option.classList.add('border-gray-200');
+      });
+      document.getElementById('plan').value = '';
+    }
+
+
 
     function checkStep3Validity() {
       const password = document.getElementById('password').value;
@@ -747,6 +838,13 @@
         window.location.href = '<?= base_url('login') ?>';
       }
     }
+
+    // Listen for messages from parent window
+    window.addEventListener('message', function(e) {
+      if (e.data === 'resetRegistrationForm') {
+        resetRegistrationForm();
+      }
+    });
   </script>
 </body>
 </html>

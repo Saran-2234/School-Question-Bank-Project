@@ -275,7 +275,7 @@
             <div id="dashboard-section" class="section active">
                 <!-- Enhanced Stats Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 animate-fade-in">
-                    <div class="stats-card card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden">
+                    <div class="stats-card card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('schools')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -290,9 +290,12 @@
                                     <i class="fas fa-school text-2xl text-white"></i>
                                 </div>
                             </div>
+                            <div class="mt-3 text-white text-opacity-70 text-xs">
+                                <i class="fas fa-mouse-pointer mr-1"></i>Click to manage schools
+                            </div>
                         </div>
                     </div>
-                    <div class="stats-card-2 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden">
+                    <div class="stats-card-2 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('users')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -307,9 +310,12 @@
                                     <i class="fas fa-users text-2xl text-white"></i>
                                 </div>
                             </div>
+                            <div class="mt-3 text-white text-opacity-70 text-xs">
+                                <i class="fas fa-mouse-pointer mr-1"></i>Click to manage users
+                            </div>
                         </div>
                     </div>
-                    <div class="stats-card-3 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden">
+                    <div class="stats-card-3 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('analytics')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -324,9 +330,12 @@
                                     <i class="fa fa-question-circle text-2xl text-white"></i>
                                 </div>
                             </div>
+                            <div class="mt-3 text-white text-opacity-70 text-xs">
+                                <i class="fas fa-mouse-pointer mr-1"></i>Click to view analytics
+                            </div>
                         </div>
                     </div>
-                    <div class="stats-card-4 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden">
+                    <div class="stats-card-4 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('subscriptions')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -346,6 +355,9 @@
                                 <div class="bg-white bg-opacity-20 p-3 rounded-full">
                                     <i class="fa fa-dollar-sign text-2xl text-white"></i>
                                 </div>
+                            </div>
+                            <div class="mt-3 text-white text-opacity-70 text-xs">
+                                <i class="fas fa-mouse-pointer mr-1"></i>Click to view subscriptions
                             </div>
                         </div>
                     </div>

@@ -508,6 +508,14 @@
                         </div>
                     </div>
 
+                    <div class="flex items-center justify-between mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-red-600 shadow-sm focus:border-red-300 focus:ring focus:ring-red-200 focus:ring-opacity-50">
+                            <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" onclick="openForgotPasswordModal('school')" class="text-sm text-red-600 hover:text-red-500 hover:underline">Forgot password?</a>
+                    </div>
+
                     <button type="submit"
                             class="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 transition duration-300">
                         Sign In as SuperAdmin
@@ -554,6 +562,14 @@
                                 </svg>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" onclick="openForgotPasswordModal('school')" class="text-sm text-indigo-600 hover:text-indigo-500 hover:underline">Forgot password?</a>
                     </div>
 
                     <button type="submit"
@@ -607,7 +623,7 @@
                             <input type="checkbox" class="rounded border-gray-300 text-green-600 shadow-sm focus:border-green-300 focus:ring focus:ring-green-200 focus:ring-opacity-50">
                             <span class="ml-2 text-sm text-gray-600">Remember me</span>
                         </label>
-                        <a href="#" class="text-sm text-green-600 hover:text-green-500">Forgot password?</a>
+                        <a href="#" onclick="openForgotPasswordModal('user')" class="text-sm text-green-600 hover:text-green-500 hover:underline">Forgot password?</a>
                     </div>
 
                     <button type="submit"
@@ -623,7 +639,209 @@
     </div>
 </div>
 
+<!-- Forgot Password Modal -->
+<div id="forgotPasswordModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <h2 id="forgotPasswordModalTitle" class="text-xl font-semibold text-gray-800">
+                <i class="fas fa-key mr-2 text-indigo-600"></i>Forgot Password
+            </h2>
+            <button id="closeForgotPasswordModalBtn" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
+                &times;
+            </button>
+        </div>
 
+        <!-- Modal Content -->
+        <div class="p-6">
+            <!-- Success/Error Messages -->
+            <div id="forgotPasswordMessages" class="hidden mb-4"></div>
+
+            <!-- Instructions -->
+            <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-blue-500 mt-1 mr-3"></i>
+                    <div class="text-sm text-blue-700">
+                        <p class="font-medium mb-1">Password Reset Instructions:</p>
+                        <ul class="list-disc list-inside space-y-1 text-xs">
+                            <li>Enter your registered email address</li>
+                            <li>Check your email for the reset link</li>
+                            <li>The link will expire in 1 hour</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotPasswordForm" class="space-y-5">
+                <?= csrf_field() ?>
+                <input type="hidden" id="forgotPasswordUserType" name="user_type" value="user">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Email Address <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="email" name="email" id="forgotPasswordEmail" required
+                               class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                               placeholder="Enter your registered email">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="forgotPasswordSubmitBtn"
+                        class="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition duration-300 flex items-center justify-center">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Send Reset Link
+                </button>
+            </form>
+
+            <!-- Back to Login -->
+            <div class="mt-6 text-center">
+                <button id="backToLoginBtn" class="text-sm text-indigo-600 hover:text-indigo-500 hover:underline">
+                    <i class="fas fa-arrow-left mr-1"></i>Back to Login
+                </button>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                <div class="flex items-start">
+                    <i class="fas fa-shield-alt text-gray-500 mt-1 mr-3"></i>
+                    <div class="text-xs text-gray-600">
+                        <p class="font-medium mb-1">Security Notice:</p>
+                        <p>For your security, we'll only send reset instructions to registered email addresses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div id="resetPasswordModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <h2 class="text-xl font-semibold text-gray-800">
+                <i class="fas fa-key mr-2 text-indigo-600"></i>Reset Your Password
+            </h2>
+            <button id="closeResetPasswordModalBtn" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
+                &times;
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <!-- Success/Error Messages -->
+            <div id="resetPasswordMessages" class="hidden mb-4"></div>
+
+            <!-- User Info -->
+            <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-user-circle text-blue-600 mr-3 text-lg"></i>
+                    <div>
+                        <p class="text-sm text-gray-600">Resetting password for:</p>
+                        <p class="font-medium text-gray-800" id="resetPasswordEmail"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset Password Form -->
+            <form id="resetPasswordForm" class="space-y-5">
+                <?= csrf_field() ?>
+                <input type="hidden" id="resetPasswordToken" name="token" value="">
+                <input type="hidden" id="resetPasswordUserType" name="user_type" value="">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        New Password <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" name="password" id="resetPasswordNewPassword" required
+                               class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                               placeholder="Enter new password"
+                               minlength="8"
+                               pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                               title="Password must contain at least 8 characters, including uppercase, lowercase, number and special character">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-4" onclick="togglePasswordVisibility('resetPasswordNewPassword', this)">
+                            <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                        </button>
+                    </div>
+
+                    <!-- Password Requirements -->
+                    <div class="mt-2 text-xs">
+                        <div class="text-gray-600 font-medium mb-1">Password Requirements:</div>
+                        <div class="space-y-1">
+                            <div id="req-length" class="flex items-center text-gray-500">
+                                <i class="fas fa-circle text-xs mr-2"></i>
+                                <span>At least 8 characters</span>
+                            </div>
+                            <div id="req-uppercase" class="flex items-center text-gray-500">
+                                <i class="fas fa-circle text-xs mr-2"></i>
+                                <span>One uppercase letter (A-Z)</span>
+                            </div>
+                            <div id="req-lowercase" class="flex items-center text-gray-500">
+                                <i class="fas fa-circle text-xs mr-2"></i>
+                                <span>One lowercase letter (a-z)</span>
+                            </div>
+                            <div id="req-number" class="flex items-center text-gray-500">
+                                <i class="fas fa-circle text-xs mr-2"></i>
+                                <span>One number (0-9)</span>
+                            </div>
+                            <div id="req-special" class="flex items-center text-gray-500">
+                                <i class="fas fa-circle text-xs mr-2"></i>
+                                <span>One special character (@$!%*?&)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Confirm New Password <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" name="confirm_password" id="resetPasswordConfirmPassword" required
+                               class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                               placeholder="Confirm new password" minlength="8">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-4" onclick="togglePasswordVisibility('resetPasswordConfirmPassword', this)">
+                            <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                        </button>
+                    </div>
+
+                    <!-- Password Match Indicator -->
+                    <div id="password-match-indicator" class="mt-2 text-xs hidden">
+                        <div class="flex items-center">
+                            <i id="match-icon" class="fas fa-circle text-xs mr-2"></i>
+                            <span id="match-text">Passwords match</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="resetPasswordSubmitBtn"
+                        class="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition duration-300 flex items-center justify-center">
+                    <i class="fas fa-key mr-2"></i>
+                    Reset Password
+                </button>
+            </form>
+
+            <!-- Back to Login -->
+            <div class="mt-6 text-center">
+                <button id="backToLoginFromResetBtn" class="text-indigo-600 hover:text-indigo-500 text-sm font-medium">
+                    <i class="fas fa-arrow-left mr-1"></i>Back to Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
     <script>
         // Check for logout message and show alert
@@ -905,6 +1123,381 @@ window.addEventListener('message', function(e) {
     }
 });
 
+
+// Forgot Password Modal functionality
+const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+const closeForgotPasswordModalBtn = document.getElementById('closeForgotPasswordModalBtn');
+const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+const forgotPasswordMessages = document.getElementById('forgotPasswordMessages');
+const backToLoginBtn = document.getElementById('backToLoginBtn');
+
+function openForgotPasswordModal(userType) {
+    // Hide login modal if open
+    loginModal.classList.add('hidden');
+
+    // Set user type
+    document.getElementById('forgotPasswordUserType').value = userType;
+
+    // Update modal title based on user type
+    const modalTitle = document.getElementById('forgotPasswordModalTitle');
+    if (userType === 'school') {
+        modalTitle.innerHTML = '<i class="fas fa-key mr-2 text-indigo-600"></i>School Admin Password Reset';
+    } else {
+        modalTitle.innerHTML = '<i class="fas fa-key mr-2 text-indigo-600"></i>Staff Password Reset';
+    }
+
+    // Show modal
+    forgotPasswordModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Clear form and messages
+    forgotPasswordForm.reset();
+    forgotPasswordMessages.classList.add('hidden');
+    forgotPasswordMessages.innerHTML = '';
+
+    // Focus on email input
+    document.getElementById('forgotPasswordEmail').focus();
+}
+
+// Close forgot password modal
+closeForgotPasswordModalBtn.addEventListener('click', function() {
+    forgotPasswordModal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+});
+
+// Back to login button
+backToLoginBtn.addEventListener('click', function() {
+    forgotPasswordModal.classList.add('hidden');
+    loginModal.classList.remove('hidden');
+});
+
+// Close modal when clicking outside
+forgotPasswordModal.addEventListener('click', function(e) {
+    if (e.target === forgotPasswordModal) {
+        forgotPasswordModal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+});
+
+// Handle forgot password form submission
+forgotPasswordForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const submitBtn = document.getElementById('forgotPasswordSubmitBtn');
+    const originalText = submitBtn.innerHTML;
+
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+
+    // Clear previous messages
+    forgotPasswordMessages.classList.add('hidden');
+
+    fetch('<?= base_url('forgot-password/send') ?>', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showForgotPasswordMessage(data.message, 'success');
+            forgotPasswordForm.reset();
+        } else {
+            showForgotPasswordMessage(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showForgotPasswordMessage('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        // Reset button state
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+});
+
+function showForgotPasswordMessage(message, type) {
+    const isSuccess = type === 'success';
+    const bgColor = isSuccess ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700';
+    const icon = isSuccess ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+
+    forgotPasswordMessages.innerHTML = `
+        <div class="p-4 ${bgColor} border rounded-lg">
+            <div class="flex items-center">
+                <i class="${icon} mr-2"></i>
+                ${message}
+            </div>
+        </div>
+    `;
+    forgotPasswordMessages.classList.remove('hidden');
+
+    // Scroll to message
+    forgotPasswordMessages.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Reset Password Modal functionality
+const resetPasswordModal = document.getElementById('resetPasswordModal');
+const closeResetPasswordModalBtn = document.getElementById('closeResetPasswordModalBtn');
+const resetPasswordForm = document.getElementById('resetPasswordForm');
+const resetPasswordMessages = document.getElementById('resetPasswordMessages');
+const backToLoginFromResetBtn = document.getElementById('backToLoginFromResetBtn');
+
+// Close reset password modal
+closeResetPasswordModalBtn.addEventListener('click', function() {
+    resetPasswordModal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+});
+
+// Back to login button
+backToLoginFromResetBtn.addEventListener('click', function() {
+    resetPasswordModal.classList.add('hidden');
+    loginModal.classList.remove('hidden');
+});
+
+// Close modal when clicking outside
+resetPasswordModal.addEventListener('click', function(e) {
+    if (e.target === resetPasswordModal) {
+        resetPasswordModal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+});
+
+// Handle reset password form submission
+resetPasswordForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const password = document.getElementById('resetPasswordNewPassword').value;
+    const confirmPassword = document.getElementById('resetPasswordConfirmPassword').value;
+    const submitBtn = document.getElementById('resetPasswordSubmitBtn');
+    const originalText = submitBtn.innerHTML;
+
+    // Validate password requirements
+    const isPasswordValid = updatePasswordRequirements(password);
+    const isPasswordMatch = updatePasswordMatch();
+
+    if (!isPasswordValid) {
+        showResetPasswordMessage('Please ensure your password meets all requirements.', 'error');
+        return;
+    }
+
+    if (!isPasswordMatch) {
+        showResetPasswordMessage('Passwords do not match. Please check and try again.', 'error');
+        return;
+    }
+
+    const formData = new FormData(this);
+
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Resetting...';
+
+    // Clear previous messages
+    resetPasswordMessages.classList.add('hidden');
+
+    fetch('<?= base_url('forgot-password/reset') ?>', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Reset password response:', data);
+        if (data.success) {
+            showResetPasswordMessage(data.message, 'success');
+            resetPasswordForm.reset();
+            setTimeout(() => {
+                resetPasswordModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                // Open login modal
+                openLoginModal('schooladmin');
+            }, 2000);
+        } else {
+            showResetPasswordMessage(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showResetPasswordMessage('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        // Reset button state
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+});
+
+function showResetPasswordMessage(message, type) {
+    const isSuccess = type === 'success';
+    const bgColor = isSuccess ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700';
+    const icon = isSuccess ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+
+    resetPasswordMessages.innerHTML = `
+        <div class="p-4 ${bgColor} border rounded-lg">
+            <div class="flex items-center">
+                <i class="${icon} mr-2"></i>
+                <span>${message}</span>
+            </div>
+        </div>
+    `;
+    resetPasswordMessages.classList.remove('hidden');
+
+    // Scroll to message
+    resetPasswordMessages.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Check for reset token in URL parameters and open reset password modal
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const resetToken = urlParams.get('reset_token');
+    const email = urlParams.get('email');
+    const userType = urlParams.get('user_type');
+    const error = urlParams.get('error');
+
+    if (error === 'invalid_token') {
+        showForgotPasswordMessage('Invalid or expired password reset link. Please request a new one.', 'error');
+        openForgotPasswordModal('school');
+    } else if (resetToken && email) {
+        openResetPasswordModal(resetToken, email, userType);
+    }
+});
+
+function openResetPasswordModal(token, email, userType) {
+    // Hide any open modals
+    document.getElementById('loginModal').classList.add('hidden');
+    document.getElementById('forgotPasswordModal').classList.add('hidden');
+
+    // Show reset password modal
+    document.getElementById('resetPasswordModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Set form data
+    document.getElementById('resetPasswordToken').value = token;
+    document.getElementById('resetPasswordEmail').textContent = email;
+    document.getElementById('resetPasswordUserType').value = userType;
+
+    // Clear form and messages
+    document.getElementById('resetPasswordForm').reset();
+    document.getElementById('resetPasswordMessages').classList.add('hidden');
+    document.getElementById('resetPasswordMessages').innerHTML = '';
+
+    // Focus on password input
+    document.getElementById('resetPasswordNewPassword').focus();
+
+    // Clean URL
+    window.history.replaceState({}, document.title, window.location.pathname);
+}
+
+// Password visibility toggle function
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    const icon = button.querySelector('i');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Password validation functions
+function validatePasswordRequirements(password) {
+    const requirements = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[@$!%*?&]/.test(password)
+    };
+
+    return requirements;
+}
+
+function updatePasswordRequirements(password) {
+    const requirements = validatePasswordRequirements(password);
+
+    // Update each requirement indicator
+    Object.keys(requirements).forEach(req => {
+        const element = document.getElementById(`req-${req}`);
+        const icon = element.querySelector('i');
+        const text = element.querySelector('span');
+
+        if (requirements[req]) {
+            element.classList.remove('text-gray-500');
+            element.classList.add('text-green-600');
+            icon.classList.remove('fa-circle');
+            icon.classList.add('fa-check-circle');
+        } else {
+            element.classList.remove('text-green-600');
+            element.classList.add('text-gray-500');
+            icon.classList.remove('fa-check-circle');
+            icon.classList.add('fa-circle');
+        }
+    });
+
+    return Object.values(requirements).every(req => req);
+}
+
+function updatePasswordMatch() {
+    const password = document.getElementById('resetPasswordNewPassword').value;
+    const confirmPassword = document.getElementById('resetPasswordConfirmPassword').value;
+    const indicator = document.getElementById('password-match-indicator');
+    const icon = document.getElementById('match-icon');
+    const text = document.getElementById('match-text');
+
+    if (confirmPassword.length === 0) {
+        indicator.classList.add('hidden');
+        return false;
+    }
+
+    indicator.classList.remove('hidden');
+
+    if (password === confirmPassword) {
+        indicator.classList.remove('text-red-600');
+        indicator.classList.add('text-green-600');
+        icon.classList.remove('fa-times-circle');
+        icon.classList.add('fa-check-circle');
+        text.textContent = 'Passwords match';
+        return true;
+    } else {
+        indicator.classList.remove('text-green-600');
+        indicator.classList.add('text-red-600');
+        icon.classList.remove('fa-check-circle');
+        icon.classList.add('fa-times-circle');
+        text.textContent = 'Passwords do not match';
+        return false;
+    }
+}
+
+// Add event listeners for real-time validation
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('resetPasswordNewPassword');
+    const confirmPasswordInput = document.getElementById('resetPasswordConfirmPassword');
+
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            updatePasswordRequirements(this.value);
+            updatePasswordMatch();
+        });
+    }
+
+    if (confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', function() {
+            updatePasswordMatch();
+        });
+    }
+});
+
 // Cancel Registration Confirmation functionality
 function showCancelConfirmation() {
     const cancelModal = document.getElementById('cancelRegistrationModal');
@@ -969,6 +1562,7 @@ function showSuccessMessage(message) {
         }, 300);
     }, 3000);
 }
+
     </script>
 </body>
 </html>

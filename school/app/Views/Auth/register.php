@@ -344,14 +344,10 @@
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <div class="flex justify-center">
               <button type="button" onclick="closeRegistrationModal()"
                       class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center justify-center">
                 <i class="fas fa-home mr-2"></i> Back to Home
-              </button>
-              <button type="button" onclick="startNewRegistration()"
-                      class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition flex items-center justify-center">
-                <i class="fas fa-plus mr-2"></i> Register Another School
               </button>
             </div>
           </div>

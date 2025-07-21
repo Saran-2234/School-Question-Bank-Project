@@ -431,6 +431,29 @@
     </div>
 </div>
 
+<!-- Cancel Registration Confirmation Modal -->
+<div id="cancelRegistrationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-16 h-16 mx-auto bg-red-100 rounded-full mb-4">
+                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 text-center mb-2">Cancel Registration?</h3>
+            <p class="text-gray-600 text-center mb-6">
+                Are you sure you want to cancel your registration? All entered information will be lost and you'll need to start over.
+            </p>
+            <div class="flex space-x-3">
+                <button id="confirmCancelRegistration" class="flex-1 bg-red-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-700 transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-check mr-2"></i>Yes, Cancel
+                </button>
+                <button id="keepRegistering" class="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-medium hover:bg-gray-300 transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Keep Going
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Login Modal -->
 <div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
@@ -1063,10 +1086,9 @@ openModalBtns.forEach(btn => {
     });
 });
 
-// Close modal when X button is clicked
+// Close modal when X button is clicked - show confirmation
 closeModalBtn.addEventListener('click', function() {
-    modal.classList.add('hidden');
-    document.body.style.overflow = ''; // Re-enable scrolling
+    showCancelConfirmation();
 });
 
 // Close modal when clicking outside the modal content
@@ -1100,6 +1122,7 @@ window.addEventListener('message', function(e) {
         openLoginModal(loginType);
     }
 });
+
 
 // Forgot Password Modal functionality
 const forgotPasswordModal = document.getElementById('forgotPasswordModal');
@@ -1474,6 +1497,72 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// Cancel Registration Confirmation functionality
+function showCancelConfirmation() {
+    const cancelModal = document.getElementById('cancelRegistrationModal');
+    cancelModal.classList.remove('hidden');
+    cancelModal.querySelector('.bg-white').classList.remove('scale-95');
+    cancelModal.querySelector('.bg-white').classList.add('scale-100');
+}
+
+function hideCancelConfirmation() {
+    const cancelModal = document.getElementById('cancelRegistrationModal');
+    cancelModal.querySelector('.bg-white').classList.remove('scale-100');
+    cancelModal.querySelector('.bg-white').classList.add('scale-95');
+    setTimeout(() => {
+        cancelModal.classList.add('hidden');
+    }, 200);
+}
+
+// Setup cancel confirmation event listeners
+document.getElementById('keepRegistering').addEventListener('click', function() {
+    hideCancelConfirmation();
+});
+
+document.getElementById('confirmCancelRegistration').addEventListener('click', function() {
+    // Send message to iframe to reset the form
+    const iframe = document.getElementById('registrationIframe');
+    iframe.contentWindow.postMessage('resetRegistrationForm', '*');
+
+    // Close confirmation modal
+    hideCancelConfirmation();
+
+    // Close registration modal
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+
+    // Show success message
+    showSuccessMessage('Registration cancelled. You can start fresh anytime!');
+});
+
+// Close cancel modal when clicking outside
+document.getElementById('cancelRegistrationModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        hideCancelConfirmation();
+    }
+});
+
+// Show success message function
+function showSuccessMessage(message) {
+    const successDiv = document.createElement('div');
+    successDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+    successDiv.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+
+    document.body.appendChild(successDiv);
+
+    setTimeout(() => {
+        successDiv.classList.remove('translate-x-full');
+    }, 100);
+
+    setTimeout(() => {
+        successDiv.classList.add('translate-x-full');
+        setTimeout(() => {
+            document.body.removeChild(successDiv);
+        }, 300);
+    }, 3000);
+}
+
     </script>
 </body>
 </html>

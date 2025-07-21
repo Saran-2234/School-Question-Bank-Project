@@ -25,6 +25,15 @@ class SchoolController extends BaseController
     ]);
 
     if (!$validation->withRequest($this->request)->run()) {
+        // Check if it's an AJAX request
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validation->getErrors()
+            ]);
+        }
+
         return redirect()->back()
             ->withInput()
             ->with('errors', $validation->getErrors());
@@ -85,21 +94,47 @@ class SchoolController extends BaseController
                     $message = 'Registration successful! Please complete payment after admin approval.';
                 }
 
+                // Check if it's an AJAX request
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'success' => true,
+                        'message' => $message
+                    ]);
+                }
+
                 return redirect()->to('/register')->with('success', $message);
             } else {
+                // Check if it's an AJAX request
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Registration failed. Please try again.'
+                    ]);
+                }
+
                 return redirect()->back()->withInput()->with('error', 'Registration failed. Please try again.');
             }
             
         } catch (\Exception $e) {
             // Catch database exceptions
             log_message('error', 'Registration error: ' . $e->getMessage());
-            
+
+            $errorMessage = 'Registration failed. Please try again.';
+
             // Check for duplicate email error specifically
             if (strpos($e->getMessage(), 'Duplicate entry') !== false && strpos($e->getMessage(), 'email') !== false) {
-                return redirect()->back()->withInput()->with('error', 'Email address is already registered');
+                $errorMessage = 'Email address is already registered';
             }
-            
-            return redirect()->back()->withInput()->with('error', 'Registration failed. Please try again.');
+
+            // Check if it's an AJAX request
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => $errorMessage
+                ]);
+            }
+
+            return redirect()->back()->withInput()->with('error', $errorMessage);
         }
     }
 

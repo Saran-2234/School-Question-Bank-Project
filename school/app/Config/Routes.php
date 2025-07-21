@@ -145,6 +145,8 @@ $routes->delete('schooladmin/deleteQuestionPaper/(:num)', 'SchoolAdmin::deleteQu
 $routes->get('schooladmin/testSession', 'SchoolAdmin::testSession');
 $routes->post('schooladmin/downloadQuestionPaperPDF', 'SchoolAdmin::downloadQuestionPaperPDF');
 $routes->get('schooladmin/downloadQuestionPaperPDF/(:num)', 'SchoolAdmin::downloadQuestionPaperPDF/$1');
+$routes->post('schooladmin/downloadAnswerKeyPDF', 'SchoolAdmin::downloadAnswerKeyPDF');
+$routes->get('schooladmin/downloadAnswerKeyPDF/(:num)', 'SchoolAdmin::downloadAnswerKeyPDF/$1');
 $routes->get('schooladmin/getQuestionPaperForEdit/(:num)', 'SchoolAdmin::getQuestionPaperForEdit/$1');
 $routes->put('schooladmin/updateQuestionPaper/(:num)', 'SchoolAdmin::updateQuestionPaper/$1');
 

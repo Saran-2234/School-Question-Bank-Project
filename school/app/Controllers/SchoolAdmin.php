@@ -11,8 +11,11 @@ use App\Models\UserRoleModel;
 use App\Models\SchoolSettingsModel;
 use App\Models\SubscriptionModel;
 use App\Models\PaymentLogModel;
+use App\Models\QuestionPaperModel;
+use App\Models\PaperQuestionModel;
 use App\Services\EmailService;
 use App\Services\AuditLogger;
+use App\Services\PDFService;
 
 class SchoolAdmin extends BaseController
 {
@@ -25,6 +28,9 @@ class SchoolAdmin extends BaseController
     protected $schoolSettingsModel;
     protected $subscriptionModel;
     protected $paymentLogModel;
+    protected $questionPaperModel;
+    protected $paperQuestionModel;
+    protected $pdfService;
     protected $schoolId;
 
     public function __construct()
@@ -39,6 +45,9 @@ class SchoolAdmin extends BaseController
         $this->schoolSettingsModel = new SchoolSettingsModel();
         $this->subscriptionModel = new SubscriptionModel();
         $this->paymentLogModel = new PaymentLogModel();
+        $this->questionPaperModel = new QuestionPaperModel();
+        $this->paperQuestionModel = new PaperQuestionModel();
+        $this->pdfService = new PDFService();
     }
 
     public function dashboard()
@@ -2007,31 +2016,14 @@ class SchoolAdmin extends BaseController
                 $paperData = $request;
             }
 
-            // Generate PDF HTML
-            $pdfHTML = $this->generateQuestionPaperPDF($paperData, $schoolId);
-
-            // Load DomPDF
-            require_once ROOTPATH . 'vendor/autoload.php';
-
-            $options = new \Dompdf\Options();
-            $options->set('defaultFont', 'Arial');
-            $options->set('isRemoteEnabled', true);
-            $options->set('isHtml5ParserEnabled', true);
-
-            $dompdf = new \Dompdf\Dompdf($options);
-            $dompdf->loadHtml($pdfHTML);
-            $dompdf->setPaper('A4', 'portrait');
-            $dompdf->render();
-
-            // Set headers for PDF download
-            $filename = 'question_paper_' . ($paperData['title'] ?? 'untitled') . '_' . date('Y-m-d') . '.pdf';
-            $filename = preg_replace('/[^a-zA-Z0-9_.-]/', '_', $filename);
+            // Generate PDF using PDFService
+            $pdfResult = $this->pdfService->generateQuestionPaperPDF($paperData, $schoolId);
 
             return $this->response
                 ->setHeader('Content-Type', 'application/pdf')
-                ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $pdfResult['filename'] . '"')
                 ->setHeader('Cache-Control', 'no-cache, must-revalidate')
-                ->setBody($dompdf->output());
+                ->setBody($pdfResult['content']);
 
         } catch (\Exception $e) {
             log_message('error', 'PDF download error: ' . $e->getMessage());
@@ -2043,125 +2035,106 @@ class SchoolAdmin extends BaseController
     }
 
     /**
-     * Generate PDF HTML for question paper
+     * Download question paper answer key as PDF
      */
-    private function generateQuestionPaperPDF($paperData, $schoolId)
+    public function downloadAnswerKeyPDF($paperId = null)
     {
-        // Get school information
-        $school = $this->schoolModel->find($schoolId);
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
 
-        $html = '<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>' . esc($paperData['title'] ?? 'Question Paper') . '</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; line-height: 1.6; }
-        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
-        .school-info { margin-bottom: 15px; }
-        .school-name { font-size: 18px; font-weight: bold; color: #333; }
-        .school-address { font-size: 12px; color: #666; }
-        .paper-title { font-size: 24px; font-weight: bold; margin: 15px 0; }
-        .paper-details { font-size: 14px; color: #555; }
-        .instructions { margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #007cba; }
-        .instructions h3 { margin-top: 0; color: #333; }
-        .section { margin: 25px 0; page-break-inside: avoid; }
-        .section-header { background: #f0f0f0; padding: 10px; border-left: 4px solid #007cba; margin-bottom: 15px; }
-        .section-title { font-size: 16px; font-weight: bold; margin: 0; }
-        .section-info { font-size: 12px; color: #666; margin: 5px 0 0 0; }
-        .question { margin: 15px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
-        .question-number { font-weight: bold; color: #007cba; }
-        .question-text { margin: 5px 0; }
-        .question-marks { float: right; background: #007cba; color: white; padding: 2px 8px; border-radius: 3px; font-size: 12px; }
-        .question-meta { font-size: 11px; color: #888; margin-top: 5px; }
-        @media print {
-            body { margin: 0; }
-            .no-print { display: none; }
-        }
-    </style>
-</head>
-<body>';
+        $schoolId = $this->getSchoolId();
 
-        // Header
-        $html .= '<div class="header">
-            <div class="school-info">
-                <div class="school-name">' . esc($school['name'] ?? 'School Name') . '</div>
-                <div class="school-address">' . esc($school['address'] ?? '') . '</div>
-            </div>
-            <div class="paper-title">' . esc($paperData['title'] ?? 'Question Paper') . '</div>
-            <div class="paper-details">
-                <strong>Academic Year:</strong> ' . esc($paperData['academicYear'] ?? 'Not specified') . ' |
-                <strong>Exam Type:</strong> ' . esc($paperData['examType'] ?? 'Not specified') . ' |
-                <strong>Date:</strong> ' . esc($paperData['examDate'] ?? 'Not specified') . '<br>
-                <strong>Duration:</strong> ' . esc($paperData['duration'] ?? '3') . ' Hours |
-                <strong>Maximum Marks:</strong> ' . esc($paperData['totalMarks'] ?? '100') . '
-            </div>
-        </div>';
+        try {
+            if ($paperId) {
+                // Get paper data using existing method logic
+                $db = \Config\Database::connect();
+                $paper = $db->table('question_papers qp')
+                           ->select('qp.*, u.name as created_by_name')
+                           ->join('users u', 'u.id = qp.created_by', 'left')
+                           ->where('qp.id', $paperId)
+                           ->where('qp.school_id', $schoolId)
+                           ->get()
+                           ->getRowArray();
 
-        // Instructions
-        if (!empty($paperData['instructions'])) {
-            $html .= '<div class="instructions">
-                <h3>Instructions to Students:</h3>
-                <pre>' . esc($paperData['instructions']) . '</pre>
-            </div>';
-        }
-
-        // Sections and Questions
-        if (!empty($paperData['selectedQuestions'])) {
-            // Group questions by section
-            $questionsBySection = [];
-            foreach ($paperData['selectedQuestions'] as $question) {
-                $sectionName = $question['section_name'] ?? 'Unknown Section';
-                if (!isset($questionsBySection[$sectionName])) {
-                    $questionsBySection[$sectionName] = [];
-                }
-                $questionsBySection[$sectionName][] = $question;
-            }
-
-            foreach ($questionsBySection as $sectionName => $questions) {
-                $sectionMarks = array_sum(array_column($questions, 'marks'));
-
-                $html .= '<div class="section">
-                    <div class="section-header">
-                        <div class="section-title">' . esc($sectionName) . '</div>
-                        <div class="section-info">' . count($questions) . ' Questions | ' . $sectionMarks . ' Marks</div>
-                    </div>';
-
-                foreach ($questions as $index => $question) {
-                    $html .= '<div class="question">
-                        <div class="question-marks">' . esc($question['marks']) . ' Mark' . ($question['marks'] > 1 ? 's' : '') . '</div>
-                        <div class="question-number">' . ($index + 1) . '.</div>
-                        <div class="question-text">' . esc($question['text'] ?? $question['question_text'] ?? '') . '</div>';
-
-                    if (!empty($question['difficulty']) || !empty($question['chapter'])) {
-                        $html .= '<div class="question-meta">';
-                        if (!empty($question['difficulty'])) {
-                            $html .= 'Difficulty: ' . esc($question['difficulty']) . ' ';
-                        }
-                        if (!empty($question['chapter'])) {
-                            $html .= '| Chapter: ' . esc($question['chapter']);
-                        }
-                        $html .= '</div>';
-                    }
-
-                    $html .= '</div>';
+                if (!$paper) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Question paper not found'
+                    ]);
                 }
 
-                $html .= '</div>';
+                // Get questions with answers
+                $questions = $db->table('paper_questions pq')
+                               ->select('pq.*, q.question_text, q.question_type, q.difficulty,
+                                        q.option_a, q.option_b, q.option_c, q.option_d,
+                                        q.correct_answer, q.answer, q.chapter_name, q.marks as original_marks')
+                               ->join('questions q', 'q.id = pq.question_id', 'left')
+                               ->where('pq.paper_id', $paperId)
+                               ->orderBy('pq.question_order', 'ASC')
+                               ->get()
+                               ->getResultArray();
+
+                // Format paper data for PDF generation
+                $paperData = [
+                    'title' => $paper['title'] . ' - Answer Key',
+                    'academicYear' => $paper['academic_year'],
+                    'examType' => $paper['exam_type'],
+                    'examDate' => $paper['exam_date'],
+                    'duration' => $paper['duration'],
+                    'totalMarks' => $paper['total_marks'],
+                    'instructions' => 'This is the answer key for the question paper.',
+                    'selectedQuestions' => array_map(function($q) {
+                        return [
+                            'text' => $q['question_text'],
+                            'question_text' => $q['question_text'],
+                            'question_type' => $q['question_type'],
+                            'marks' => $q['marks'] ?: $q['original_marks'],
+                            'difficulty' => $q['difficulty'],
+                            'chapter' => $q['chapter_name'],
+                            'section_name' => $q['section_name'] ?? 'Part I',
+                            'option_a' => $q['option_a'],
+                            'option_b' => $q['option_b'],
+                            'option_c' => $q['option_c'],
+                            'option_d' => $q['option_d'],
+                            'correct_answer' => $q['correct_answer'],
+                            'answer' => $q['answer']
+                        ];
+                    }, $questions)
+                ];
+            } else {
+                // Generate answer key from preview data (POST request)
+                $request = $this->request->getJSON(true);
+                if (!$request) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'No data provided for answer key generation'
+                    ]);
+                }
+                $paperData = $request;
+                $paperData['title'] = ($paperData['title'] ?? 'Question Paper') . ' - Answer Key';
+                $paperData['instructions'] = 'This is the answer key for the question paper.';
             }
+
+            // Generate PDF with answers using PDFService
+            $pdfResult = $this->pdfService->generateQuestionPaperPDF($paperData, $schoolId, true);
+
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $pdfResult['filename'] . '"')
+                ->setHeader('Cache-Control', 'no-cache, must-revalidate')
+                ->setBody($pdfResult['content']);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Answer key PDF download error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to generate answer key PDF: ' . $e->getMessage()
+            ]);
         }
-
-        $html .= '<div class="no-print" style="margin-top: 30px; text-align: center;">
-            <button onclick="window.print()" style="padding: 10px 20px; background: #007cba; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">
-                Print Question Paper
-            </button>
-        </div>
-
-</body>
-</html>';
-
-        return $html;
     }
+
+
 
     /**
      * Get question paper data for editing

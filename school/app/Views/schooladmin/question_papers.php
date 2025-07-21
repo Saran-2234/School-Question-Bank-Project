@@ -2502,7 +2502,10 @@
                                     <i class="fas fa-edit mr-2"></i>Save Marks Changes
                                 </button>
                                 <button onclick="downloadPDF()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                                    Download PDF
+                                    <i class="fas fa-download mr-2"></i>Download PDF
+                                </button>
+                                <button onclick="downloadAnswerKeyFromPreview()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-key mr-2"></i>Download Answer Key
                                 </button>
                                 <button onclick="finalizeQuestionPaper()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
                                     Create Paper
@@ -3109,6 +3112,10 @@
                                         class="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700">
                                     <i class="fas fa-download mr-1"></i>PDF
                                 </button>
+                                <button onclick="downloadAnswerKey(${paper.id})"
+                                        class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
+                                    <i class="fas fa-key mr-1"></i>Answer Key
+                                </button>
                                 ${paper.status === 'draft' ? `
                                     <button onclick="editQuestionPaper(${paper.id})"
                                             class="px-3 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700">
@@ -3297,6 +3304,10 @@
                                     class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
                                 <i class="fas fa-download mr-2"></i>Download PDF
                             </button>
+                            <button onclick="downloadAnswerKey(${paper.id})"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                <i class="fas fa-key mr-2"></i>Download Answer Key
+                            </button>
                             ${paper.status === 'draft' ? `
                                 <button onclick="editQuestionPaper(${paper.id})"
                                         class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700">
@@ -3337,6 +3348,95 @@
             document.body.removeChild(a);
 
             showNotification('PDF download started!', 'success');
+        }
+
+        function downloadAnswerKey(paperId) {
+            // Show loading notification
+            showNotification('Generating Answer Key PDF...', 'info');
+
+            // Create a temporary link to download the answer key PDF
+            const downloadUrl = `<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`;
+
+            // Create a temporary anchor element and trigger download
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = `answer_key_${paperId}.pdf`;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showNotification('Answer Key PDF download started!', 'success');
+        }
+
+        function downloadAnswerKeyFromPreview() {
+            const formData = collectFormData();
+
+            // Apply updated marks if they exist
+            if (window.updatedMarks && window.updatedMarks.length > 0) {
+                const template = window.selectedTemplate.template;
+
+                window.updatedMarks.forEach(update => {
+                    const sectionName = template.sections[update.sectionIndex].name;
+                    const questionInSection = formData.selectedQuestions.filter(q => q.section_name === sectionName)[update.questionIndex];
+
+                    if (questionInSection) {
+                        questionInSection.marks = update.marks;
+                    }
+                });
+
+                // Recalculate total marks
+                formData.totalMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            }
+
+            if (!validateFormData(formData, true)) {
+                return;
+            }
+
+            // Show loading state
+            const downloadBtn = event.target;
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating Answer Key...';
+            downloadBtn.disabled = true;
+
+            // Send data to server for answer key PDF generation
+            fetch('<?= base_url() ?>schooladmin/downloadAnswerKeyPDF', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('Failed to generate answer key PDF');
+            })
+            .then(blob => {
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `answer_key_${formData.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification('Answer Key PDF downloaded successfully!', 'success');
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download Answer Key PDF. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            });
         }
 
         function editQuestionPaper(paperId) {

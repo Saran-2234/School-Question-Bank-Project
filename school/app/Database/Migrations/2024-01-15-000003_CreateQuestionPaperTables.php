@@ -114,6 +114,12 @@ class CreateQuestionPaperTables extends Migration
                 'constraint' => 11,
                 'default' => 1,
             ],
+            'section_name' => [
+                'type' => 'VARCHAR',
+                'constraint' => 100,
+                'null' => true,
+                'comment' => 'Section name for organizing questions (e.g., Part A, Part B)',
+            ],
             'created_at' => [
                 'type' => 'DATETIME',
                 'null' => true,

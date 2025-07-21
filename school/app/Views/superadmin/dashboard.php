@@ -1509,11 +1509,10 @@
             confirmText: 'Approve School',
             confirmClass: 'bg-green-600 hover:bg-green-700',
             onConfirm: function() {
-                fetch(`/admin/schools/approve/${id}`, {
+                fetch(`<?= site_url('superadmin/approve') ?>/${id}`, {
                     method: 'POST',
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        'X-Requested-With': 'XMLHttpRequest'
                     }
                 })
                 .then(response => response.json())
@@ -1533,6 +1532,7 @@
     }
 
     function rejectSchool(id) {
+        console.log('rejectSchool function called with ID:', id);
         showSafePopup({
             type: 'warning',
             title: 'Reject School',
@@ -1546,16 +1546,21 @@
                     return false; // Don't close popup
                 }
 
-                fetch(`/admin/schools/reject/${id}`, {
+                console.log('Rejecting school with ID:', id, 'Reason:', reason);
+                fetch(`<?= site_url('superadmin/reject') ?>/${id}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: JSON.stringify({ reason: reason })
                 })
-                .then(response => response.json())
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
                 .then(data => {
+                    console.log('Response data:', data);
                     if (data.success) {
                         showSafeToast("School rejected successfully!", 'success');
                         filterSchools('all');
@@ -1564,6 +1569,7 @@
                     }
                 })
                 .catch(error => {
+                    console.error('Error:', error);
                     showSafeToast(error.message || 'Network error occurred', 'error');
                 });
             }
@@ -4122,6 +4128,7 @@
     let safePopupCallback = null;
 
     function showSafePopup(config) {
+        console.log('showSafePopup called with config:', config);
         const popup = document.getElementById('safe-action-popup');
         const icon = document.getElementById('safe-popup-icon');
         const title = document.getElementById('safe-popup-title');

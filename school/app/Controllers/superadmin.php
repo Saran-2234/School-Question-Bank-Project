@@ -354,14 +354,38 @@ public function approveSchool($id)
 
 public function rejectSchool($id)
 {
-    $reason = $this->request->getPost('reason') ?? $this->request->getJSON(true)['reason'] ?? null;
+    // Log the request for debugging
+    log_message('debug', "rejectSchool called with ID: {$id}");
 
-    if (!$reason) {
+    // Check authentication
+    if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+        log_message('error', "Unauthorized access to rejectSchool");
+        return $this->response->setStatusCode(401)->setJSON([
+            'success' => false,
+            'message' => 'Unauthorized access'
+        ]);
+    }
+
+    // Get reason from POST or JSON
+    $reason = null;
+    if ($this->request->getPost('reason')) {
+        $reason = $this->request->getPost('reason');
+    } else {
+        $jsonData = $this->request->getJSON(true);
+        if ($jsonData && isset($jsonData['reason'])) {
+            $reason = $jsonData['reason'];
+        }
+    }
+
+    if (!$reason || trim($reason) === '') {
+        log_message('error', "No reason provided for school rejection");
         return $this->response->setStatusCode(400)->setJSON([
             'success' => false,
             'message' => 'Reason for rejection is required'
         ]);
     }
+
+    log_message('debug', "Rejection reason: {$reason}");
 
     $school = $this->schoolModel->find($id);
     if (!$school) {

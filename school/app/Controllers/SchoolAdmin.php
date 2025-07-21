@@ -1346,6 +1346,37 @@ class SchoolAdmin extends BaseController
     // ==================== QUESTION REVIEW METHODS ====================
 
     /**
+     * Get staff members for filter dropdown (AJAX)
+     */
+    public function getStaffMembers()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        try {
+            // Get all staff members for this school
+            $staff = $this->userModel
+                ->select('users.id, users.name')
+                ->where('users.school_id', $this->schoolId)
+                ->where('users.is_deleted', 0)
+                ->orderBy('users.name', 'ASC')
+                ->findAll();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'staff' => $staff
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', "Error in getStaffMembers: " . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load staff members'
+            ]);
+        }
+    }
+
+    /**
      * Get questions for review (AJAX)
      */
     public function getQuestionsForReview()
@@ -1370,6 +1401,7 @@ class SchoolAdmin extends BaseController
         $subject = $this->request->getGet('subject');
         $standard = $this->request->getGet('standard');
         $type = $this->request->getGet('type');
+        $staff = $this->request->getGet('staff');
         $search = $this->request->getGet('search');
         $page = (int)($this->request->getGet('page') ?? 1);
         $perPage = (int)($this->request->getGet('per_page') ?? 10);
@@ -1383,6 +1415,7 @@ class SchoolAdmin extends BaseController
             'subject' => $subject,
             'standard' => $standard,
             'type' => $type,
+            'staff' => $staff,
             'search' => $search
         ];
 

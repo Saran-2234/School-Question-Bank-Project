@@ -170,6 +170,11 @@ class QuestionModel extends Model
             $builder->where('questions.question_type', $filters['type']);
         }
 
+        // Handle staff filter
+        if (!empty($filters['staff'])) {
+            $builder->where('questions.staff_id', $filters['staff']);
+        }
+
         // Handle search filter
         if (!empty($filters['search'])) {
             $searchTerm = $filters['search'];

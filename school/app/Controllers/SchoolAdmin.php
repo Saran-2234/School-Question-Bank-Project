@@ -2052,6 +2052,17 @@ class SchoolAdmin extends BaseController
                     ]);
                 }
 
+                // Validate question completeness before allowing PDF export
+                $validationResult = $this->validateQuestionPaperCompleteness($paperId, $paper['total_marks']);
+                if (!$validationResult['isComplete']) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $validationResult['message'],
+                        'validation_error' => true,
+                        'details' => $validationResult['details']
+                    ]);
+                }
+
                 // Get questions for this paper
                 $questions = $db->table('paper_questions pq')
                                ->select('pq.*, q.question_text, q.difficulty, q.chapter_name, q.marks as original_marks')
@@ -2089,6 +2100,23 @@ class SchoolAdmin extends BaseController
                     ]);
                 }
                 $paperData = $request;
+
+                // Validate question completeness for preview PDF
+                if (isset($paperData['selectedQuestions']) && isset($paperData['totalMarks'])) {
+                    $actualMarks = array_sum(array_column($paperData['selectedQuestions'], 'marks'));
+                    if ($actualMarks != $paperData['totalMarks']) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => "Cannot export PDF: Question marks total ({$actualMarks}) does not match the specified total marks ({$paperData['totalMarks']}). Please ensure all questions are added and marks are correctly distributed.",
+                            'validation_error' => true,
+                            'details' => [
+                                'expected_marks' => $paperData['totalMarks'],
+                                'actual_marks' => $actualMarks,
+                                'questions_count' => count($paperData['selectedQuestions'])
+                            ]
+                        ]);
+                    }
+                }
             }
 
             // Generate PDF using PDFService
@@ -2136,6 +2164,17 @@ class SchoolAdmin extends BaseController
                     return $this->response->setJSON([
                         'success' => false,
                         'message' => 'Question paper not found'
+                    ]);
+                }
+
+                // Validate question completeness before allowing answer key export
+                $validationResult = $this->validateQuestionPaperCompleteness($paperId, $paper['total_marks']);
+                if (!$validationResult['isComplete']) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $validationResult['message'],
+                        'validation_error' => true,
+                        'details' => $validationResult['details']
                     ]);
                 }
 
@@ -2887,6 +2926,73 @@ class SchoolAdmin extends BaseController
                 'success' => false,
                 'message' => 'Server error occurred'
             ]);
+        }
+    }
+
+    /**
+     * Validate question paper completeness before PDF export
+     */
+    private function validateQuestionPaperCompleteness($paperId, $expectedTotalMarks)
+    {
+        try {
+            $db = \Config\Database::connect();
+
+            // Get all questions for this paper with their marks
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.marks, q.question_text')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
+                           ->where('pq.paper_id', $paperId)
+                           ->get()
+                           ->getResultArray();
+
+            $questionsCount = count($questions);
+            $actualTotalMarks = array_sum(array_column($questions, 'marks'));
+
+            // Check if marks match
+            if ($actualTotalMarks != $expectedTotalMarks) {
+                return [
+                    'isComplete' => false,
+                    'message' => "Cannot export PDF: Question marks total ({$actualTotalMarks}) does not match the specified total marks ({$expectedTotalMarks}). Please ensure all questions are added and marks are correctly distributed before exporting.",
+                    'details' => [
+                        'expected_marks' => $expectedTotalMarks,
+                        'actual_marks' => $actualTotalMarks,
+                        'questions_count' => $questionsCount,
+                        'missing_marks' => $expectedTotalMarks - $actualTotalMarks
+                    ]
+                ];
+            }
+
+            // Check if there are any questions at all
+            if ($questionsCount == 0) {
+                return [
+                    'isComplete' => false,
+                    'message' => "Cannot export PDF: No questions have been added to this question paper. Please add questions before exporting.",
+                    'details' => [
+                        'expected_marks' => $expectedTotalMarks,
+                        'actual_marks' => 0,
+                        'questions_count' => 0,
+                        'missing_marks' => $expectedTotalMarks
+                    ]
+                ];
+            }
+
+            return [
+                'isComplete' => true,
+                'message' => 'Question paper is complete and ready for export',
+                'details' => [
+                    'expected_marks' => $expectedTotalMarks,
+                    'actual_marks' => $actualTotalMarks,
+                    'questions_count' => $questionsCount
+                ]
+            ];
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error validating question paper completeness: ' . $e->getMessage());
+            return [
+                'isComplete' => false,
+                'message' => 'Error validating question paper. Please try again.',
+                'details' => []
+            ];
         }
     }
 

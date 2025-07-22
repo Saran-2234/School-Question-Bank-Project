@@ -2845,6 +2845,21 @@
                 return;
             }
 
+            // Additional validation for PDF export
+            const actualMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            if (actualMarks !== formData.totalMarks) {
+                showValidationError(
+                    `Cannot export PDF: Question marks total (${actualMarks}) does not match the specified total marks (${formData.totalMarks}). Please ensure all questions are added and marks are correctly distributed.`,
+                    {
+                        expected_marks: formData.totalMarks,
+                        actual_marks: actualMarks,
+                        questions_count: formData.selectedQuestions.length,
+                        missing_marks: formData.totalMarks - actualMarks
+                    }
+                );
+                return;
+            }
+
             // Show loading state
             const downloadBtn = event.target;
             const originalText = downloadBtn.innerHTML;
@@ -3108,11 +3123,11 @@
                                         class="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
                                     <i class="fas fa-eye mr-1"></i>View
                                 </button>
-                                <button onclick="downloadQuestionPaper(${paper.id})"
+                                <button onclick="downloadQuestionPaper(${paper.id})" id="download-btn-${paper.id}"
                                         class="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700">
                                     <i class="fas fa-download mr-1"></i>PDF
                                 </button>
-                                <button onclick="downloadAnswerKey(${paper.id})"
+                                <button onclick="downloadAnswerKey(${paper.id})" id="answer-key-btn-${paper.id}"
                                         class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
                                     <i class="fas fa-key mr-1"></i>Answer Key
                                 </button>
@@ -3300,11 +3315,11 @@
                         </div>
 
                         <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-                            <button onclick="downloadQuestionPaper(${paper.id})"
+                            <button onclick="downloadQuestionPaper(${paper.id})" id="modal-download-btn-${paper.id}"
                                     class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
                                 <i class="fas fa-download mr-2"></i>Download PDF
                             </button>
-                            <button onclick="downloadAnswerKey(${paper.id})"
+                            <button onclick="downloadAnswerKey(${paper.id})" id="modal-answer-key-btn-${paper.id}"
                                     class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                                 <i class="fas fa-key mr-2"></i>Download Answer Key
                             </button>
@@ -3333,40 +3348,92 @@
 
         function downloadQuestionPaper(paperId) {
             // Show loading notification
-            showNotification('Generating PDF...', 'info');
+            showNotification('Validating question paper...', 'info');
 
-            // Create a temporary link to download the PDF
-            const downloadUrl = `<?= base_url() ?>schooladmin/downloadQuestionPaperPDF/${paperId}`;
+            // First validate the question paper completeness via AJAX
+            fetch(`<?= base_url() ?>schooladmin/downloadQuestionPaperPDF/${paperId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json, application/pdf'
+                }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
 
-            // Create a temporary anchor element and trigger download
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = `question_paper_${paperId}.html`;
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-
-            showNotification('PDF download started!', 'success');
+                if (contentType && contentType.includes('application/json')) {
+                    // This is an error response
+                    return response.json().then(data => {
+                        if (data.validation_error) {
+                            showValidationError(data.message, data.details);
+                        } else {
+                            showNotification(data.message || 'Failed to download question paper', 'error');
+                        }
+                    });
+                } else if (contentType && contentType.includes('application/pdf')) {
+                    // This is a PDF response, trigger download
+                    showNotification('Generating PDF...', 'info');
+                    const downloadUrl = `<?= base_url() ?>schooladmin/downloadQuestionPaperPDF/${paperId}`;
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `question_paper_${paperId}.pdf`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showNotification('PDF download started!', 'success');
+                } else {
+                    showNotification('Unexpected response format', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download question paper', 'error');
+            });
         }
 
         function downloadAnswerKey(paperId) {
             // Show loading notification
-            showNotification('Generating Answer Key PDF...', 'info');
+            showNotification('Validating question paper...', 'info');
 
-            // Create a temporary link to download the answer key PDF
-            const downloadUrl = `<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`;
+            // First validate the question paper completeness via AJAX
+            fetch(`<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json, application/pdf'
+                }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
 
-            // Create a temporary anchor element and trigger download
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = `answer_key_${paperId}.pdf`;
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-
-            showNotification('Answer Key PDF download started!', 'success');
+                if (contentType && contentType.includes('application/json')) {
+                    // This is an error response
+                    return response.json().then(data => {
+                        if (data.validation_error) {
+                            showValidationError(data.message, data.details);
+                        } else {
+                            showNotification(data.message || 'Failed to download answer key', 'error');
+                        }
+                    });
+                } else if (contentType && contentType.includes('application/pdf')) {
+                    // This is a PDF response, trigger download
+                    showNotification('Generating Answer Key PDF...', 'info');
+                    const downloadUrl = `<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`;
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `answer_key_${paperId}.pdf`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showNotification('Answer Key PDF download started!', 'success');
+                } else {
+                    showNotification('Unexpected response format', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download answer key', 'error');
+            });
         }
 
         function downloadAnswerKeyFromPreview() {
@@ -3390,6 +3457,21 @@
             }
 
             if (!validateFormData(formData, true)) {
+                return;
+            }
+
+            // Additional validation for answer key export
+            const actualMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            if (actualMarks !== formData.totalMarks) {
+                showValidationError(
+                    `Cannot export Answer Key: Question marks total (${actualMarks}) does not match the specified total marks (${formData.totalMarks}). Please ensure all questions are added and marks are correctly distributed.`,
+                    {
+                        expected_marks: formData.totalMarks,
+                        actual_marks: actualMarks,
+                        questions_count: formData.selectedQuestions.length,
+                        missing_marks: formData.totalMarks - actualMarks
+                    }
+                );
                 return;
             }
 
@@ -3822,6 +3904,68 @@
                     }
                 }, 300);
             }, 5000);
+        }
+
+        // Function to show detailed validation error
+        function showValidationError(message, details) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 transform transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Validation Error</h3>
+                    </div>
+
+                    <div class="mb-6">
+                        <p class="text-gray-700 mb-4">${message}</p>
+
+                        ${details ? `
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-2">
+                                <h4 class="font-medium text-gray-800 mb-2">Details:</h4>
+                                <div class="text-sm text-gray-600 space-y-1">
+                                    <div class="flex justify-between">
+                                        <span>Expected Total Marks:</span>
+                                        <span class="font-medium">${details.expected_marks}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Current Total Marks:</span>
+                                        <span class="font-medium">${details.actual_marks}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Questions Count:</span>
+                                        <span class="font-medium">${details.questions_count}</span>
+                                    </div>
+                                    ${details.missing_marks ? `
+                                        <div class="flex justify-between text-red-600">
+                                            <span>Missing Marks:</span>
+                                            <span class="font-medium">${details.missing_marks}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="this.closest('.fixed').remove()"
+                                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Add click outside to close
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
         }
 
         // Handle navigation to dashboard sections

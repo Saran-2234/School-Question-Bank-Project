@@ -219,6 +219,22 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', functio
     });
 });
 
+// Password toggle functionality
+function togglePassword(fieldId) {
+    const passwordField = document.getElementById(fieldId);
+    const eyeIcon = document.getElementById(fieldId + '-eye');
+
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
+    }
+}
+
 // Auto-clear form fields on page load to prevent browser auto-fill
 document.addEventListener('DOMContentLoaded', function() {
     // Clear form fields immediately

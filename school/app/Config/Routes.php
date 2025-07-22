@@ -134,6 +134,7 @@ $routes->get('schooladmin/getUserDetails/(:num)', 'SchoolAdmin::getUserDetails/$
 // ✅ SchoolAdmin Staff Management Routes
 $routes->get('schooladmin/getStaffMember/(:num)', 'SchoolAdmin::getStaffMember/$1');
 $routes->post('schooladmin/updateStaffMember/(:num)', 'SchoolAdmin::updateStaffMember/$1');
+$routes->post('schooladmin/updateStaff', 'SchoolAdmin::updateStaff'); // Alternative route for staff updates
 $routes->post('schooladmin/toggleStaffStatus/(:num)', 'SchoolAdmin::toggleStaffStatus/$1');
 $routes->delete('schooladmin/deleteStaffMember/(:num)', 'SchoolAdmin::deleteStaffMember/$1');
 $routes->get('schooladmin/testSoftDelete', 'SchoolAdmin::testSoftDelete'); // Remove in production

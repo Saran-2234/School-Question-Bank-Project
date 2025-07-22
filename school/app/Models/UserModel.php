@@ -25,14 +25,14 @@ class UserModel extends Model
     protected $validationRules = [
         'school_id' => 'required|integer',
         'name' => 'required|min_length[3]|max_length[255]',
-        'email' => 'required|valid_email|is_unique[users.email,id,{id}]',
+        'email' => 'required|valid_email',
         'password' => 'required|min_length[6]',
         'status' => 'in_list[active,inactive]'
     ];
 
     protected $validationMessages = [
         'email' => [
-            'is_unique' => 'This email is already registered.'
+            'valid_email' => 'Please enter a valid email address.'
         ]
     ];
 
@@ -58,6 +58,21 @@ class UserModel extends Model
     }
 
     /**
+     * Check if email is unique among active users (excluding soft-deleted)
+     */
+    public function isEmailUnique($email, $excludeId = null)
+    {
+        $query = $this->where('email', $email)
+                     ->where('is_deleted', false);
+
+        if ($excludeId) {
+            $query->where('id !=', $excludeId);
+        }
+
+        return $query->first() === null;
+    }
+
+    /**
      * Create user with hashed password
      */
     public function createUser($data)
@@ -65,7 +80,7 @@ class UserModel extends Model
         if (isset($data['password'])) {
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
         }
-        
+
         return $this->insert($data);
     }
 

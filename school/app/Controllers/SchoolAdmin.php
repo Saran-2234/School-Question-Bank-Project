@@ -1033,103 +1033,145 @@ class SchoolAdmin extends BaseController
         if ($authCheck) return $authCheck;
 
         if ($this->request->getMethod() === 'POST') {
-            $validation = \Config\Services::validation();
+            // Get input data
+            $name = trim($this->request->getPost('name'));
+            $email = trim($this->request->getPost('email'));
+            $password = $this->request->getPost('password');
+            $designation = trim($this->request->getPost('designation'));
+            $phone = trim($this->request->getPost('phone'));
 
-            $validation->setRules([
-                'name' => 'required|min_length[3]|max_length[255]',
-                'email' => 'required|valid_email|is_unique[users.email]',
-                'password' => 'required|min_length[6]',
-                'designation' => 'permit_empty|max_length[255]',
-                'phone' => 'permit_empty|min_length[10]|max_length[20]'
-            ]);
+            // Manual validation to avoid conflicts
+            $errors = [];
 
-            if (!$validation->withRequest($this->request)->run()) {
+            // Validate name
+            if (empty($name) || strlen($name) < 3 || strlen($name) > 255) {
+                $errors['name'] = 'Name must be between 3 and 255 characters.';
+            }
+
+            // Validate email
+            if (empty($email)) {
+                $errors['email'] = 'Email is required.';
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = 'Please enter a valid email address.';
+            } else {
+                // Check for existing active email (excluding soft-deleted users)
+                $existingUser = $this->userModel->where('email', $email)
+                                                ->where('is_deleted', false)
+                                                ->first();
+                if ($existingUser) {
+                    $errors['email'] = 'This email is already registered.';
+                }
+            }
+
+            // Validate password
+            if (empty($password) || strlen($password) < 6) {
+                $errors['password'] = 'Password must be at least 6 characters long.';
+            }
+
+            // Validate phone (optional)
+            if (!empty($phone) && (strlen($phone) < 10 || strlen($phone) > 20)) {
+                $errors['phone'] = 'Phone number must be between 10 and 20 characters.';
+            }
+
+            // Validate designation (optional)
+            if (!empty($designation) && strlen($designation) > 255) {
+                $errors['designation'] = 'Designation must not exceed 255 characters.';
+            }
+
+            if (!empty($errors)) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'errors' => $validation->getErrors()
+                    'errors' => $errors
                 ]);
             }
 
-            // Store plain password for email before hashing
-            $plainPassword = $this->request->getPost('password');
-            $userName = $this->request->getPost('name');
-            $userEmail = $this->request->getPost('email');
-
+            // Prepare user data
             $userData = [
                 'school_id' => $this->schoolId,
-                'name' => $userName,
-                'email' => $userEmail,
-                'password' => $plainPassword, // Will be hashed by createUser method
+                'name' => $name,
+                'email' => $email,
+                'password' => $password, // Will be hashed by createUser method
                 'status' => 'active'
             ];
 
-            // Create user
-            $userId = $this->userModel->createUser($userData);
+            // Create user without model validation to avoid conflicts
+            try {
+                // Temporarily disable model validation
+                $this->userModel->skipValidation(true);
+                $userId = $this->userModel->createUser($userData);
+                $this->userModel->skipValidation(false);
 
-            if ($userId) {
-                // Create profile if designation or phone provided
-                $designation = $this->request->getPost('designation');
-                $phone = $this->request->getPost('phone');
+                if ($userId) {
+                    // Create profile if designation or phone provided
+                    if ($designation || $phone) {
+                        $profileData = [
+                            'designation' => $designation,
+                            'phone' => $phone
+                        ];
+                        $this->userProfileModel->saveProfile($userId, $this->schoolId, $profileData);
+                    }
 
-                if ($designation || $phone) {
-                    $profileData = [
-                        'designation' => $designation,
-                        'phone' => $phone
-                    ];
-                    $this->userProfileModel->saveProfile($userId, $this->schoolId, $profileData);
-                }
+                    // Get school information for email
+                    $school = $this->schoolModel->find($this->schoolId);
+                    $schoolName = $school ? $school['name'] : 'School Question Bank';
 
-                // Get school information for email
-                $school = $this->schoolModel->find($this->schoolId);
-                $schoolName = $school ? $school['name'] : 'School Question Bank';
+                    // Assign default role to user
+                    $this->userRoleModel->assignDefaultRole($userId, $this->schoolId, 'Staff');
 
-                // Assign default role to user
-                $this->userRoleModel->assignDefaultRole($userId, $this->schoolId, 'Staff');
+                    // Log user creation
+                    $auditLogger = new AuditLogger();
+                    $auditLogger->logCreate(
+                        'user',
+                        $userId,
+                        $name,
+                        [
+                            'name' => $name,
+                            'email' => $email,
+                            'designation' => $designation,
+                            'phone' => $phone,
+                            'role' => 'Staff'
+                        ],
+                        session()->get('user_id'),
+                        $this->schoolId,
+                        "New staff member added: {$name} ({$email})"
+                    );
 
-                // Log user creation
-                $auditLogger = new AuditLogger();
-                $auditLogger->logCreate(
-                    'user',
-                    $userId,
-                    $userName,
-                    [
-                        'name' => $userName,
-                        'email' => $userEmail,
-                        'designation' => $designation,
-                        'phone' => $phone,
-                        'role' => 'Staff'
-                    ],
-                    session()->get('user_id'),
-                    $this->schoolId,
-                    "New staff member added: {$userName} ({$userEmail})"
-                );
+                    // Send welcome email
+                    $emailSent = $this->emailService->sendWelcomeEmail(
+                        $email,
+                        $name,
+                        $password,
+                        $schoolName,
+                        $this->schoolId,
+                        $userId
+                    );
 
-                // Send welcome email
-                $emailSent = $this->emailService->sendWelcomeEmail(
-                    $userEmail,
-                    $userName,
-                    $plainPassword,
-                    $schoolName,
-                    $this->schoolId,
-                    $userId
-                );
+                    // Log email status
+                    if ($emailSent) {
+                        log_message('info', "Welcome email sent successfully to: {$email}");
+                    } else {
+                        log_message('error', "Failed to send welcome email to: {$email}");
+                    }
 
-                // Log email status
-                if ($emailSent) {
-                    log_message('info', "Welcome email sent successfully to: {$userEmail}");
+                    return $this->response->setJSON([
+                        'success' => true,
+                        'message' => 'User added successfully' . ($emailSent ? ' and welcome email sent' : ' but email failed to send'),
+                        'email_sent' => $emailSent
+                    ]);
                 } else {
-                    log_message('error', "Failed to send welcome email to: {$userEmail}");
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Failed to add user'
+                    ]);
                 }
+            } catch (\Exception $e) {
+                // Re-enable validation
+                $this->userModel->skipValidation(false);
 
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => 'User added successfully' . ($emailSent ? ' and welcome email sent' : ' but email failed to send'),
-                    'email_sent' => $emailSent
-                ]);
-            } else {
+                log_message('error', 'Error adding user: ' . $e->getMessage());
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Failed to add user'
+                    'message' => 'Failed to add user: ' . $e->getMessage()
                 ]);
             }
         }
@@ -2707,6 +2749,9 @@ class SchoolAdmin extends BaseController
             // Get JSON input
             $input = $this->request->getJSON(true);
 
+            // Log the input for debugging
+            log_message('debug', 'UpdateStaff input: ' . json_encode($input));
+
             if (!$input) {
                 return $this->response->setJSON([
                     'success' => false,
@@ -2714,10 +2759,10 @@ class SchoolAdmin extends BaseController
                 ]);
             }
 
-            // Validate required fields
-            $requiredFields = ['staff_id', 'name', 'email', 'designation', 'status'];
+            // Validate required fields (make phone optional)
+            $requiredFields = ['staff_id', 'name', 'email', 'status'];
             foreach ($requiredFields as $field) {
-                if (empty($input[$field])) {
+                if (!isset($input[$field]) || trim($input[$field]) === '') {
                     return $this->response->setJSON([
                         'success' => false,
                         'message' => "Field '{$field}' is required"
@@ -2789,24 +2834,45 @@ class SchoolAdmin extends BaseController
                 ]);
             }
 
-            // Prepare profile data (designation and phone belong to user_profiles table)
-            $profileData = [
-                'designation' => isset($input['designation']) ? trim($input['designation']) : null,
-                'phone' => isset($input['phone']) ? trim($input['phone']) : null,
-                'updated_at' => date('Y-m-d H:i:s')
-            ];
+            // Handle profile data (designation and phone)
+            $profileUpdated = true; // Default to true
 
-            // Update or create user profile
-            $profileUpdated = $this->userProfileModel->saveProfile($input['staff_id'], $schoolId, $profileData);
+            if (isset($input['designation']) || isset($input['phone'])) {
+                // Prepare profile data
+                $profileData = [
+                    'user_id' => $input['staff_id'],
+                    'school_id' => $schoolId,
+                    'designation' => isset($input['designation']) ? trim($input['designation']) : null,
+                    'phone' => isset($input['phone']) ? trim($input['phone']) : null,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+
+                // Check if profile exists
+                $existingProfile = $this->userProfileModel
+                    ->where('user_id', $input['staff_id'])
+                    ->where('school_id', $schoolId)
+                    ->first();
+
+                if ($existingProfile) {
+                    // Update existing profile
+                    $profileUpdated = $this->userProfileModel->update($existingProfile['id'], [
+                        'designation' => $profileData['designation'],
+                        'phone' => $profileData['phone'],
+                        'updated_at' => $profileData['updated_at']
+                    ]);
+                } else {
+                    // Create new profile
+                    $profileData['created_at'] = date('Y-m-d H:i:s');
+                    $profileUpdated = $this->userProfileModel->insert($profileData);
+                }
+
+                log_message('debug', 'Profile update result: ' . ($profileUpdated ? 'success' : 'failed'));
+            }
 
             if ($profileUpdated) {
-                // Combine data for response
-                $responseData = array_merge($userUpdateData, $profileData);
-
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => 'Staff profile updated successfully',
-                    'data' => $responseData
+                    'message' => 'Staff profile updated successfully'
                 ]);
             } else {
                 return $this->response->setJSON([

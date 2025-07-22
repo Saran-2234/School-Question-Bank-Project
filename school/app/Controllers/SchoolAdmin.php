@@ -2824,5 +2824,257 @@ class SchoolAdmin extends BaseController
         }
     }
 
+    /**
+     * Get notifications for school admin
+     */
+    public function getNotifications()
+    {
+        try {
+            // Debug: Log the request
+            log_message('info', 'getNotifications called');
+
+            // Check authentication
+            if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+                log_message('info', 'Authentication failed in getNotifications');
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Authentication required'
+                ]);
+            }
+
+            $schoolId = session()->get('school_id');
+            if (!$schoolId) {
+                log_message('info', 'No school_id in session');
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School information not found'
+                ]);
+            }
+
+            log_message('info', 'Getting notifications for school_id: ' . $schoolId);
+            $notifications = [];
+
+            // Get pending questions for review
+            $pendingQuestions = $this->questionModel
+                ->where('school_id', $schoolId)
+                ->where('status', 'pending')
+                ->orderBy('created_at', 'DESC')
+                ->limit(5)
+                ->findAll();
+
+            foreach ($pendingQuestions as $question) {
+                // Convert server time to ISO format for consistent frontend handling
+                $createdAt = new \DateTime($question['created_at']);
+                $isoTime = $createdAt->format('c'); // ISO 8601 format with timezone
+
+                log_message('debug', 'Question created_at: ' . $question['created_at'] . ', ISO: ' . $isoTime);
+
+                $notifications[] = [
+                    'id' => 'question_' . $question['id'],
+                    'type' => 'question_review',
+                    'title' => 'New question submitted for review',
+                    'message' => substr($question['question_text'], 0, 100) . '...',
+                    'time' => $isoTime,
+                    'raw_time' => $question['created_at'], // Keep original for debugging
+                    'icon' => 'fas fa-clipboard-question',
+                    'color' => 'blue',
+                    'priority' => 'medium',
+                    'action_url' => '#questions',
+                    'section' => 'questions',
+                    'metadata' => [
+                        'subject' => $question['subject'],
+                        'standard' => 'Class ' . $question['standard']
+                    ]
+                ];
+            }
+
+            // Get recently approved questions
+            $approvedQuestions = $this->questionModel
+                ->where('school_id', $schoolId)
+                ->where('status', 'approved')
+                ->where('updated_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                ->orderBy('updated_at', 'DESC')
+                ->limit(3)
+                ->findAll();
+
+            foreach ($approvedQuestions as $question) {
+                $updatedAt = new \DateTime($question['updated_at']);
+                $isoTime = $updatedAt->format('c');
+
+                $notifications[] = [
+                    'id' => 'approved_' . $question['id'],
+                    'type' => 'question_approved',
+                    'title' => 'Question approved successfully',
+                    'message' => $question['subject'] . ' - ' . substr($question['question_text'], 0, 80) . '...',
+                    'time' => $isoTime,
+                    'icon' => 'fas fa-check-circle',
+                    'color' => 'green',
+                    'priority' => 'low',
+                    'section' => 'questions',
+                    'metadata' => [
+                        'subject' => $question['subject'],
+                        'standard' => 'Class ' . $question['standard']
+                    ]
+                ];
+            }
+
+            // Get recent staff registrations
+            $recentStaff = $this->userModel
+                ->where('school_id', $schoolId)
+                ->where('is_deleted', 0)
+                ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
+                ->orderBy('created_at', 'DESC')
+                ->limit(3)
+                ->findAll();
+
+            foreach ($recentStaff as $staff) {
+                $createdAt = new \DateTime($staff['created_at']);
+                $isoTime = $createdAt->format('c');
+
+                $notifications[] = [
+                    'id' => 'staff_' . $staff['id'],
+                    'type' => 'staff_registered',
+                    'title' => 'New staff member registered',
+                    'message' => $staff['name'] . ' joined the team',
+                    'time' => $isoTime,
+                    'icon' => 'fas fa-user-plus',
+                    'color' => 'yellow',
+                    'priority' => 'low',
+                    'section' => 'staff',
+                    'metadata' => [
+                        'name' => $staff['name'],
+                        'email' => $staff['email']
+                    ]
+                ];
+            }
+
+            // Sort notifications by time (most recent first)
+            usort($notifications, function($a, $b) {
+                return strtotime($b['time']) - strtotime($a['time']);
+            });
+
+            // Limit to 15 most recent notifications
+            $notifications = array_slice($notifications, 0, 15);
+
+            // Get notification count
+            $notificationCount = count($notifications);
+
+            log_message('info', 'Returning ' . $notificationCount . ' notifications');
+
+            return $this->response->setJSON([
+                'success' => true,
+                'notifications' => $notifications,
+                'count' => $notificationCount
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching notifications: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load notifications'
+            ]);
+        }
+    }
+
+    /**
+     * Get notification count for school admin
+     */
+    public function getNotificationCount()
+    {
+        try {
+            // Debug: Log the request
+            log_message('info', 'getNotificationCount called');
+
+            // Check authentication
+            if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+                log_message('info', 'Authentication failed in getNotificationCount');
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Authentication required',
+                    'count' => 0
+                ]);
+            }
+
+            $schoolId = session()->get('school_id');
+            if (!$schoolId) {
+                log_message('info', 'No school_id in session');
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School information not found',
+                    'count' => 0
+                ]);
+            }
+
+            log_message('info', 'Getting notifications for school_id: ' . $schoolId);
+            $count = 0;
+
+            // Count pending questions
+            $pendingQuestions = $this->questionModel
+                ->where('school_id', $schoolId)
+                ->where('status', 'pending')
+                ->countAllResults();
+            $count += $pendingQuestions;
+            log_message('info', 'Pending questions: ' . $pendingQuestions);
+
+            // Count new staff registrations in last 7 days
+            $newStaff = $this->userModel
+                ->where('school_id', $schoolId)
+                ->where('is_deleted', 0)
+                ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
+                ->countAllResults();
+            $count += $newStaff;
+            log_message('info', 'New staff: ' . $newStaff);
+
+            log_message('info', 'Total notification count: ' . $count);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'count' => $count
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting notification count: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'count' => 0,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Test time handling
+     */
+    public function testTime()
+    {
+        // Get current server time in different formats
+        $serverTime = date('Y-m-d H:i:s');
+        $serverTimezone = date_default_timezone_get();
+        $serverTimestamp = time();
+
+        // Get a recent question for testing
+        $recentQuestion = $this->questionModel
+            ->where('school_id', 1)
+            ->orderBy('created_at', 'DESC')
+            ->first();
+
+        $questionTime = null;
+        $questionIso = null;
+        if ($recentQuestion) {
+            $questionTime = $recentQuestion['created_at'];
+            $questionDateTime = new \DateTime($questionTime);
+            $questionIso = $questionDateTime->format('c');
+        }
+
+        return $this->response->setJSON([
+            'server_time' => $serverTime,
+            'server_timezone' => $serverTimezone,
+            'server_timestamp' => $serverTimestamp,
+            'question_time' => $questionTime,
+            'question_iso' => $questionIso,
+            'current_iso' => (new \DateTime())->format('c')
+        ]);
+    }
+
 
 }

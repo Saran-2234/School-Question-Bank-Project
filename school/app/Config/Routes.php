@@ -165,6 +165,12 @@ $routes->get('schooladmin/downloadAnswerKeyPDF/(:num)', 'SchoolAdmin::downloadAn
 $routes->get('schooladmin/getQuestionPaperForEdit/(:num)', 'SchoolAdmin::getQuestionPaperForEdit/$1');
 $routes->put('schooladmin/updateQuestionPaper/(:num)', 'SchoolAdmin::updateQuestionPaper/$1');
 
+// ✅ SchoolAdmin Notification Routes
+$routes->get('schooladmin/getNotifications', 'SchoolAdmin::getNotifications');
+$routes->get('schooladmin/getNotificationCount', 'SchoolAdmin::getNotificationCount');
+$routes->get('schooladmin/testNotifications', 'SchoolAdmin::testNotifications');
+$routes->get('schooladmin/testTime', 'SchoolAdmin::testTime');
+
 
 // Staff Routes
 $routes->get('staff/login', 'Staff::login');

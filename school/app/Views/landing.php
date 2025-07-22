@@ -485,7 +485,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                         <div class="relative">
-                            <input type="email" name="email" placeholder="superadmin@system.com" required
+                            <input type="email" name="email" id="superadmin-email" placeholder="superadmin@system.com" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -498,7 +498,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
+                            <input type="password" name="password" id="superadmin-password" placeholder="••••••••" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -541,7 +541,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                         <div class="relative">
-                            <input type="email" name="email" placeholder="schooladmin@school.edu" required
+                            <input type="email" name="email" id="schooladmin-email" placeholder="schooladmin@school.edu" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -554,7 +554,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
+                            <input type="password" name="password" id="schooladmin-password" placeholder="••••••••" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -595,7 +595,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                         <div class="relative">
-                            <input type="email" name="email" placeholder="staff@school.edu" required
+                            <input type="email" name="email" id="staff-email" placeholder="staff@school.edu" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -608,7 +608,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
+                            <input type="password" name="password" id="staff-password" placeholder="••••••••" required autocomplete="off"
                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1561,6 +1561,83 @@ function showSuccessMessage(message) {
             document.body.removeChild(successDiv);
         }, 300);
     }, 3000);
+}
+
+// Auto-clear form fields on page load to prevent browser auto-fill
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear form fields immediately
+    clearAllLoginForms();
+
+    // Also clear after a short delay to ensure browser auto-fill is overridden
+    setTimeout(clearAllLoginForms, 100);
+    setTimeout(clearAllLoginForms, 500);
+});
+
+// Function to clear all login forms
+function clearAllLoginForms() {
+    // SuperAdmin form
+    const superadminEmail = document.getElementById('superadmin-email');
+    const superadminPassword = document.getElementById('superadmin-password');
+
+    // SchoolAdmin form
+    const schooladminEmail = document.getElementById('schooladmin-email');
+    const schooladminPassword = document.getElementById('schooladmin-password');
+
+    // Staff form
+    const staffEmail = document.getElementById('staff-email');
+    const staffPassword = document.getElementById('staff-password');
+
+    // Clear all fields
+    if (superadminEmail) superadminEmail.value = '';
+    if (superadminPassword) superadminPassword.value = '';
+    if (schooladminEmail) schooladminEmail.value = '';
+    if (schooladminPassword) schooladminPassword.value = '';
+    if (staffEmail) staffEmail.value = '';
+    if (staffPassword) staffPassword.value = '';
+}
+
+// Clear forms when page becomes visible (handles browser back/forward)
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        setTimeout(clearAllLoginForms, 100);
+    }
+});
+
+// Clear forms when window gains focus
+window.addEventListener('focus', function() {
+    setTimeout(clearAllLoginForms, 100);
+});
+
+// Clear forms when login modal is opened
+function openLoginModal(type) {
+    const modal = document.getElementById('loginModal');
+    const superadminForm = document.getElementById('superadminLoginForm');
+    const schooladminForm = document.getElementById('schooladminLoginForm');
+    const staffForm = document.getElementById('staffLoginForm');
+    const title = document.getElementById('loginModalTitle');
+
+    // Hide all forms first
+    superadminForm.classList.add('hidden');
+    schooladminForm.classList.add('hidden');
+    staffForm.classList.add('hidden');
+
+    // Clear all forms when modal opens
+    setTimeout(clearAllLoginForms, 50);
+
+    // Show the appropriate form
+    if (type === 'superadmin') {
+        superadminForm.classList.remove('hidden');
+        title.textContent = 'SuperAdmin Login';
+    } else if (type === 'schooladmin') {
+        schooladminForm.classList.remove('hidden');
+        title.textContent = 'SchoolAdmin Login';
+    } else if (type === 'staff') {
+        staffForm.classList.remove('hidden');
+        title.textContent = 'Staff Login';
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 
     </script>

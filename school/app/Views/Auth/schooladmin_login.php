@@ -218,6 +218,42 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', functio
         submitBtn.innerHTML = originalText;
     });
 });
+
+// Auto-clear form fields on page load to prevent browser auto-fill
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear form fields immediately
+    clearLoginForm();
+
+    // Also clear after a short delay to ensure browser auto-fill is overridden
+    setTimeout(clearLoginForm, 100);
+    setTimeout(clearLoginForm, 500);
+});
+
+// Function to clear login form
+function clearLoginForm() {
+    const emailField = document.getElementById('email');
+    const passwordField = document.getElementById('password');
+
+    if (emailField) {
+        emailField.value = '';
+    }
+    if (passwordField) {
+        passwordField.value = '';
+    }
+}
+
+// Clear form when page becomes visible (handles browser back/forward)
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        setTimeout(clearLoginForm, 100);
+    }
+});
+
+// Clear form when window gains focus
+window.addEventListener('focus', function() {
+    setTimeout(clearLoginForm, 100);
+});
+
 </script>
 
 </body>

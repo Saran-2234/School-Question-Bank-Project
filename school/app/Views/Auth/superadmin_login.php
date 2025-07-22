@@ -29,19 +29,25 @@
 
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-        <input type="email" name="email" required placeholder="superadmin@system.com"
-               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
+        <input type="email" name="email" id="email" required placeholder="superadmin@system.com" autocomplete="off"
+               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500"
+               style="background-image: none !important;">
       </div>
 
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-        <input type="password" name="password" required placeholder="••••••••"
-               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
+        <div class="relative">
+          <input type="password" name="password" id="password" required placeholder="••••••••" autocomplete="off"
+                 class="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
+          <button type="button" onclick="togglePassword('password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none">
+            <i id="password-eye" class="fas fa-eye"></i>
+          </button>
+        </div>
       </div>
 
       <div class="flex items-center justify-between mb-4">
         <label class="flex items-center">
-          <input type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+          <input type="checkbox" name="remember_me" id="remember_me" value="1" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
           <span class="ml-2 text-sm text-gray-600">Remember me</span>
         </label>
         <a href="#" onclick="openForgotPasswordModal('school')" class="text-sm text-indigo-600 hover:text-indigo-500 hover:underline">
@@ -209,6 +215,58 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', functio
         submitBtn.innerHTML = originalText;
     });
 });
+
+// Password toggle functionality
+function togglePassword(fieldId) {
+    const passwordField = document.getElementById(fieldId);
+    const eyeIcon = document.getElementById(fieldId + '-eye');
+
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
+    }
+}
+
+// Auto-clear form fields on page load to prevent browser auto-fill
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear form fields immediately
+    clearLoginForm();
+
+    // Also clear after a short delay to ensure browser auto-fill is overridden
+    setTimeout(clearLoginForm, 100);
+    setTimeout(clearLoginForm, 500);
+});
+
+// Function to clear login form
+function clearLoginForm() {
+    const emailField = document.getElementById('email');
+    const passwordField = document.getElementById('password');
+
+    if (emailField) {
+        emailField.value = '';
+    }
+    if (passwordField) {
+        passwordField.value = '';
+    }
+}
+
+// Clear form when page becomes visible (handles browser back/forward)
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        setTimeout(clearLoginForm, 100);
+    }
+});
+
+// Clear form when window gains focus
+window.addEventListener('focus', function() {
+    setTimeout(clearLoginForm, 100);
+});
+
 </script>
 
 </body>

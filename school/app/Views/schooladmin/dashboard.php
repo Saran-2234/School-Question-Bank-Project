@@ -266,7 +266,7 @@
                 <!-- Enhanced Stats Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     <!-- Total Questions Card -->
-                    <div class="stats-card rounded-xl p-6 text-white card-hover relative overflow-hidden">
+                    <div class="stats-card rounded-xl p-6 text-white card-hover relative overflow-hidden cursor-pointer transition-transform hover:scale-105" onclick="navigateToQuestions()">
                         <div class="absolute inset-0 bg-black opacity-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -286,7 +286,7 @@
                     </div>
 
                     <!-- Pending Review Card -->
-                    <div class="stats-card-2 rounded-xl p-6 text-white card-hover relative overflow-hidden">
+                    <div class="stats-card-2 rounded-xl p-6 text-white card-hover relative overflow-hidden cursor-pointer transition-transform hover:scale-105" onclick="navigateToPendingReview()">
                         <div class="absolute inset-0 bg-black opacity-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -306,7 +306,7 @@
                     </div>
 
                     <!-- Active Staff Card -->
-                    <div class="stats-card-3 rounded-xl p-6 text-white card-hover relative overflow-hidden">
+                    <div class="stats-card-3 rounded-xl p-6 text-white card-hover relative overflow-hidden cursor-pointer transition-transform hover:scale-105" onclick="navigateToStaff()">
                         <div class="absolute inset-0 bg-black opacity-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -326,7 +326,7 @@
                     </div>
 
                     <!-- Success Rate Card -->
-                    <div class="stats-card-4 rounded-xl p-6 text-white card-hover relative overflow-hidden">
+                    <div class="stats-card-4 rounded-xl p-6 text-white card-hover relative overflow-hidden cursor-pointer transition-transform hover:scale-105" onclick="navigateToApprovalStats()">
                         <div class="absolute inset-0 bg-black opacity-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -3778,6 +3778,42 @@ document.addEventListener('DOMContentLoaded', function() {
     // Show default settings tab
     showSettingsTab('school-profile');
 });
+
+// Navigation functions for dashboard cards
+function navigateToQuestions() {
+    // Show the questions section
+    showSection('questions');
+}
+
+function navigateToPendingReview() {
+    // Show questions section and set filter to pending
+    showSection('questions');
+    // Wait for section to load, then set the filter
+    setTimeout(() => {
+        const statusFilter = document.getElementById('review-status-filter');
+        if (statusFilter) {
+            statusFilter.value = 'pending';
+            loadQuestionsForReview(1); // Reload with pending filter
+        }
+    }, 200);
+}
+
+function navigateToStaff() {
+    // Show the staff management section
+    showSection('staff');
+}
+
+function navigateToApprovalStats() {
+    // Show questions section (which contains approval statistics)
+    showSection('questions');
+    // Optionally scroll to stats area if it exists
+    setTimeout(() => {
+        const statsElement = document.querySelector('.question-stats, #question-status-overview');
+        if (statsElement) {
+            statsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, 300);
+}
 
 </script>
 </body>

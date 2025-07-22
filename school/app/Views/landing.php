@@ -472,7 +472,7 @@
                 <div class="text-center mb-6">
                     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
                     </div>
                     <h3 class="text-lg font-bold text-gray-800">SuperAdmin Access</h3>
@@ -484,33 +484,25 @@
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <div class="relative">
-                            <input type="email" name="email" placeholder="superadmin@system.com" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
-                                </svg>
-                            </div>
-                        </div>
+                        <input type="email" name="email" id="superadmin-email" placeholder="superadmin@system.com" required autocomplete="off"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                               style="background-image: none !important;">
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                            </div>
+                            <input type="password" name="password" id="superadmin-password" placeholder="••••••••" required autocomplete="off"
+                                   class="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                            <button type="button" onclick="togglePassword('superadmin-password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none">
+                                <i id="superadmin-password-eye" class="fas fa-eye"></i>
+                            </button>
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between mb-4">
                         <label class="flex items-center">
-                            <input type="checkbox" class="rounded border-gray-300 text-red-600 shadow-sm focus:border-red-300 focus:ring focus:ring-red-200 focus:ring-opacity-50">
+                            <input type="checkbox" name="remember_me" id="superadmin-remember" value="1" class="rounded border-gray-300 text-red-600 shadow-sm focus:border-red-300 focus:ring focus:ring-red-200 focus:ring-opacity-50">
                             <span class="ml-2 text-sm text-gray-600">Remember me</span>
                         </label>
                         <a href="#" onclick="openForgotPasswordModal('school')" class="text-sm text-red-600 hover:text-red-500 hover:underline">Forgot password?</a>
@@ -528,7 +520,7 @@
                 <div class="text-center mb-6">
                     <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                     </div>
                     <h3 class="text-lg font-bold text-gray-800">SchoolAdmin Access</h3>
@@ -540,33 +532,25 @@
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <div class="relative">
-                            <input type="email" name="email" placeholder="schooladmin@school.edu" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
-                                </svg>
-                            </div>
-                        </div>
+                        <input type="email" name="email" id="schooladmin-email" placeholder="schooladmin@school.edu" required autocomplete="off"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               style="background-image: none !important;">
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                            </div>
+                            <input type="password" name="password" id="schooladmin-password" placeholder="••••••••" required autocomplete="off"
+                                   class="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <button type="button" onclick="togglePassword('schooladmin-password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none">
+                                <i id="schooladmin-password-eye" class="fas fa-eye"></i>
+                            </button>
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between mb-4">
                         <label class="flex items-center">
-                            <input type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <input type="checkbox" name="remember_me" id="schooladmin-remember" value="1" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                             <span class="ml-2 text-sm text-gray-600">Remember me</span>
                         </label>
                         <a href="#" onclick="openForgotPasswordModal('school')" class="text-sm text-indigo-600 hover:text-indigo-500 hover:underline">Forgot password?</a>
@@ -594,33 +578,25 @@
                 <form id="staffForm" method="post" action="<?= site_url('staff/authenticate') ?>" class="space-y-5">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <div class="relative">
-                            <input type="email" name="email" placeholder="staff@school.edu" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" />
-                                </svg>
-                            </div>
-                        </div>
+                        <input type="email" name="email" id="staff-email" placeholder="staff@school.edu" required autocomplete="off"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                               style="background-image: none !important;">
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" name="password" placeholder="••••••••" required
-                                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                            </div>
+                            <input type="password" name="password" id="staff-password" placeholder="••••••••" required autocomplete="off"
+                                   class="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <button type="button" onclick="togglePassword('staff-password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none">
+                                <i id="staff-password-eye" class="fas fa-eye"></i>
+                            </button>
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between">
                         <label class="flex items-center">
-                            <input type="checkbox" class="rounded border-gray-300 text-green-600 shadow-sm focus:border-green-300 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                            <input type="checkbox" name="remember_me" id="staff-remember" value="1" class="rounded border-gray-300 text-green-600 shadow-sm focus:border-green-300 focus:ring focus:ring-green-200 focus:ring-opacity-50">
                             <span class="ml-2 text-sm text-gray-600">Remember me</span>
                         </label>
                         <a href="#" onclick="openForgotPasswordModal('user')" class="text-sm text-green-600 hover:text-green-500 hover:underline">Forgot password?</a>
@@ -1561,6 +1537,99 @@ function showSuccessMessage(message) {
             document.body.removeChild(successDiv);
         }, 300);
     }, 3000);
+}
+
+// Password toggle functionality
+function togglePassword(fieldId) {
+    const passwordField = document.getElementById(fieldId);
+    const eyeIcon = document.getElementById(fieldId + '-eye');
+
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
+    }
+}
+
+// Auto-clear form fields on page load to prevent browser auto-fill
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear form fields immediately
+    clearAllLoginForms();
+
+    // Also clear after a short delay to ensure browser auto-fill is overridden
+    setTimeout(clearAllLoginForms, 100);
+    setTimeout(clearAllLoginForms, 500);
+});
+
+// Function to clear all login forms
+function clearAllLoginForms() {
+    // SuperAdmin form
+    const superadminEmail = document.getElementById('superadmin-email');
+    const superadminPassword = document.getElementById('superadmin-password');
+
+    // SchoolAdmin form
+    const schooladminEmail = document.getElementById('schooladmin-email');
+    const schooladminPassword = document.getElementById('schooladmin-password');
+
+    // Staff form
+    const staffEmail = document.getElementById('staff-email');
+    const staffPassword = document.getElementById('staff-password');
+
+    // Clear all fields
+    if (superadminEmail) superadminEmail.value = '';
+    if (superadminPassword) superadminPassword.value = '';
+    if (schooladminEmail) schooladminEmail.value = '';
+    if (schooladminPassword) schooladminPassword.value = '';
+    if (staffEmail) staffEmail.value = '';
+    if (staffPassword) staffPassword.value = '';
+}
+
+// Clear forms when page becomes visible (handles browser back/forward)
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        setTimeout(clearAllLoginForms, 100);
+    }
+});
+
+// Clear forms when window gains focus
+window.addEventListener('focus', function() {
+    setTimeout(clearAllLoginForms, 100);
+});
+
+// Clear forms when login modal is opened
+function openLoginModal(type) {
+    const modal = document.getElementById('loginModal');
+    const superadminForm = document.getElementById('superadminLoginForm');
+    const schooladminForm = document.getElementById('schooladminLoginForm');
+    const staffForm = document.getElementById('staffLoginForm');
+    const title = document.getElementById('loginModalTitle');
+
+    // Hide all forms first
+    superadminForm.classList.add('hidden');
+    schooladminForm.classList.add('hidden');
+    staffForm.classList.add('hidden');
+
+    // Clear all forms when modal opens
+    setTimeout(clearAllLoginForms, 50);
+
+    // Show the appropriate form
+    if (type === 'superadmin') {
+        superadminForm.classList.remove('hidden');
+        title.textContent = 'SuperAdmin Login';
+    } else if (type === 'schooladmin') {
+        schooladminForm.classList.remove('hidden');
+        title.textContent = 'SchoolAdmin Login';
+    } else if (type === 'staff') {
+        staffForm.classList.remove('hidden');
+        title.textContent = 'Staff Login';
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 
     </script>

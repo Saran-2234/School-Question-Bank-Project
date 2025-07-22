@@ -787,7 +787,7 @@
                 <div class="space-y-4">
                     <div>
                         <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                        <input type="text" id="fullName" name="fullName" required 
+                        <input type="text" id="fullName" name="name" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="John Doe">
                     </div>
@@ -810,8 +810,8 @@
                                placeholder="••••••••">
                     </div>
                     <div>
-                        <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                        <select id="userRole" name="userRole" required
+                        <label for="designation" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                        <select id="designation" name="designation" required
                                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             <option value="">Select Designation</option>
                             <option value="Principal">Principal</option>
@@ -2641,10 +2641,10 @@ function submitUserForm(event) {
 
     // Prepare data for API
     const userData = {
-        name: formData.get('fullName'),
+        name: formData.get('name'),
         email: formData.get('email'),
         password: formData.get('password'),
-        designation: formData.get('userRole'), // Using userRole as designation
+        designation: formData.get('designation'),
         phone: formData.get('phone') || ''
     };
 

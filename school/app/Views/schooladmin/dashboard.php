@@ -793,19 +793,19 @@
                     </div>
                     <div>
                         <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                        <input type="email" id="email" name="email" required 
+                        <input type="email" id="email" name="email" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="john@example.com">
                     </div>
                     <div>
                         <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                        <input type="password" id="password" name="password" required 
+                        <input type="password" id="password" name="password" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="••••••••">
                     </div>
                     <div>
                         <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                        <input type="password" id="confirmPassword" name="confirmPassword" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="••••••••">
                     </div>
@@ -835,11 +835,11 @@
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end space-x-3">
-                    <button type="button" onclick="hideUserModal()" 
+                    <button type="button" onclick="hideUserModal()"
                             class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                         Cancel
                     </button>
-                    <button type="submit" 
+                    <button type="submit"
                             class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                         Add User
                     </button>
@@ -1615,6 +1615,83 @@
 
 
 
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                    <i class="fas fa-check text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="successTitle">Success!</h3>
+                <p class="text-sm text-gray-500 mb-6" id="successMessage">Operation completed successfully.</p>
+                <button onclick="hideSuccessModal()" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                    <i class="fas fa-times text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="errorTitle">Error!</h3>
+                <p class="text-sm text-gray-500 mb-6" id="errorMessage">An error occurred.</p>
+                <button onclick="hideErrorModal()" class="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 mb-4">
+                    <i class="fas fa-question text-yellow-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="confirmTitle">Confirm Action</h3>
+                <p class="text-sm text-gray-500 mb-6" id="confirmMessage">Are you sure you want to proceed?</p>
+                <div class="flex space-x-3">
+                    <button onclick="hideConfirmModal()" class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmOkBtn" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Modal for Feedback -->
+    <div id="inputModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                        <i class="fas fa-edit text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2 text-center" id="inputTitle">Input Required</h3>
+                <p class="text-sm text-gray-500 mb-4 text-center" id="inputMessage">Please provide your input:</p>
+                <textarea id="inputTextarea" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" rows="4" placeholder="Enter your feedback here..."></textarea>
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="hideInputModal()" class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="inputOkBtn" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- User Details Modal -->
     <div id="userDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
         <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -1769,15 +1846,15 @@ function showSection(sectionName, targetElement = null) {
 
 // Load pending count for navigation badge
 function loadPendingCount() {
-    fetch('<?= site_url('schooladmin/getQuestionsForReview') ?>?status=pending', {
+    fetch('<?= site_url('schooladmin/getQuestionsForReview') ?>?status=all', {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
     .then(response => response.json())
     .then(data => {
-        if (data.success) {
-            const count = data.questions.length;
+        if (data.success && data.stats) {
+            const count = data.stats.pending || 0;
             const badge = document.getElementById('pending-count');
             if (count > 0) {
                 badge.textContent = count;
@@ -1902,6 +1979,87 @@ function showUserModal() {
 
 function hideUserModal() {
     document.getElementById('userModal').classList.add('hidden');
+}
+
+// Custom Modal functions
+function showSuccessModal(title, message) {
+    document.getElementById('successTitle').textContent = title;
+    document.getElementById('successMessage').textContent = message;
+    document.getElementById('successModal').classList.remove('hidden');
+}
+
+function hideSuccessModal() {
+    document.getElementById('successModal').classList.add('hidden');
+}
+
+function showErrorModal(title, message) {
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorModal').classList.remove('hidden');
+}
+
+function hideErrorModal() {
+    document.getElementById('errorModal').classList.add('hidden');
+}
+
+function showConfirmModal(title, message, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmModal').classList.remove('hidden');
+
+    // Set up the OK button callback
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.onclick = function() {
+        hideConfirmModal();
+        if (callback) callback();
+    };
+}
+
+function hideConfirmModal() {
+    document.getElementById('confirmModal').classList.add('hidden');
+}
+
+function showInputModal(title, message, placeholder, callback) {
+    document.getElementById('inputTitle').textContent = title;
+    document.getElementById('inputMessage').textContent = message;
+    document.getElementById('inputTextarea').placeholder = placeholder || 'Enter your input here...';
+    document.getElementById('inputTextarea').value = '';
+    document.getElementById('inputModal').classList.remove('hidden');
+
+    // Focus on textarea
+    setTimeout(() => {
+        document.getElementById('inputTextarea').focus();
+    }, 100);
+
+    // Set up the OK button callback
+    const okBtn = document.getElementById('inputOkBtn');
+    const submitFunction = function() {
+        const value = document.getElementById('inputTextarea').value;
+        if (value.trim()) {
+            hideInputModal();
+            if (callback) callback(value);
+        } else {
+            showErrorModal('Validation Error', 'Please provide your input before proceeding.');
+        }
+    };
+
+    okBtn.onclick = submitFunction;
+
+    // Add keyboard support
+    const textarea = document.getElementById('inputTextarea');
+    textarea.onkeydown = function(e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            e.preventDefault();
+            submitFunction();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            hideInputModal();
+        }
+    };
+}
+
+function hideInputModal() {
+    document.getElementById('inputModal').classList.add('hidden');
 }
 
 // Make responsive sidebar work on mobile
@@ -2594,35 +2752,35 @@ function viewUser(userId) {
                 showUserDetailsModal();
             } else {
                 console.error('API Error:', data.message); // Debug log
-                alert('Failed to load user details: ' + (data.message || 'Unknown error'));
+                showErrorModal('Error', 'Failed to load user details: ' + (data.message || 'Unknown error'));
             }
         })
         .catch(error => {
             console.error('Fetch Error:', error);
-            alert('Error loading user details: ' + error.message);
+            showErrorModal('Error', 'Error loading user details: ' + error.message);
         });
 }
 
 // Delete user
 function deleteUser(userId) {
-    if (confirm('Are you sure you want to delete this user?')) {
+    showConfirmModal('Confirm Deletion', 'Are you sure you want to delete this user?', function() {
         fetch(`<?= base_url('schooladmin/deleteUser') ?>/${userId}`, {
             method: 'POST'
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('User deleted successfully');
+                showSuccessModal('Success!', 'User deleted successfully');
                 loadUsers(); // Refresh the list
             } else {
-                alert(data.message || 'Failed to delete user');
+                showErrorModal('Error', data.message || 'Failed to delete user');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error deleting user');
+            showErrorModal('Error', 'Error deleting user');
         });
-    }
+    });
 }
 
 // Function to handle form submission
@@ -2635,7 +2793,7 @@ function submitUserForm(event) {
 
     // Simple validation - check if passwords match
     if (formData.get('password') !== formData.get('confirmPassword')) {
-        alert('Passwords do not match!');
+        showErrorModal('Validation Error', 'Passwords do not match!');
         return;
     }
 
@@ -2663,7 +2821,7 @@ function submitUserForm(event) {
             hideUserModal();
 
             // Show success message
-            alert('User added successfully!');
+            showSuccessModal('Success!', 'User added successfully!');
 
             // Refresh user list
             loadUsers();
@@ -2677,15 +2835,15 @@ function submitUserForm(event) {
                 for (let field in data.errors) {
                     errorMsg += `${field}: ${data.errors[field]}\n`;
                 }
-                alert(errorMsg);
+                showErrorModal('Validation Error', errorMsg);
             } else {
-                alert(data.message || 'Failed to add user');
+                showErrorModal('Error', data.message || 'Failed to add user');
             }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred while adding the user');
+        showErrorModal('Error', 'An error occurred while adding the user');
     });
 }
 
@@ -3128,12 +3286,12 @@ function showQuestionDetails(questionId) {
             // Show modal
             document.getElementById('questionModal').classList.remove('hidden');
         } else {
-            alert('Error loading question details: ' + data.message);
+            showErrorModal('Error', 'Error loading question details: ' + data.message);
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading question details');
+        showErrorModal('Error', 'Error loading question details');
     });
 }
 
@@ -3149,7 +3307,7 @@ function approveQuestion() {
 
     const feedback = document.getElementById('admin-feedback').value;
 
-    if (confirm('Are you sure you want to approve this question?')) {
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question?', function() {
         const formData = new FormData();
         formData.append('feedback', feedback);
 
@@ -3163,18 +3321,18 @@ function approveQuestion() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question approved successfully!');
+                showSuccessModal('Success!', 'Question approved successfully!');
                 hideQuestionModal();
                 loadQuestionsForReview(currentPage);
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error approving question');
+            showErrorModal('Error', 'Error approving question');
         });
-    }
+    });
 }
 
 // Reject question
@@ -3184,11 +3342,11 @@ function rejectQuestion() {
     const feedback = document.getElementById('admin-feedback').value;
 
     if (!feedback.trim()) {
-        alert('Please provide feedback for rejection');
+        showErrorModal('Validation Error', 'Please provide feedback for rejection');
         return;
     }
 
-    if (confirm('Are you sure you want to reject this question?')) {
+    showConfirmModal('Confirm Rejection', 'Are you sure you want to reject this question?', function() {
         const formData = new FormData();
         formData.append('feedback', feedback);
 
@@ -3202,23 +3360,23 @@ function rejectQuestion() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question rejected successfully!');
+                showSuccessModal('Success!', 'Question rejected successfully!');
                 hideQuestionModal();
                 loadQuestionsForReview(currentPage);
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error rejecting question');
+            showErrorModal('Error', 'Error rejecting question');
         });
-    }
+    });
 }
 
 // Quick approve (without modal)
 function quickApprove(questionId) {
-    if (confirm('Are you sure you want to approve this question?')) {
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question?', function() {
         const formData = new FormData();
         formData.append('feedback', '');
 
@@ -3232,53 +3390,53 @@ function quickApprove(questionId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question approved successfully!');
+                showSuccessModal('Success!', 'Question approved successfully!');
                 loadQuestionsForReview(currentPage);
+                loadPendingCount(); // Update navigation badge
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error approving question');
+            showErrorModal('Error', 'Error approving question');
         });
-    }
+    });
 }
 
 // Quick reject (with prompt for feedback)
 function quickReject(questionId) {
-    const feedback = prompt('Please provide feedback for rejection:');
+    showInputModal(
+        'Reject Question',
+        'Please provide feedback for rejection:',
+        'Enter your feedback here...',
+        function(feedback) {
+            const formData = new FormData();
+            formData.append('feedback', feedback);
 
-    if (feedback === null) return; // User cancelled
-
-    if (!feedback.trim()) {
-        alert('Feedback is required for rejection');
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append('feedback', feedback);
-
-    fetch(`<?= site_url('schooladmin/rejectQuestion') ?>/${questionId}`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
+            fetch(`<?= site_url('schooladmin/rejectQuestion') ?>/${questionId}`, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccessModal('Success!', 'Question rejected successfully!');
+                    loadQuestionsForReview(currentPage);
+                    loadPendingCount(); // Update navigation badge
+                } else {
+                    showErrorModal('Error', 'Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showErrorModal('Error', 'Error rejecting question');
+            });
         }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Question rejected successfully!');
-            loadQuestionsForReview(currentPage);
-        } else {
-            alert('Error: ' + data.message);
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Error rejecting question');
-    });
+    );
 }
 
 
@@ -3389,18 +3547,28 @@ function updateReviewStats(stats) {
     document.getElementById('approved-stats').textContent = stats.approved || 0;
     document.getElementById('rejected-stats').textContent = stats.rejected || 0;
     document.getElementById('total-stats').textContent = stats.total || 0;
+
+    // Update navigation badge
+    const pendingCount = stats.pending || 0;
+    const pendingBadge = document.getElementById('pending-count');
+    if (pendingCount > 0) {
+        pendingBadge.textContent = pendingCount;
+        pendingBadge.classList.remove('hidden');
+    } else {
+        pendingBadge.classList.add('hidden');
+    }
 }
 
 
 
 function bulkApprove() {
     console.log('Bulk approving questions...');
-    alert('Selected questions approved successfully!');
+    showSuccessModal('Success!', 'Selected questions approved successfully!');
 }
 
 function bulkReject() {
     console.log('Bulk rejecting questions...');
-    alert('Selected questions rejected successfully!');
+    showSuccessModal('Success!', 'Selected questions rejected successfully!');
 }
 
 function clearSelection() {

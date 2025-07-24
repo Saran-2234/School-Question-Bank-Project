@@ -84,12 +84,6 @@
                     <span id="pending-count" class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full notification-badge hidden">0</span>
                 </a>
 
-                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-papers', this)">
-                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-file-alt text-blue-600 text-sm"></i>
-                    </div>
-                    <span>Question Papers</span>
-                </a>
 
                 <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-paper-review', this)">
                     <div class="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center mr-3">
@@ -1570,203 +1564,10 @@
                 </div>
             </div>
 
-            <!-- Question Papers Section -->
-            <div id="question-papers-section" class="section hidden animate-fade-in">
-                <!-- Question Papers Header -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xl font-bold text-gray-800">Question Papers Management</h3>
-                                <p class="text-sm text-gray-600 mt-1">Create professional question papers for <?= isset($school_name) ? esc($school_name) : 'your school' ?></p>
-                            </div>
-                            <div class="flex items-center space-x-4">
-                                <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                    <i class="fas fa-plus mr-2"></i>Create New Paper
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Quick Stats -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">Total Papers</p>
-                                <p class="text-3xl font-bold text-gray-800">12</p>
-                            </div>
-                            <div class="bg-blue-100 p-3 rounded-full">
-                                <i class="fas fa-file-alt text-2xl text-blue-600"></i>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">Published</p>
-                                <p class="text-3xl font-bold text-gray-800">8</p>
-                            </div>
-                            <div class="bg-green-100 p-3 rounded-full">
-                                <i class="fas fa-check-circle text-2xl text-green-600"></i>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">Draft</p>
-                                <p class="text-3xl font-bold text-gray-800">3</p>
-                            </div>
-                            <div class="bg-yellow-100 p-3 rounded-full">
-                                <i class="fas fa-edit text-2xl text-yellow-600"></i>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">Templates</p>
-                                <p class="text-3xl font-bold text-gray-800">5</p>
-                            </div>
-                            <div class="bg-purple-100 p-3 rounded-full">
-                                <i class="fas fa-layer-group text-2xl text-purple-600"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Question Paper Templates -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-800">Question Paper Templates</h3>
-                        <p class="text-sm text-gray-600 mt-1">Choose from pre-designed templates to create question papers quickly</p>
-                    </div>
-
-                    <div class="p-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <!-- Tamil Nadu SSLC Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 hover:bg-indigo-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-sslc')">
-                                <div class="text-center">
-                                    <div class="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
-                                        <i class="fas fa-graduation-cap text-indigo-600 text-2xl"></i>
-                                    </div>
-                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu SSLC</h4>
-                                    <p class="text-sm text-gray-600 mb-4">Official TN Board Class 10 format with subject-specific marking schemes</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
-                                        <span><i class="fas fa-clock mr-1"></i>2.5 Hours</span>
-                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
-                                    </div>
-                                    <button class="mt-4 w-full bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
-                                        Use SSLC Template
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tamil Nadu HSC 1 Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-green-400 hover:bg-green-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc1')">
-                                <div class="text-center">
-                                    <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
-                                        <i class="fas fa-university text-green-600 text-2xl"></i>
-                                    </div>
-                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 1</h4>
-                                    <p class="text-sm text-gray-600 mb-4">Plus One (Standard 11) format with group-specific and common subjects</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
-                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
-                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
-                                        <span><i class="fas fa-graduation-cap mr-1"></i>Std 11</span>
-                                    </div>
-                                    <button class="mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
-                                        Use HSC 1 Template
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tamil Nadu HSC 2 Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-emerald-400 hover:bg-emerald-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc2')">
-                                <div class="text-center">
-                                    <div class="w-16 h-16 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
-                                        <i class="fas fa-university text-emerald-600 text-2xl"></i>
-                                    </div>
-                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 2</h4>
-                                    <p class="text-sm text-gray-600 mb-4">Plus Two (Standard 12) format with group-specific and common subjects</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
-                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
-                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
-                                        <span><i class="fas fa-graduation-cap mr-1"></i>Std 12</span>
-                                    </div>
-                                    <button class="mt-4 w-full bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors">
-                                        Use HSC 2 Template
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Custom Template -->
-                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-purple-400 hover:bg-purple-50 transition-all template-card">
-                                <div class="text-center">
-                                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
-                                        <i class="fas fa-cog text-purple-600 text-2xl"></i>
-                                    </div>
-                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Custom Template</h4>
-                                    <p class="text-sm text-gray-600 mb-4">Create your own template with custom sections, timing, and marking scheme</p>
-                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
-                                        <span><i class="fas fa-cog mr-1"></i>Customizable</span>
-                                        <span><i class="fas fa-palette mr-1"></i>Flexible</span>
-                                    </div>
-                                    <div class="space-y-2">
-                                        <button onclick="selectTemplate('custom')" class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
-                                            <i class="fas fa-plus mr-2"></i>Create New
-                                        </button>
-                                        <button onclick="showSavedCustomTemplates()" class="w-full bg-purple-100 text-purple-700 py-2 px-4 rounded-lg hover:bg-purple-200 transition-colors">
-                                            <i class="fas fa-folder-open mr-2"></i>Saved Templates
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Question Papers -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-800">Recent Question Papers</h3>
-                                <p class="text-sm text-gray-600 mt-1">View and manage your created question papers</p>
-                            </div>
-                            <div class="flex space-x-2">
-                                <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option>All Papers</option>
-                                    <option>Published</option>
-                                    <option>Draft</option>
-                                    <option>Archived</option>
-                                </select>
-                                <button class="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
-                                    <i class="fas fa-filter mr-1"></i>Filter
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-6">
-                        <div class="text-center py-12">
-                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <i class="fas fa-file-alt text-2xl text-gray-400"></i>
-                            </div>
-                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Question Papers Yet</h3>
-                            <p class="text-gray-500 mb-6">Start by selecting a template above to create your first question paper.</p>
-                            <button onclick="selectTemplate('custom')" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                                <i class="fas fa-plus mr-2"></i>Create First Paper
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
         </main>
     </div>
@@ -2731,7 +2532,6 @@ function showSection(sectionName, targetElement = null) {
     const titles = {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
-        'question-papers': 'Question Papers',
         'question-paper-review': 'Question Paper Review',
         'staff': 'Staff Management',
         'subscription': 'Subscription Management',
@@ -2741,7 +2541,6 @@ function showSection(sectionName, targetElement = null) {
     const subtitles = {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
-        'question-papers': 'Create and manage question papers',
         'question-paper-review': 'Review and manage created question papers',
         'staff': 'Manage teaching staff and their assignments',
         'subscription': 'Manage your subscription plan and billing',

@@ -91,6 +91,13 @@
                     <span>Question Papers</span>
                 </a>
 
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-paper-review', this)">
+                    <div class="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-clipboard-check text-teal-600 text-sm"></i>
+                    </div>
+                    <span>Question Paper Review</span>
+                </a>
+
                 <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('staff', this)">
                     <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-chalkboard-teacher text-green-600 text-sm"></i>
@@ -1100,6 +1107,45 @@
                                         </a>
                                     </div>
                                 <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Paper Review Section -->
+            <div id="question-paper-review-section" class="section hidden animate-fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Question Paper Review</h2>
+                                <p class="text-gray-600 text-sm mt-1">Review and manage created question papers</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">Coming Soon</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-clipboard-check text-teal-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Question Paper Review System</h3>
+                            <p class="text-gray-600 mb-4 max-w-md mx-auto">
+                                This section will contain tools to review, approve, and manage question papers created by staff members.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-4 max-w-md mx-auto">
+                                <p class="text-sm text-gray-700 font-medium mb-2">Planned Features:</p>
+                                <ul class="text-sm text-gray-600 space-y-1 text-left">
+                                    <li>• Review submitted question papers</li>
+                                    <li>• Approve or reject papers with feedback</li>
+                                    <li>• Track paper creation workflow</li>
+                                    <li>• Quality assurance tools</li>
+                                    <li>• Version control and history</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -2686,6 +2732,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
         'question-papers': 'Question Papers',
+        'question-paper-review': 'Question Paper Review',
         'staff': 'Staff Management',
         'subscription': 'Subscription Management',
         'settings': 'Settings'
@@ -2695,6 +2742,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
         'question-papers': 'Create and manage question papers',
+        'question-paper-review': 'Review and manage created question papers',
         'staff': 'Manage teaching staff and their assignments',
         'subscription': 'Manage your subscription plan and billing',
         'settings': 'Configure your school preferences and system settings'
@@ -2948,7 +2996,7 @@ function initializeDashboard() {
 document.addEventListener('DOMContentLoaded', function() {
     // Check for hash in URL to show specific section
     const hash = window.location.hash.substring(1); // Remove the # symbol
-    const validSections = ['dashboard', 'questions', 'staff', 'subscription', 'settings'];
+    const validSections = ['dashboard', 'questions', 'staff', 'subscription', 'question-paper-review', 'settings'];
 
     if (hash && validSections.includes(hash)) {
         showSection(hash);
@@ -5002,12 +5050,64 @@ function getMinimumRequirement(instruction, totalQuestions) {
 }
 
 function addQuestionsToSection(sectionIndex) {
-    if (creationMode === 'automatic') {
-        showNotification(`Manual question selection for section ${sectionIndex + 1}. This will open the question bank to manually select specific questions.`, 'info');
-    } else {
-        showNotification(`Question selection for section ${sectionIndex + 1}. This will open the question bank to select questions.`, 'info');
+    const modal = document.getElementById('questionPaperModal');
+    const paperData = JSON.parse(modal.dataset.paperData || '{}');
+    const section = paperData.sections[sectionIndex];
+
+    if (!section) {
+        showNotification('Section not found', 'error');
+        return;
     }
-    // TODO: Implement question bank integration
+
+    // Show loading state
+    const modalContent = document.getElementById('questionModalContent');
+    modalContent.innerHTML = `
+        <div class="flex items-center justify-center py-8">
+            <div class="text-center">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500 mb-4"></i>
+                <p class="text-gray-600">Loading questions...</p>
+            </div>
+        </div>
+    `;
+
+    // Get paper details for filtering
+    const subject = document.getElementById('paperSubject').value;
+    const standard = document.getElementById('paperStandard').value;
+
+    // Determine question type based on section
+    let questionType = 'multiple_choice'; // default
+    if (section.instruction.toLowerCase().includes('short')) {
+        questionType = 'short_answer';
+    } else if (section.instruction.toLowerCase().includes('long') || section.instruction.toLowerCase().includes('essay')) {
+        questionType = 'long_answer';
+    }
+
+    // Fetch approved questions by chapter
+    fetch(`<?= site_url('schooladmin/getApprovedQuestionsByChapter') ?>?subject=${encodeURIComponent(subject)}&standard=${standard}&question_type=${questionType}&marks=${section.marksEach}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayQuestionsModal(data.questions_by_chapter, sectionIndex, section);
+            } else {
+                showNotification(data.message || 'Failed to load questions', 'error');
+                modalContent.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
+                        <p class="text-gray-600">${data.message || 'Failed to load questions'}</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading questions:', error);
+            showNotification('Error loading questions', 'error');
+            modalContent.innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
+                    <p class="text-gray-600">Error loading questions</p>
+                </div>
+            `;
+        });
 }
 
 function configureAutoSelection(sectionIndex) {
@@ -5047,154 +5147,120 @@ function reconfigureSection(sectionIndex) {
 }
 
 function generateSampleQuestions(section, sectionIndex) {
-    // Sample questions organized by chapters for different subjects
-    const sampleQuestions = getSampleQuestionsBySubject(currentSubject.key, section.marksEach);
-
-    if (section.marksEach === 1) {
-        // Part I - Multiple Choice Questions by Chapter
-        return generateMCQQuestions(sampleQuestions, sectionIndex);
-    } else if (section.marksEach === 2) {
-        // Part II - Short Answer Questions by Chapter
-        return generateShortAnswerQuestions(sampleQuestions, sectionIndex);
-    } else if (section.marksEach >= 5) {
-        // Part III & IV - Long Answer Questions with combination options
-        return generateLongAnswerQuestions(sampleQuestions, sectionIndex, section);
-    } else {
-        return `<div class="text-sm text-gray-500 italic">No questions added yet. Click "Add Questions" to select questions from the question bank.</div>`;
-    }
+    return `<div class="text-sm text-gray-500 italic">Question loading functionality has been removed.</div>`;
 }
 
-function getSampleQuestionsBySubject(subjectKey, marksEach) {
-    // Sample questions for Mathematics
-    if (subjectKey === 'mathematics') {
-        if (marksEach === 1) {
-            return {
-                'Chapter 1: Sets and Functions': [
-                    'If A = {1, 2, 3} and B = {2, 3, 4}, then A ∩ B = ?',
-                    'The range of function f(x) = x² is?',
-                    'If f(x) = 2x + 1, then f(3) = ?'
-                ],
-                'Chapter 2: Algebra': [
-                    'The degree of polynomial 3x⁴ + 2x² + 1 is?',
-                    'If (x + 2)(x - 3) = 0, then x = ?',
-                    'The value of √16 is?'
-                ],
-                'Chapter 3: Coordinate Geometry': [
-                    'Distance between points (0,0) and (3,4) is?',
-                    'Slope of line passing through (1,2) and (3,6) is?',
-                    'Equation of x-axis is?'
-                ],
-                'Chapter 4: Trigonometry': [
-                    'sin²θ + cos²θ = ?',
-                    'tan 45° = ?',
-                    'sin 30° = ?'
-                ]
-            };
-        } else if (marksEach === 2) {
-            return {
-                'Chapter 1: Sets and Functions': [
-                    'Find the domain and range of f(x) = √(x-1)',
-                    'If A = {1,2,3,4} and B = {3,4,5,6}, find A ∪ B and A ∩ B',
-                    'Prove that (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ'
-                ],
-                'Chapter 2: Algebra': [
-                    'Solve the quadratic equation x² - 5x + 6 = 0',
-                    'Find the sum and product of roots of 2x² + 3x - 1 = 0',
-                    'Factorize x³ - 6x² + 11x - 6'
-                ],
-                'Chapter 3: Coordinate Geometry': [
-                    'Find the equation of line passing through (2,3) with slope 2',
-                    'Find the distance between parallel lines 3x + 4y = 5 and 3x + 4y = 15',
-                    'Find the area of triangle with vertices (1,1), (2,3), (4,2)'
-                ]
-            };
-        } else {
-            return {
-                'Chapter 1: Sets and Functions': [
-                    'Define function and explain different types of functions with examples (5 marks)',
-                    'Prove that composition of functions is associative (3 marks)',
-                    'Find inverse of function f(x) = (2x+1)/(x-3) (2 marks)'
-                ],
-                'Chapter 2: Algebra': [
-                    'Solve the system of equations using matrix method (5 marks)',
-                    'Find all roots of polynomial equation x⁴ - 10x² + 9 = 0 (3 marks)',
-                    'Prove the remainder theorem (2 marks)'
-                ],
-                'Chapter 3: Coordinate Geometry': [
-                    'Derive the equation of circle and find its general form (5 marks)',
-                    'Find the locus of point equidistant from two given points (3 marks)',
-                    'Find equation of tangent to circle at given point (2 marks)'
-                ]
-            };
-        }
-    } else if (subjectKey === 'physics') {
-        if (marksEach === 1) {
-            return {
-                'Chapter 1: Motion in a Straight Line': [
-                    'SI unit of acceleration is?',
-                    'Velocity-time graph for uniform motion is?',
-                    'First equation of motion is?'
-                ],
-                'Chapter 2: Laws of Motion': [
-                    'Newton\'s first law is also called?',
-                    'SI unit of force is?',
-                    'F = ma represents which law?'
-                ],
-                'Chapter 3: Work, Energy and Power': [
-                    'SI unit of work is?',
-                    'Kinetic energy depends on?',
-                    'Power is rate of doing?'
-                ]
-            };
-        } else if (marksEach === 2) {
-            return {
-                'Chapter 1: Motion in a Straight Line': [
-                    'Derive the relation v = u + at',
-                    'Define acceleration and give its SI unit',
-                    'What is the difference between speed and velocity?'
-                ],
-                'Chapter 2: Laws of Motion': [
-                    'State Newton\'s second law of motion',
-                    'Define momentum and impulse',
-                    'What is the principle of conservation of momentum?'
-                ]
-            };
-        }
-    } else if (subjectKey === 'tamil' || subjectKey === 'english') {
-        if (marksEach === 1) {
-            return {
-                'Chapter 1: Poetry': [
-                    'Who is the author of the poem "Bharathiyar Kavithaigal"?',
-                    'What is the main theme of the poem?',
-                    'Which literary device is used in the first line?'
-                ],
-                'Chapter 2: Prose': [
-                    'What is the moral of the story?',
-                    'Who is the protagonist of the story?',
-                    'In which period was this story written?'
-                ]
-            };
-        } else if (marksEach === 2) {
-            return {
-                'Chapter 1: Poetry': [
-                    'Explain the central theme of the poem with examples',
-                    'Identify and explain any two literary devices used',
-                    'What message does the poet convey through this poem?'
-                ],
-                'Chapter 2: Prose': [
-                    'Describe the character of the protagonist',
-                    'Explain the significance of the title',
-                    'What social issues are highlighted in this story?'
-                ]
-            };
-        }
+function displayQuestionsModal(questionsByChapter, sectionIndex, section) {
+    const modalContent = document.getElementById('questionModalContent');
+
+    if (!questionsByChapter || Object.keys(questionsByChapter).length === 0) {
+        modalContent.innerHTML = `
+            <div class="text-center py-8">
+                <i class="fas fa-info-circle text-3xl text-blue-500 mb-4"></i>
+                <p class="text-gray-600">No approved questions found for this section.</p>
+                <p class="text-sm text-gray-500 mt-2">Questions need to be created and approved by admin first.</p>
+            </div>
+        `;
+        return;
     }
 
-    // Default fallback
-    return {
-        'Chapter 1': ['Sample question 1', 'Sample question 2'],
-        'Chapter 2': ['Sample question 3', 'Sample question 4']
-    };
+    let html = `
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">
+                <i class="fas fa-plus-circle mr-2 text-blue-500"></i>
+                Add Questions to ${section.instruction}
+            </h3>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                <div class="flex items-center text-sm text-blue-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span>Select questions worth ${section.marksEach} marks each. Total needed: ${section.questions} questions</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4 max-h-96 overflow-y-auto">
+    `;
+
+    // Display questions grouped by chapter
+    Object.keys(questionsByChapter).forEach((chapterName, chapterIndex) => {
+        const questions = questionsByChapter[chapterName];
+
+        html += `
+            <div class="border border-gray-200 rounded-lg">
+                <div class="bg-green-100 px-4 py-2 border-b border-gray-200 flex items-center">
+                    <i class="fas fa-book mr-2 text-green-600"></i>
+                    <h5 class="font-semibold text-gray-800">${chapterName}</h5>
+                    <span class="ml-auto text-sm text-green-600">${questions.length} questions</span>
+                </div>
+                <div class="p-4 space-y-2">
+        `;
+
+        questions.forEach((question, qIndex) => {
+            const questionId = `q${sectionIndex}_${chapterIndex}_${qIndex}`;
+            const difficultyColor = question.difficulty === 'easy' ? 'bg-green-100 text-green-800' :
+                                  question.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                                  'bg-red-100 text-red-800';
+
+            html += `
+                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-blue-50 cursor-pointer"
+                     data-question-id="${questionId}"
+                     data-marks="${question.marks}"
+                     data-db-id="${question.id}"
+                     onclick="toggleQuestionSelection('${questionId}')">
+                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="${question.marks}">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-2">
+                            <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium mr-2">
+                                [${question.marks} Mark${question.marks > 1 ? 's' : ''}]
+                            </span>
+                            <span class="inline-block ${difficultyColor} px-2 py-1 rounded text-xs font-medium mr-2">
+                                ${question.difficulty.charAt(0).toUpperCase() + question.difficulty.slice(1)}
+                            </span>
+                            <span class="text-xs text-gray-500">by ${question.staff_name || 'Unknown'}</span>
+                        </div>
+                        <label for="${questionId}" class="text-sm cursor-pointer block">
+                            ${question.question_text}
+                        </label>
+                        ${question.question_type === 'multiple_choice' && question.option_a ? `
+                            <div class="mt-2 text-xs text-gray-600 space-y-1">
+                                <div>A) ${question.option_a}</div>
+                                <div>B) ${question.option_b}</div>
+                                <div>C) ${question.option_c}</div>
+                                <div>D) ${question.option_d}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    html += `
+        </div>
+
+        <div class="mt-6 flex justify-between items-center pt-4 border-t border-gray-200">
+            <div class="text-sm text-gray-600">
+                <span id="selectedCount">0</span> questions selected
+                (<span id="selectedMarks">0</span> marks)
+            </div>
+            <div class="space-x-3">
+                <button onclick="closeQuestionModal()" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button onclick="addSelectedQuestions(${sectionIndex})" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Add Selected Questions
+                </button>
+            </div>
+        </div>
+    `;
+
+    modalContent.innerHTML = html;
+    updateMarksCalculation();
 }
 
 function hideQuestionPaperModal() {
@@ -5373,130 +5439,101 @@ function extractMarksFromText(text) {
     return match ? parseInt(match[1]) : 1;
 }
 
-function generateMCQQuestions(questions, sectionIndex) {
-    let html = '<div class="space-y-4">';
-
-    Object.keys(questions).forEach((chapter, chapterIndex) => {
-        html += `
-            <div class="border border-gray-200 rounded-lg">
-                <div class="bg-green-100 px-4 py-2 border-b border-gray-200 flex items-center">
-                    <i class="fas fa-book mr-2 text-green-600"></i>
-                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
-                </div>
-                <div class="p-4 space-y-2">
-        `;
-
-        questions[chapter].forEach((question, qIndex) => {
-            const questionId = `q${sectionIndex}_${chapterIndex}_${qIndex}`;
-            html += `
-                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-blue-50 cursor-pointer" data-question-id="${questionId}" data-marks="1" onclick="toggleQuestionSelection('${questionId}')">
-                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="1">
-                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
-                        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium mr-2">[1 Mark]</span>
-                        ${question}
-                    </label>
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
-            </div>
-        `;
-    });
-
-    html += '</div>';
-    return html;
+function closeQuestionModal() {
+    const modalContent = document.getElementById('questionModalContent');
+    modalContent.innerHTML = '';
 }
 
-function generateShortAnswerQuestions(questions, sectionIndex) {
-    let html = '<div class="space-y-4">';
+function addSelectedQuestions(sectionIndex) {
+    const selectedCheckboxes = document.querySelectorAll('#questionModalContent .question-checkbox:checked');
 
-    Object.keys(questions).forEach((chapter, chapterIndex) => {
-        html += `
-            <div class="border border-gray-200 rounded-lg">
-                <div class="bg-green-100 px-4 py-2 border-b border-gray-200 flex items-center">
-                    <i class="fas fa-book mr-2 text-green-600"></i>
-                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
-                </div>
-                <div class="p-4 space-y-2">
-        `;
+    if (selectedCheckboxes.length === 0) {
+        showNotification('Please select at least one question', 'error');
+        return;
+    }
 
-        questions[chapter].forEach((question, qIndex) => {
-            const questionId = `sa${sectionIndex}_${chapterIndex}_${qIndex}`;
-            html += `
-                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-green-50 cursor-pointer" data-question-id="${questionId}" data-marks="2" onclick="toggleQuestionSelection('${questionId}')">
-                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="2">
-                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
-                        <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium mr-2">[2 Marks]</span>
-                        ${question}
-                    </label>
-                </div>
-            `;
+    const selectedQuestions = [];
+    selectedCheckboxes.forEach(checkbox => {
+        const questionDiv = checkbox.closest('.question-item');
+        const questionId = questionDiv.dataset.questionId;
+        const dbId = questionDiv.dataset.dbId;
+        const marks = parseInt(questionDiv.dataset.marks);
+        const questionText = questionDiv.querySelector('label').textContent.trim();
+
+        selectedQuestions.push({
+            id: questionId,
+            db_id: dbId,
+            marks: marks,
+            text: questionText
         });
-
-        html += `
-                </div>
-            </div>
-        `;
     });
 
-    html += '</div>';
-    return html;
+    // Add questions to the section
+    addQuestionsToSectionDisplay(sectionIndex, selectedQuestions);
+
+    // Close modal
+    closeQuestionModal();
+
+    showNotification(`${selectedQuestions.length} questions added successfully`, 'success');
 }
 
-function generateLongAnswerQuestions(questions, sectionIndex, section) {
-    let html = `
-        <div class="space-y-4">
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-                <div class="flex items-center text-sm text-yellow-800">
-                    <i class="fas fa-info-circle mr-2"></i>
-                    <span>Select questions for ${section.marksEach} marks each. You can combine different mark questions.</span>
+function addQuestionsToSectionDisplay(sectionIndex, questions) {
+    const sectionContainer = document.getElementById(`section-${sectionIndex}-questions`);
+
+    questions.forEach(question => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'bg-white border border-gray-200 rounded-lg p-3 mb-2';
+        questionDiv.innerHTML = `
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium mr-2">
+                            [${question.marks} Mark${question.marks > 1 ? 's' : ''}]
+                        </span>
+                        <span class="text-xs text-gray-500">ID: ${question.db_id}</span>
+                    </div>
+                    <p class="text-sm text-gray-800">${question.text}</p>
                 </div>
-            </div>
-    `;
-
-    Object.keys(questions).forEach((chapter, chapterIndex) => {
-        html += `
-            <div class="border border-gray-200 rounded-lg">
-                <div class="bg-purple-100 px-4 py-2 border-b border-gray-200 flex items-center">
-                    <i class="fas fa-book mr-2 text-purple-600"></i>
-                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
-                </div>
-                <div class="p-4 space-y-2">
-        `;
-
-        questions[chapter].forEach((question, qIndex) => {
-            // Extract marks from question text or assign based on pattern
-            let marks = 5; // default
-            if (question.includes('(2 marks)')) marks = 2;
-            else if (question.includes('(3 marks)')) marks = 3;
-            else if (question.includes('(5 marks)')) marks = 5;
-
-            const colorClass = marks === 2 ? 'bg-blue-100 text-blue-800' :
-                              marks === 3 ? 'bg-green-100 text-green-800' :
-                              'bg-purple-100 text-purple-800';
-
-            const questionId = `la${sectionIndex}_${chapterIndex}_${qIndex}`;
-            html += `
-                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-purple-50 cursor-pointer" data-question-id="${questionId}" data-marks="${marks}" onclick="toggleQuestionSelection('${questionId}')">
-                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="${marks}">
-                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
-                        <span class="inline-block ${colorClass} px-2 py-1 rounded text-xs font-medium mr-2">[${marks} Marks]</span>
-                        ${question.replace(/\(\d+ marks?\)/g, '')}
-                    </label>
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
+                <button onclick="removeQuestionFromSection(this, ${sectionIndex})"
+                        class="ml-3 text-red-500 hover:text-red-700">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
         `;
+        questionDiv.dataset.questionDbId = question.db_id;
+        questionDiv.dataset.questionMarks = question.marks;
+
+        sectionContainer.appendChild(questionDiv);
     });
 
-    html += `</div>`;
-    return html;
+    // Update section status
+    updateSectionStatus(sectionIndex);
+}
+
+function removeQuestionFromSection(button, sectionIndex) {
+    const questionDiv = button.closest('.bg-white');
+    questionDiv.remove();
+    updateSectionStatus(sectionIndex);
+}
+
+function updateSectionStatus(sectionIndex) {
+    const sectionContainer = document.getElementById(`section-${sectionIndex}-questions`);
+    const questions = sectionContainer.querySelectorAll('.bg-white[data-question-db-id]');
+    const statusElement = document.getElementById(`sectionStatus${sectionIndex}`);
+
+    if (questions.length > 0) {
+        statusElement.innerHTML = `
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <i class="fas fa-check mr-1"></i>Complete (${questions.length} questions)
+            </span>
+        `;
+    } else {
+        statusElement.innerHTML = `
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                <i class="fas fa-clock mr-1"></i>Pending
+            </span>
+        `;
+    }
 }
 
 // Toggle question selection
@@ -5526,102 +5563,25 @@ function updateQuestionSelection(questionId) {
 
 // Calculate total marks and update UI
 function updateMarksCalculation() {
-    const selectedCheckboxes = document.querySelectorAll('#questionPaperModal .question-checkbox:checked');
+    const selectedCheckboxes = document.querySelectorAll('#questionModalContent .question-checkbox:checked');
     let totalSelectedMarks = 0;
-    let sectionData = {};
-
-    // Initialize section data - ensure we have all sections
-    for (let i = 0; i < 10; i++) { // Support up to 10 sections
-        sectionData[i] = { count: 0, marks: 0 };
-    }
+    let selectedCount = 0;
 
     selectedCheckboxes.forEach(checkbox => {
         const marks = parseInt(checkbox.getAttribute('data-marks')) || 0;
         totalSelectedMarks += marks;
-
-        // Extract section index from checkbox ID
-        // ID format: q0_0_0 (prefix + sectionIndex + _ + chapterIndex + _ + questionIndex)
-        let sectionIndex = 0;
-
-        if (checkbox.id.includes('_')) {
-            // Extract the first number after the prefix (q, sa, la)
-            const match = checkbox.id.match(/^[a-z]+(\d+)_/);
-            if (match) {
-                sectionIndex = parseInt(match[1]);
-            }
-        } else {
-            // Fallback: determine section based on question type prefix
-            if (checkbox.id.startsWith('q')) {
-                sectionIndex = 0; // MCQ section
-            } else if (checkbox.id.startsWith('sa')) {
-                sectionIndex = 1; // Short Answer section
-            } else if (checkbox.id.startsWith('la')) {
-                sectionIndex = 2; // Long Answer section
-            }
-        }
-
-        if (sectionData[sectionIndex]) {
-            sectionData[sectionIndex].count++;
-            sectionData[sectionIndex].marks += marks;
-        } else {
-            // If section doesn't exist, add it
-            sectionData[sectionIndex] = { count: 1, marks: marks };
-        }
+        selectedCount++;
     });
 
-    // Update individual section counters with status indicators
-    Object.keys(sectionData).forEach(sectionIndex => {
-        const countElement = document.getElementById(`selectedCount${sectionIndex}`);
-        const marksElement = document.getElementById(`selectedMarks${sectionIndex}`);
-        const statusElement = document.getElementById(`sectionStatus${sectionIndex}`);
+    // Update the display in the modal
+    const selectedCountElement = document.getElementById('selectedCount');
+    const selectedMarksElement = document.getElementById('selectedMarks');
 
-        if (countElement && marksElement && statusElement) {
-            const selectedCount = sectionData[sectionIndex].count;
-            const selectedMarks = sectionData[sectionIndex].marks;
-
-            countElement.textContent = selectedCount;
-            marksElement.textContent = selectedMarks;
-
-            // Update status indicator based on selection
-            if (selectedCount === 0) {
-                statusElement.innerHTML = '<i class="fas fa-clock mr-1"></i>Pending';
-                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-500';
-            } else if (selectedCount >= 6) { // Good selection (6 or more questions)
-                statusElement.innerHTML = '<i class="fas fa-check-circle mr-1"></i>Good';
-                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-green-100 text-green-700';
-            } else if (selectedCount >= 3) { // Moderate selection
-                statusElement.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i>Moderate';
-                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-700';
-            } else { // Few questions selected
-                statusElement.innerHTML = '<i class="fas fa-plus-circle mr-1"></i>Add More';
-                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700';
-            }
-        }
-    });
-
-    // Update the total marks display
-    updateMarksDisplay(totalSelectedMarks, sectionData);
-
-    // Enable/disable preview and save buttons based on marks
-    const targetMarks = parseInt(document.getElementById('paperTotalMarks').value) || 100;
-    const previewBtn = document.querySelector('button[onclick="previewQuestionPaper()"]');
-    const saveBtn = document.querySelector('button[onclick="saveQuestionPaper()"]');
-
-    // Require exactly the target marks (100) for save, allow 80% for preview
-    if (totalSelectedMarks >= targetMarks * 0.8) { // Allow preview if at least 80% of target marks
-        previewBtn.disabled = false;
-        previewBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-    } else {
-        previewBtn.disabled = true;
-        previewBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    if (selectedCountElement) {
+        selectedCountElement.textContent = selectedCount;
     }
-
-    if (totalSelectedMarks >= targetMarks) { // Require exactly 100 marks for save
-        saveBtn.disabled = false;
-        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-    } else {
-        saveBtn.disabled = true;
-        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    if (selectedMarksElement) {
+        selectedMarksElement.textContent = totalSelectedMarks;
     }
 }
 

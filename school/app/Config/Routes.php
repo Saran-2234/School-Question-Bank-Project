@@ -154,6 +154,7 @@ $routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionD
 
 // ✅ SchoolAdmin Question Paper Creation Routes
 $routes->get('schooladmin/getApprovedQuestions', 'SchoolAdmin::getApprovedQuestions');
+$routes->get('schooladmin/getApprovedQuestionsByChapter', 'SchoolAdmin::getApprovedQuestionsByChapter');
 $routes->post('schooladmin/createQuestionPaper', 'SchoolAdmin::createQuestionPaper');
 $routes->get('schooladmin/getQuestionPapers', 'SchoolAdmin::getQuestionPapers');
 $routes->get('schooladmin/getQuestionPaper/(:num)', 'SchoolAdmin::getQuestionPaper/$1');

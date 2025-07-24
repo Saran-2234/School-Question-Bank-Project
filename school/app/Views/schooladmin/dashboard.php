@@ -163,7 +163,7 @@
                     <div class="relative">
                         <button id="notification-btn" class="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" onclick="toggleNotifications()">
                             <i class="fas fa-bell text-xl"></i>
-                            <span id="notification-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center notification-badge">3</span>
+                            <span id="notification-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center notification-badge">0</span>
                         </button>
 
                         <!-- Notifications Dropdown -->
@@ -172,32 +172,10 @@
                                 <h3 class="text-lg font-semibold text-gray-800">Notifications</h3>
                             </div>
                             <div id="notifications-list" class="max-h-96 overflow-y-auto">
-                                <div class="p-3 border-b border-gray-100 hover:bg-gray-50">
-                                    <div class="flex items-start space-x-3">
-                                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                                        <div class="flex-1">
-                                            <p class="text-sm text-gray-800 font-medium">New question submitted for review</p>
-                                            <p class="text-xs text-gray-500 mt-1">Mathematics - Class 10 • 2 minutes ago</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="p-3 border-b border-gray-100 hover:bg-gray-50">
-                                    <div class="flex items-start space-x-3">
-                                        <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
-                                        <div class="flex-1">
-                                            <p class="text-sm text-gray-800 font-medium">Question approved successfully</p>
-                                            <p class="text-xs text-gray-500 mt-1">Physics - Chapter 5 • 1 hour ago</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="p-3 border-b border-gray-100 hover:bg-gray-50">
-                                    <div class="flex items-start space-x-3">
-                                        <div class="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
-                                        <div class="flex-1">
-                                            <p class="text-sm text-gray-800 font-medium">New staff member registered</p>
-                                            <p class="text-xs text-gray-500 mt-1">John Doe - English Teacher • 3 hours ago</p>
-                                        </div>
-                                    </div>
+                                <div class="p-8 text-center">
+                                    <i class="fas fa-bell text-gray-300 text-3xl mb-3"></i>
+                                    <p class="text-gray-500 text-sm">Click to load notifications</p>
+                                    <p class="text-gray-400 text-xs">Notifications will appear here</p>
                                 </div>
                             </div>
                             <div class="p-3 border-t border-gray-200 text-center">
@@ -1946,7 +1924,221 @@ function toggleNotifications() {
         dropdown.classList.remove('hidden');
         // Close user menu if open
         document.getElementById('userMenu').classList.add('hidden');
+        // Load notifications when opening dropdown
+        loadNotifications();
     }
+}
+
+// Load notifications dynamically
+function loadNotifications() {
+    const notificationsList = document.getElementById('notifications-list');
+
+    // Show loading state
+    notificationsList.innerHTML = `
+        <div class="p-4 text-center">
+            <i class="fas fa-spinner fa-spin text-indigo-500 text-xl mb-2"></i>
+            <p class="text-sm text-gray-600">Loading notifications...</p>
+        </div>
+    `;
+
+    fetch('<?= site_url('schooladmin/getNotifications') ?>')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayNotifications(data.notifications);
+                updateNotificationCount(data.count);
+            } else {
+                notificationsList.innerHTML = `
+                    <div class="p-4 text-center text-red-500">
+                        <i class="fas fa-exclamation-triangle text-xl mb-2"></i>
+                        <p class="text-sm">Error loading notifications</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading notifications:', error);
+            notificationsList.innerHTML = `
+                <div class="p-4 text-center text-red-500">
+                    <i class="fas fa-exclamation-triangle text-xl mb-2"></i>
+                    <p class="text-sm">Failed to load notifications</p>
+                </div>
+            `;
+        });
+}
+
+// Display notifications in the dropdown
+function displayNotifications(notifications) {
+    const notificationsList = document.getElementById('notifications-list');
+
+    if (notifications.length === 0) {
+        notificationsList.innerHTML = `
+            <div class="p-8 text-center">
+                <i class="fas fa-bell-slash text-gray-300 text-3xl mb-3"></i>
+                <p class="text-gray-500 text-sm">No new notifications</p>
+                <p class="text-gray-400 text-xs">You're all caught up!</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '';
+    notifications.forEach(notification => {
+        const timeAgo = getTimeAgo(notification.time);
+        const colorClass = getNotificationColorClass(notification.color);
+
+        html += `
+            <div class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onclick="handleNotificationClick('${notification.section}', '${notification.id}')">
+                <div class="flex items-start space-x-3">
+                    <div class="w-2 h-2 ${colorClass} rounded-full mt-2"></div>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-800 font-medium">${notification.title}</p>
+                        <p class="text-xs text-gray-500 mt-1">${notification.message}</p>
+                        <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                    </div>
+                    <i class="${notification.icon} text-${notification.color}-500 text-sm"></i>
+                </div>
+            </div>
+        `;
+    });
+
+    notificationsList.innerHTML = html;
+}
+
+// Get notification color class
+function getNotificationColorClass(color) {
+    const colorMap = {
+        'blue': 'bg-blue-500',
+        'green': 'bg-green-500',
+        'yellow': 'bg-yellow-500',
+        'red': 'bg-red-500',
+        'orange': 'bg-orange-500',
+        'purple': 'bg-purple-500'
+    };
+    return colorMap[color] || 'bg-gray-500';
+}
+
+// Handle notification click
+function handleNotificationClick(section, notificationId) {
+    // Close the dropdown
+    document.getElementById('notifications-dropdown').classList.add('hidden');
+
+    // Navigate to the appropriate section
+    if (section === 'questions') {
+        showSection('questions');
+    } else if (section === 'staff') {
+        showSection('staff');
+    }
+
+    // You can add more specific actions based on notification type
+    console.log('Clicked notification:', notificationId);
+}
+
+// Update notification count in the badge
+function updateNotificationCount(count) {
+    const badge = document.getElementById('notification-count');
+    if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+}
+
+// Get time ago string
+function getTimeAgo(dateString) {
+    try {
+        // Handle different date formats
+        let date;
+
+        // If it's already an ISO string with timezone, use it directly
+        if (dateString.includes('T') && (dateString.includes('+') || dateString.includes('Z'))) {
+            date = new Date(dateString);
+        } else {
+            // Assume it's server local time and treat it as UTC to avoid timezone issues
+            // This is a common approach when server and client are in different timezones
+            date = new Date(dateString + ' UTC');
+        }
+
+        const now = new Date();
+
+        // Debug: Log the dates to see what's happening
+        console.log('Current time:', now.toISOString());
+        console.log('Notification time:', date.toISOString());
+        console.log('Date string received:', dateString);
+
+        // Calculate difference in milliseconds, then convert to seconds
+        const diffInMs = now.getTime() - date.getTime();
+        const diffInSeconds = Math.floor(diffInMs / 1000);
+
+        console.log('Time difference in seconds:', diffInSeconds);
+
+        // Handle negative differences (future dates) - could be timezone issue
+        if (diffInSeconds < 0) {
+            console.warn('Negative time difference detected, using absolute value');
+            const absDiff = Math.abs(diffInSeconds);
+            if (absDiff < 60) return 'just now';
+            if (absDiff < 3600) {
+                const minutes = Math.floor(absDiff / 60);
+                return minutes + ' min ago';
+            }
+        }
+
+        if (diffInSeconds < 60) return 'just now';
+        if (diffInSeconds < 3600) {
+            const minutes = Math.floor(diffInSeconds / 60);
+            return minutes + ' min ago';
+        }
+        if (diffInSeconds < 86400) {
+            const hours = Math.floor(diffInSeconds / 3600);
+            return hours + ' hour' + (hours > 1 ? 's' : '') + ' ago';
+        }
+        if (diffInSeconds < 2592000) {
+            const days = Math.floor(diffInSeconds / 86400);
+            return days + ' day' + (days > 1 ? 's' : '') + ' ago';
+        }
+        if (diffInSeconds < 31536000) {
+            const months = Math.floor(diffInSeconds / 2592000);
+            return months + ' month' + (months > 1 ? 's' : '') + ' ago';
+        }
+        const years = Math.floor(diffInSeconds / 31536000);
+        return years + ' year' + (years > 1 ? 's' : '') + ' ago';
+
+    } catch (error) {
+        console.error('Error parsing date:', dateString, error);
+        return 'recently';
+    }
+}
+
+// Initialize notifications system
+function initializeNotifications() {
+    // Load initial notification count
+    loadNotificationCount();
+
+    // Refresh notification count every 2 minutes
+    setInterval(loadNotificationCount, 120000);
+
+    // Auto-refresh notifications if dropdown is open every 30 seconds
+    setInterval(() => {
+        const dropdown = document.getElementById('notifications-dropdown');
+        if (!dropdown.classList.contains('hidden')) {
+            loadNotifications();
+        }
+    }, 30000);
+}
+
+// Load notification count only
+function loadNotificationCount() {
+    fetch('<?= site_url('schooladmin/getNotificationCount') ?>')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateNotificationCount(data.count);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading notification count:', error);
+        });
 }
 
 // Toggle user menu
@@ -2300,6 +2492,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Refresh pending count every 30 seconds
     setInterval(loadPendingCount, 30000);
+
+    // Initialize notifications
+    initializeNotifications();
 });
 
 // Load users function

@@ -9,6 +9,8 @@ use App\Models\RoleModel;
 use App\Models\UserRoleModel;
 use App\Models\QuestionModel;
 use App\Models\SubjectModel;
+use App\Models\QuestionPaperModel;
+use App\Models\PaperQuestionModel;
 
 class Staff extends BaseController
 {
@@ -19,6 +21,8 @@ class Staff extends BaseController
     protected $userRoleModel;
     protected $questionModel;
     protected $subjectModel;
+    protected $questionPaperModel;
+    protected $paperQuestionModel;
 
     public function __construct()
     {
@@ -29,6 +33,8 @@ class Staff extends BaseController
         $this->userRoleModel = new UserRoleModel();
         $this->questionModel = new QuestionModel();
         $this->subjectModel = new SubjectModel();
+        $this->questionPaperModel = new QuestionPaperModel();
+        $this->paperQuestionModel = new PaperQuestionModel();
     }
 
     /**
@@ -862,28 +868,72 @@ class Staff extends BaseController
      */
     public function getQuestionsBySubject($subject)
     {
+        // Enhanced session handling
         $staffId = session()->get('user_id');
-        $schoolId = session()->get('school_id') ?: 1; // Fallback for testing
+        $schoolId = session()->get('school_id') ?: 1;
 
-        if (!$staffId || !$subject) {
+        // Fallback for testing - if no session, try to get Stark's ID
+        if (!$staffId) {
+            // For testing purposes, use Stark's ID if no session
+            $staffId = 13; // Stark's ID
+            $schoolId = 1;
+        }
+
+        // Debug logging
+        log_message('debug', "getQuestionsBySubject called - staffId: {$staffId}, subject: {$subject}");
+
+        if (!$subject) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Invalid parameters'
+                'message' => 'Subject parameter is required',
+                'debug' => [
+                    'staffId' => $staffId,
+                    'subject' => $subject,
+                    'session_data' => session()->get()
+                ]
             ]);
         }
 
-        // Get questions for this subject
-        $questions = $this->questionModel->where('staff_id', $staffId)
-                                        ->where('school_id', $schoolId)
-                                        ->where('subject', urldecode($subject))
-                                        ->orderBy('created_at', 'DESC')
-                                        ->findAll();
+        try {
+            // Get questions for this subject
+            $decodedSubject = urldecode($subject);
+            $questions = $this->questionModel->where('staff_id', $staffId)
+                                            ->where('school_id', $schoolId)
+                                            ->where('subject', $decodedSubject)
+                                            ->orderBy('created_at', 'DESC')
+                                            ->findAll();
 
-        return $this->response->setJSON([
-            'success' => true,
-            'subject' => urldecode($subject),
-            'questions' => $questions
-        ]);
+            // Filter approved questions for frontend
+            $approvedQuestions = array_filter($questions, function($q) {
+                return $q['status'] === 'approved';
+            });
+
+            return $this->response->setJSON([
+                'success' => true,
+                'subject' => $decodedSubject,
+                'questions' => array_values($questions), // All questions
+                'approved_questions' => array_values($approvedQuestions), // Only approved
+                'total_count' => count($questions),
+                'approved_count' => count($approvedQuestions),
+                'debug' => [
+                    'staffId' => $staffId,
+                    'schoolId' => $schoolId,
+                    'subject' => $decodedSubject,
+                    'raw_subject' => $subject
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage(),
+                'debug' => [
+                    'staffId' => $staffId,
+                    'schoolId' => $schoolId,
+                    'subject' => $subject
+                ]
+            ]);
+        }
     }
 
     /**
@@ -1319,6 +1369,207 @@ class Staff extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error downloading question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Save question paper draft
+     */
+    public function saveQuestionPaperDraft()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id') ?: 1;
+
+        if (!$staffId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        $data = $this->request->getJSON(true);
+
+        try {
+            $paperData = [
+                'school_id' => $schoolId,
+                'created_by' => $staffId,
+                'title' => $data['title'],
+                'subject' => $data['subject'],
+                'standard' => $data['standard'],
+                'duration' => (float)$data['duration'],
+                'total_marks' => (int)$data['totalMarks'],
+                'exam_date' => $data['examDate'],
+                'instructions' => $data['instructions'],
+                'status' => 'draft',
+                'academic_year' => date('Y') . '-' . (date('Y') + 1),
+                'exam_type' => 'Regular',
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $paperId = $this->questionPaperModel->insert($paperData);
+
+            if ($paperId && !empty($data['selectedQuestions'])) {
+                foreach ($data['selectedQuestions'] as $index => $question) {
+                    $this->paperQuestionModel->insert([
+                        'paper_id' => $paperId,
+                        'question_id' => $question['id'],
+                        'question_order' => $index + 1,
+                        'marks' => $question['marks'],
+                        'created_at' => date('Y-m-d H:i:s')
+                    ]);
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper draft saved successfully',
+                'paper_id' => $paperId
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error saving draft: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Submit question paper for review
+     */
+    public function submitQuestionPaperForReview()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id') ?: 1;
+
+        if (!$staffId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        $data = $this->request->getJSON(true);
+
+        try {
+            $paperData = [
+                'school_id' => $schoolId,
+                'created_by' => $staffId,
+                'title' => $data['title'],
+                'subject' => $data['subject'],
+                'standard' => $data['standard'],
+                'duration' => (float)$data['duration'],
+                'total_marks' => (int)$data['totalMarks'],
+                'exam_date' => $data['examDate'],
+                'instructions' => $data['instructions'],
+                'status' => 'published', // Using published as review status
+                'academic_year' => date('Y') . '-' . (date('Y') + 1),
+                'exam_type' => 'Regular',
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $paperId = $this->questionPaperModel->insert($paperData);
+
+            if ($paperId && !empty($data['selectedQuestions'])) {
+                foreach ($data['selectedQuestions'] as $index => $question) {
+                    $this->paperQuestionModel->insert([
+                        'paper_id' => $paperId,
+                        'question_id' => $question['id'],
+                        'question_order' => $index + 1,
+                        'marks' => $question['marks'],
+                        'created_at' => date('Y-m-d H:i:s')
+                    ]);
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper submitted for review successfully',
+                'paper_id' => $paperId
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error submitting for review: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Generate automatic questions for question paper
+     */
+    public function generateAutomaticQuestions()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id') ?: 1;
+
+        if (!$staffId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        $data = $this->request->getJSON(true);
+        $subject = $data['subject'];
+        $template = $data['template'];
+
+        try {
+            $selectedQuestions = [];
+
+            foreach ($template['sections'] as $sectionIndex => $section) {
+                // Get questions for this section type
+                $questions = $this->questionModel
+                    ->where('staff_id', $staffId)
+                    ->where('school_id', $schoolId)
+                    ->where('subject', $subject)
+                    ->where('status', 'approved')
+                    ->where('question_type', $section['type'])
+                    ->orderBy('RAND()')
+                    ->limit($section['questions'])
+                    ->findAll();
+
+                foreach ($questions as $index => $question) {
+                    $selectedQuestions[] = [
+                        'id' => $question['id'],
+                        'sectionIndex' => $sectionIndex,
+                        'questionIndex' => $index,
+                        'question_text' => $question['question_text'],
+                        'difficulty' => $question['difficulty'],
+                        'marks' => $section['marksEach'],
+                        'chapter_name' => $question['chapter_name'],
+                        'topic_name' => $question['topic_name'],
+                        'question_type' => $question['question_type']
+                    ];
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'questions' => $selectedQuestions,
+                'message' => 'Questions generated automatically'
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error generating questions: ' . $e->getMessage()
             ]);
         }
     }

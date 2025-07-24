@@ -21,6 +21,10 @@
         .nav-item.active { background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%); border-right: 4px solid #6366f1; }
         .section { display: none; }
         .section.active { display: block; }
+        .template-card { transition: all 0.3s ease; }
+        .template-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .template-card:hover .template-icon { transform: scale(1.1); }
+        .template-icon { transition: transform 0.3s ease; }
         .modal-backdrop { backdrop-filter: blur(4px); }
         .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -80,7 +84,7 @@
                     <span id="pending-count" class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full notification-badge hidden">0</span>
                 </a>
 
-                <a href="<?= site_url('schooladmin/question-papers') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-papers', this)">
                     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-file-alt text-blue-600 text-sm"></i>
                     </div>
@@ -793,19 +797,19 @@
                     </div>
                     <div>
                         <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                        <input type="email" id="email" name="email" required 
+                        <input type="email" id="email" name="email" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="john@example.com">
                     </div>
                     <div>
                         <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                        <input type="password" id="password" name="password" required 
+                        <input type="password" id="password" name="password" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="••••••••">
                     </div>
                     <div>
                         <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                        <input type="password" id="confirmPassword" name="confirmPassword" required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                placeholder="••••••••">
                     </div>
@@ -835,11 +839,11 @@
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end space-x-3">
-                    <button type="button" onclick="hideUserModal()" 
+                    <button type="button" onclick="hideUserModal()"
                             class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                         Cancel
                     </button>
-                    <button type="submit" 
+                    <button type="submit"
                             class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                         Add User
                     </button>
@@ -1520,6 +1524,204 @@
                 </div>
             </div>
 
+            <!-- Question Papers Section -->
+            <div id="question-papers-section" class="section hidden animate-fade-in">
+                <!-- Question Papers Header -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">Question Papers Management</h3>
+                                <p class="text-sm text-gray-600 mt-1">Create professional question papers for <?= isset($school_name) ? esc($school_name) : 'your school' ?></p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Create New Paper
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Papers</p>
+                                <p class="text-3xl font-bold text-gray-800">12</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-file-alt text-2xl text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Published</p>
+                                <p class="text-3xl font-bold text-gray-800">8</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-check-circle text-2xl text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Draft</p>
+                                <p class="text-3xl font-bold text-gray-800">3</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-full">
+                                <i class="fas fa-edit text-2xl text-yellow-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Templates</p>
+                                <p class="text-3xl font-bold text-gray-800">5</p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-full">
+                                <i class="fas fa-layer-group text-2xl text-purple-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Paper Templates -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800">Question Paper Templates</h3>
+                        <p class="text-sm text-gray-600 mt-1">Choose from pre-designed templates to create question papers quickly</p>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <!-- Tamil Nadu SSLC Template -->
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 hover:bg-indigo-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-sslc')">
+                                <div class="text-center">
+                                    <div class="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
+                                        <i class="fas fa-graduation-cap text-indigo-600 text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu SSLC</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Official TN Board Class 10 format with subject-specific marking schemes</p>
+                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                        <span><i class="fas fa-clock mr-1"></i>2.5 Hours</span>
+                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                                    </div>
+                                    <button class="mt-4 w-full bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                                        Use SSLC Template
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tamil Nadu HSC 1 Template -->
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-green-400 hover:bg-green-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc1')">
+                                <div class="text-center">
+                                    <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
+                                        <i class="fas fa-university text-green-600 text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 1</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Plus One (Standard 11) format with group-specific and common subjects</p>
+                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
+                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                                        <span><i class="fas fa-graduation-cap mr-1"></i>Std 11</span>
+                                    </div>
+                                    <button class="mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                        Use HSC 1 Template
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tamil Nadu HSC 2 Template -->
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-emerald-400 hover:bg-emerald-50 transition-all cursor-pointer template-card" onclick="selectTemplate('tn-hsc2')">
+                                <div class="text-center">
+                                    <div class="w-16 h-16 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
+                                        <i class="fas fa-university text-emerald-600 text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Tamil Nadu HSC 2</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Plus Two (Standard 12) format with group-specific and common subjects</p>
+                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                        <span><i class="fas fa-clock mr-1"></i>3 Hours</span>
+                                        <span><i class="fas fa-star mr-1"></i>100 Marks</span>
+                                        <span><i class="fas fa-graduation-cap mr-1"></i>Std 12</span>
+                                    </div>
+                                    <button class="mt-4 w-full bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors">
+                                        Use HSC 2 Template
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Custom Template -->
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-purple-400 hover:bg-purple-50 transition-all template-card">
+                                <div class="text-center">
+                                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4 template-icon">
+                                        <i class="fas fa-cog text-purple-600 text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Custom Template</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Create your own template with custom sections, timing, and marking scheme</p>
+                                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-4">
+                                        <span><i class="fas fa-cog mr-1"></i>Customizable</span>
+                                        <span><i class="fas fa-palette mr-1"></i>Flexible</span>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <button onclick="selectTemplate('custom')" class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
+                                            <i class="fas fa-plus mr-2"></i>Create New
+                                        </button>
+                                        <button onclick="showSavedCustomTemplates()" class="w-full bg-purple-100 text-purple-700 py-2 px-4 rounded-lg hover:bg-purple-200 transition-colors">
+                                            <i class="fas fa-folder-open mr-2"></i>Saved Templates
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Question Papers -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">Recent Question Papers</h3>
+                                <p class="text-sm text-gray-600 mt-1">View and manage your created question papers</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>All Papers</option>
+                                    <option>Published</option>
+                                    <option>Draft</option>
+                                    <option>Archived</option>
+                                </select>
+                                <button class="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                    <i class="fas fa-filter mr-1"></i>Filter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-file-alt text-2xl text-gray-400"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Question Papers Yet</h3>
+                            <p class="text-gray-500 mb-6">Start by selecting a template above to create your first question paper.</p>
+                            <button onclick="selectTemplate('custom')" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Create First Paper
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -1614,6 +1816,199 @@
 
 
 
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                    <i class="fas fa-check text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="successTitle">Success!</h3>
+                <p class="text-sm text-gray-500 mb-6" id="successMessage">Operation completed successfully.</p>
+                <button onclick="hideSuccessModal()" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                    <i class="fas fa-times text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="errorTitle">Error!</h3>
+                <p class="text-sm text-gray-500 mb-6" id="errorMessage">An error occurred.</p>
+                <button onclick="hideErrorModal()" class="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 mb-4">
+                    <i class="fas fa-question text-yellow-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="confirmTitle">Confirm Action</h3>
+                <p class="text-sm text-gray-500 mb-6" id="confirmMessage">Are you sure you want to proceed?</p>
+                <div class="flex space-x-3">
+                    <button onclick="hideConfirmModal()" class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmOkBtn" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Modal for Feedback -->
+    <div id="inputModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                        <i class="fas fa-edit text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2 text-center" id="inputTitle">Input Required</h3>
+                <p class="text-sm text-gray-500 mb-4 text-center" id="inputMessage">Please provide your input:</p>
+                <textarea id="inputTextarea" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" rows="4" placeholder="Enter your feedback here..."></textarea>
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="hideInputModal()" class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="inputOkBtn" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Selection Modal -->
+    <div id="subjectSelectionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800" id="subjectModalTitle">Select Subject</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideSubjectSelectionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="subjectsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Subjects will be populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automatic/Manual Selection Modal -->
+    <div id="creationModeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800" id="modeModalTitle">Choose Creation Mode</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideCreationModeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <p class="text-sm text-gray-600 mb-6" id="modeModalSubtitle">How would you like to create your question paper?</p>
+
+                <div class="space-y-4">
+                    <!-- Automatic Mode -->
+                    <div class="border-2 border-gray-300 rounded-lg p-4 hover:border-indigo-400 hover:bg-indigo-50 transition-all cursor-pointer" onclick="selectCreationMode('automatic')">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-magic text-green-600 text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">Automatic</h4>
+                                <p class="text-sm text-gray-600">AI will automatically select questions based on difficulty and topics</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Mode -->
+                    <div class="border-2 border-gray-300 rounded-lg p-4 hover:border-blue-400 hover:bg-blue-50 transition-all cursor-pointer" onclick="selectCreationMode('manual')">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-hand-pointer text-blue-600 text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">Manual</h4>
+                                <p class="text-sm text-gray-600">Manually select questions from the question bank</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Paper Creation Modal -->
+    <div id="questionPaperModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[95vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800" id="paperModalTitle">Create Question Paper</h3>
+                    <p class="text-sm text-gray-600" id="paperModalSubtitle">Subject: Mathematics | Template: SSLC</p>
+                </div>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideQuestionPaperModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Paper Header Information -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title</label>
+                            <input type="text" id="paperTitle" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Mathematics - Annual Exam 2024">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
+                            <input type="text" id="academicYear" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., 2024-2025">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                            <input type="text" id="paperDuration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                            <input type="text" id="paperTotalMarks" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paper Sections -->
+                <div id="paperSections">
+                    <!-- Sections will be populated dynamically -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+                    <button onclick="hideQuestionPaperModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button onclick="previewQuestionPaper()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 opacity-50 cursor-not-allowed" disabled>
+                        <i class="fas fa-eye mr-2"></i>Preview
+                    </button>
+                    <button onclick="saveQuestionPaper()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 opacity-50 cursor-not-allowed" disabled>
+                        <i class="fas fa-save mr-2"></i>Save Paper
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- User Details Modal -->
     <div id="userDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
@@ -1769,15 +2164,15 @@ function showSection(sectionName, targetElement = null) {
 
 // Load pending count for navigation badge
 function loadPendingCount() {
-    fetch('<?= site_url('schooladmin/getQuestionsForReview') ?>?status=pending', {
+    fetch('<?= site_url('schooladmin/getQuestionsForReview') ?>?status=all', {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
     .then(response => response.json())
     .then(data => {
-        if (data.success) {
-            const count = data.questions.length;
+        if (data.success && data.stats) {
+            const count = data.stats.pending || 0;
             const badge = document.getElementById('pending-count');
             if (count > 0) {
                 badge.textContent = count;
@@ -1902,6 +2297,87 @@ function showUserModal() {
 
 function hideUserModal() {
     document.getElementById('userModal').classList.add('hidden');
+}
+
+// Custom Modal functions
+function showSuccessModal(title, message) {
+    document.getElementById('successTitle').textContent = title;
+    document.getElementById('successMessage').textContent = message;
+    document.getElementById('successModal').classList.remove('hidden');
+}
+
+function hideSuccessModal() {
+    document.getElementById('successModal').classList.add('hidden');
+}
+
+function showErrorModal(title, message) {
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorModal').classList.remove('hidden');
+}
+
+function hideErrorModal() {
+    document.getElementById('errorModal').classList.add('hidden');
+}
+
+function showConfirmModal(title, message, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmModal').classList.remove('hidden');
+
+    // Set up the OK button callback
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.onclick = function() {
+        hideConfirmModal();
+        if (callback) callback();
+    };
+}
+
+function hideConfirmModal() {
+    document.getElementById('confirmModal').classList.add('hidden');
+}
+
+function showInputModal(title, message, placeholder, callback) {
+    document.getElementById('inputTitle').textContent = title;
+    document.getElementById('inputMessage').textContent = message;
+    document.getElementById('inputTextarea').placeholder = placeholder || 'Enter your input here...';
+    document.getElementById('inputTextarea').value = '';
+    document.getElementById('inputModal').classList.remove('hidden');
+
+    // Focus on textarea
+    setTimeout(() => {
+        document.getElementById('inputTextarea').focus();
+    }, 100);
+
+    // Set up the OK button callback
+    const okBtn = document.getElementById('inputOkBtn');
+    const submitFunction = function() {
+        const value = document.getElementById('inputTextarea').value;
+        if (value.trim()) {
+            hideInputModal();
+            if (callback) callback(value);
+        } else {
+            showErrorModal('Validation Error', 'Please provide your input before proceeding.');
+        }
+    };
+
+    okBtn.onclick = submitFunction;
+
+    // Add keyboard support
+    const textarea = document.getElementById('inputTextarea');
+    textarea.onkeydown = function(e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            e.preventDefault();
+            submitFunction();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            hideInputModal();
+        }
+    };
+}
+
+function hideInputModal() {
+    document.getElementById('inputModal').classList.add('hidden');
 }
 
 // Make responsive sidebar work on mobile
@@ -2209,6 +2685,7 @@ function showSection(sectionName, targetElement = null) {
     const titles = {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
+        'question-papers': 'Question Papers',
         'staff': 'Staff Management',
         'subscription': 'Subscription Management',
         'settings': 'Settings'
@@ -2217,6 +2694,7 @@ function showSection(sectionName, targetElement = null) {
     const subtitles = {
         'dashboard': 'Welcome back, manage your school efficiently',
         'questions': 'Review and approve questions submitted by staff',
+        'question-papers': 'Create and manage question papers',
         'staff': 'Manage teaching staff and their assignments',
         'subscription': 'Manage your subscription plan and billing',
         'settings': 'Configure your school preferences and system settings'
@@ -2594,35 +3072,35 @@ function viewUser(userId) {
                 showUserDetailsModal();
             } else {
                 console.error('API Error:', data.message); // Debug log
-                alert('Failed to load user details: ' + (data.message || 'Unknown error'));
+                showErrorModal('Error', 'Failed to load user details: ' + (data.message || 'Unknown error'));
             }
         })
         .catch(error => {
             console.error('Fetch Error:', error);
-            alert('Error loading user details: ' + error.message);
+            showErrorModal('Error', 'Error loading user details: ' + error.message);
         });
 }
 
 // Delete user
 function deleteUser(userId) {
-    if (confirm('Are you sure you want to delete this user?')) {
+    showConfirmModal('Confirm Deletion', 'Are you sure you want to delete this user?', function() {
         fetch(`<?= base_url('schooladmin/deleteUser') ?>/${userId}`, {
             method: 'POST'
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('User deleted successfully');
+                showSuccessModal('Success!', 'User deleted successfully');
                 loadUsers(); // Refresh the list
             } else {
-                alert(data.message || 'Failed to delete user');
+                showErrorModal('Error', data.message || 'Failed to delete user');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error deleting user');
+            showErrorModal('Error', 'Error deleting user');
         });
-    }
+    });
 }
 
 // Function to handle form submission
@@ -2635,7 +3113,7 @@ function submitUserForm(event) {
 
     // Simple validation - check if passwords match
     if (formData.get('password') !== formData.get('confirmPassword')) {
-        alert('Passwords do not match!');
+        showErrorModal('Validation Error', 'Passwords do not match!');
         return;
     }
 
@@ -2663,7 +3141,7 @@ function submitUserForm(event) {
             hideUserModal();
 
             // Show success message
-            alert('User added successfully!');
+            showSuccessModal('Success!', 'User added successfully!');
 
             // Refresh user list
             loadUsers();
@@ -2677,15 +3155,15 @@ function submitUserForm(event) {
                 for (let field in data.errors) {
                     errorMsg += `${field}: ${data.errors[field]}\n`;
                 }
-                alert(errorMsg);
+                showErrorModal('Validation Error', errorMsg);
             } else {
-                alert(data.message || 'Failed to add user');
+                showErrorModal('Error', data.message || 'Failed to add user');
             }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred while adding the user');
+        showErrorModal('Error', 'An error occurred while adding the user');
     });
 }
 
@@ -3128,12 +3606,12 @@ function showQuestionDetails(questionId) {
             // Show modal
             document.getElementById('questionModal').classList.remove('hidden');
         } else {
-            alert('Error loading question details: ' + data.message);
+            showErrorModal('Error', 'Error loading question details: ' + data.message);
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading question details');
+        showErrorModal('Error', 'Error loading question details');
     });
 }
 
@@ -3149,7 +3627,7 @@ function approveQuestion() {
 
     const feedback = document.getElementById('admin-feedback').value;
 
-    if (confirm('Are you sure you want to approve this question?')) {
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question?', function() {
         const formData = new FormData();
         formData.append('feedback', feedback);
 
@@ -3163,18 +3641,18 @@ function approveQuestion() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question approved successfully!');
+                showSuccessModal('Success!', 'Question approved successfully!');
                 hideQuestionModal();
                 loadQuestionsForReview(currentPage);
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error approving question');
+            showErrorModal('Error', 'Error approving question');
         });
-    }
+    });
 }
 
 // Reject question
@@ -3184,11 +3662,11 @@ function rejectQuestion() {
     const feedback = document.getElementById('admin-feedback').value;
 
     if (!feedback.trim()) {
-        alert('Please provide feedback for rejection');
+        showErrorModal('Validation Error', 'Please provide feedback for rejection');
         return;
     }
 
-    if (confirm('Are you sure you want to reject this question?')) {
+    showConfirmModal('Confirm Rejection', 'Are you sure you want to reject this question?', function() {
         const formData = new FormData();
         formData.append('feedback', feedback);
 
@@ -3202,23 +3680,23 @@ function rejectQuestion() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question rejected successfully!');
+                showSuccessModal('Success!', 'Question rejected successfully!');
                 hideQuestionModal();
                 loadQuestionsForReview(currentPage);
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error rejecting question');
+            showErrorModal('Error', 'Error rejecting question');
         });
-    }
+    });
 }
 
 // Quick approve (without modal)
 function quickApprove(questionId) {
-    if (confirm('Are you sure you want to approve this question?')) {
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question?', function() {
         const formData = new FormData();
         formData.append('feedback', '');
 
@@ -3232,53 +3710,53 @@ function quickApprove(questionId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question approved successfully!');
+                showSuccessModal('Success!', 'Question approved successfully!');
                 loadQuestionsForReview(currentPage);
+                loadPendingCount(); // Update navigation badge
             } else {
-                alert('Error: ' + data.message);
+                showErrorModal('Error', 'Error: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error approving question');
+            showErrorModal('Error', 'Error approving question');
         });
-    }
+    });
 }
 
 // Quick reject (with prompt for feedback)
 function quickReject(questionId) {
-    const feedback = prompt('Please provide feedback for rejection:');
+    showInputModal(
+        'Reject Question',
+        'Please provide feedback for rejection:',
+        'Enter your feedback here...',
+        function(feedback) {
+            const formData = new FormData();
+            formData.append('feedback', feedback);
 
-    if (feedback === null) return; // User cancelled
-
-    if (!feedback.trim()) {
-        alert('Feedback is required for rejection');
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append('feedback', feedback);
-
-    fetch(`<?= site_url('schooladmin/rejectQuestion') ?>/${questionId}`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
+            fetch(`<?= site_url('schooladmin/rejectQuestion') ?>/${questionId}`, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccessModal('Success!', 'Question rejected successfully!');
+                    loadQuestionsForReview(currentPage);
+                    loadPendingCount(); // Update navigation badge
+                } else {
+                    showErrorModal('Error', 'Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showErrorModal('Error', 'Error rejecting question');
+            });
         }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Question rejected successfully!');
-            loadQuestionsForReview(currentPage);
-        } else {
-            alert('Error: ' + data.message);
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Error rejecting question');
-    });
+    );
 }
 
 
@@ -3389,18 +3867,28 @@ function updateReviewStats(stats) {
     document.getElementById('approved-stats').textContent = stats.approved || 0;
     document.getElementById('rejected-stats').textContent = stats.rejected || 0;
     document.getElementById('total-stats').textContent = stats.total || 0;
+
+    // Update navigation badge
+    const pendingCount = stats.pending || 0;
+    const pendingBadge = document.getElementById('pending-count');
+    if (pendingCount > 0) {
+        pendingBadge.textContent = pendingCount;
+        pendingBadge.classList.remove('hidden');
+    } else {
+        pendingBadge.classList.add('hidden');
+    }
 }
 
 
 
 function bulkApprove() {
     console.log('Bulk approving questions...');
-    alert('Selected questions approved successfully!');
+    showSuccessModal('Success!', 'Selected questions approved successfully!');
 }
 
 function bulkReject() {
     console.log('Bulk rejecting questions...');
-    alert('Selected questions rejected successfully!');
+    showSuccessModal('Success!', 'Selected questions rejected successfully!');
 }
 
 function clearSelection() {
@@ -4008,6 +4496,1238 @@ function navigateToApprovalStats() {
             statsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }, 300);
+}
+
+// Question Papers Functions
+let currentTemplate = null;
+let currentSubject = null;
+let templateData = {};
+
+function selectTemplate(templateType) {
+    console.log('Selected template:', templateType);
+    currentTemplate = templateType;
+
+    // Define template data with complete subjects from original file
+    templateData = {
+        'tn-sslc': {
+            name: 'Tamil Nadu SSLC',
+            subjects: {
+                'mathematics': { name: 'Mathematics', duration: '2.5 Hours', totalMarks: 100, group: 'Core' },
+                'science': { name: 'Science', duration: '2.5 Hours', totalMarks: 100, group: 'Core' },
+                'socialScience': { name: 'Social Science', duration: '2.5 Hours', totalMarks: 100, group: 'Core' },
+                'tamil': { name: 'Tamil', duration: '2.5 Hours', totalMarks: 100, group: 'Language' },
+                'english': { name: 'English', duration: '2.5 Hours', totalMarks: 100, group: 'Language' }
+            }
+        },
+        'tn-hsc1': {
+            name: 'Tamil Nadu HSC 1 (Plus One)',
+            subjects: {
+                // Common/Compulsory Subjects
+                'tamil': { name: 'Tamil', duration: '3 Hours', totalMarks: 100, group: 'Common' },
+                'english': { name: 'English', duration: '3 Hours', totalMarks: 100, group: 'Common' },
+                // Science Stream
+                'mathematics': { name: 'Mathematics', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'physics': { name: 'Physics', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'chemistry': { name: 'Chemistry', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'biology': { name: 'Biology', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'statistics': { name: 'Statistics', duration: '3 Hours', totalMarks: 100, group: 'Science/Arts' },
+                'computerScience': { name: 'Computer Science', duration: '3 Hours', totalMarks: 100, group: 'Science/Commerce/Vocational' },
+                'biochemistry': { name: 'Biochemistry', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'botany': { name: 'Botany', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'zoology': { name: 'Zoology', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                // Commerce Stream
+                'accountancy': { name: 'Accountancy', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Vocational' },
+                'commerce': { name: 'Commerce', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Vocational' },
+                'economics': { name: 'Economics', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Arts' },
+                'businessMaths': { name: 'Business Mathematics', duration: '3 Hours', totalMarks: 100, group: 'Commerce' },
+                'communicativeEnglish': { name: 'Communicative English', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Arts' },
+                // Arts & Humanities
+                'history': { name: 'History', duration: '3 Hours', totalMarks: 100, group: 'Arts/Commerce' },
+                'geography': { name: 'Geography', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                'politicalScience': { name: 'Political Science', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                'advancedTamil': { name: 'Advanced Tamil', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                // Vocational
+                'homeScience': { name: 'Home Science', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'basicMechanicalEngineering': { name: 'Basic Mechanical Engineering', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'computerTechnology': { name: 'Computer Technology', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'nursing': { name: 'Nursing', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'textileAndDressDesigning': { name: 'Textile and Dress Designing', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'officeManagementAndSecretaryship': { name: 'Office Management and Secretaryship', duration: '3 Hours', totalMarks: 100, group: 'Vocational' }
+            }
+        },
+        'tn-hsc2': {
+            name: 'Tamil Nadu HSC 2 (Plus Two)',
+            subjects: {
+                // Common/Compulsory Subjects
+                'tamil': { name: 'Tamil', duration: '3 Hours', totalMarks: 100, group: 'Common' },
+                'english': { name: 'English', duration: '3 Hours', totalMarks: 100, group: 'Common' },
+                // Science Stream
+                'mathematics': { name: 'Mathematics', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'physics': { name: 'Physics', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'chemistry': { name: 'Chemistry', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'biology': { name: 'Biology', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'statistics': { name: 'Statistics', duration: '3 Hours', totalMarks: 100, group: 'Science/Arts' },
+                'computerScience': { name: 'Computer Science', duration: '3 Hours', totalMarks: 100, group: 'Science/Commerce/Vocational' },
+                'biochemistry': { name: 'Biochemistry', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'botany': { name: 'Botany', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                'zoology': { name: 'Zoology', duration: '3 Hours', totalMarks: 100, group: 'Science' },
+                // Commerce Stream
+                'accountancy': { name: 'Accountancy', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Vocational' },
+                'commerce': { name: 'Commerce', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Vocational' },
+                'economics': { name: 'Economics', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Arts' },
+                'businessMaths': { name: 'Business Mathematics', duration: '3 Hours', totalMarks: 100, group: 'Commerce' },
+                'communicativeEnglish': { name: 'Communicative English', duration: '3 Hours', totalMarks: 100, group: 'Commerce/Arts' },
+                // Arts & Humanities
+                'history': { name: 'History', duration: '3 Hours', totalMarks: 100, group: 'Arts/Commerce' },
+                'geography': { name: 'Geography', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                'politicalScience': { name: 'Political Science', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                'advancedTamil': { name: 'Advanced Tamil', duration: '3 Hours', totalMarks: 100, group: 'Arts' },
+                // Vocational
+                'homeScience': { name: 'Home Science', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'basicMechanicalEngineering': { name: 'Basic Mechanical Engineering', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'computerTechnology': { name: 'Computer Technology', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'nursing': { name: 'Nursing', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'textileAndDressDesigning': { name: 'Textile and Dress Designing', duration: '3 Hours', totalMarks: 100, group: 'Vocational' },
+                'officeManagementAndSecretaryship': { name: 'Office Management and Secretaryship', duration: '3 Hours', totalMarks: 100, group: 'Vocational' }
+            }
+        }
+    };
+
+    // Show subject selection based on template type
+    switch(templateType) {
+        case 'tn-sslc':
+        case 'tn-hsc1':
+        case 'tn-hsc2':
+            showSubjectSelection(templateType);
+            break;
+        case 'custom':
+            showNotification('Custom template selected! You can design your own format.', 'info');
+            break;
+        default:
+            showNotification('Please select a valid template.', 'error');
+    }
+}
+
+function showSubjectSelection(templateType) {
+    const template = templateData[templateType];
+    if (!template) return;
+
+    // Update modal title
+    document.getElementById('subjectModalTitle').textContent = `Select Subject - ${template.name}`;
+
+    // Populate subjects list grouped by category
+    const subjectsList = document.getElementById('subjectsList');
+    subjectsList.innerHTML = '';
+
+    // Group subjects by category
+    const groupedSubjects = {
+        'Common': [],
+        'Science': [],
+        'Commerce': [],
+        'Arts': [],
+        'Vocational': [],
+        'Other': []
+    };
+
+    Object.keys(template.subjects).forEach(subjectKey => {
+        const subject = template.subjects[subjectKey];
+        const group = subject.group || 'Other';
+
+        if (group === 'Common') {
+            groupedSubjects['Common'].push({ key: subjectKey, ...subject });
+        } else if (group.includes('Science')) {
+            groupedSubjects['Science'].push({ key: subjectKey, ...subject });
+        } else if (group.includes('Commerce')) {
+            groupedSubjects['Commerce'].push({ key: subjectKey, ...subject });
+        } else if (group.includes('Arts')) {
+            groupedSubjects['Arts'].push({ key: subjectKey, ...subject });
+        } else if (group.includes('Vocational')) {
+            groupedSubjects['Vocational'].push({ key: subjectKey, ...subject });
+        } else {
+            groupedSubjects['Other'].push({ key: subjectKey, ...subject });
+        }
+    });
+
+    // Create sections for each group
+    ['Common', 'Science', 'Commerce', 'Arts', 'Vocational', 'Other'].forEach(groupName => {
+        const subjects = groupedSubjects[groupName];
+        if (subjects.length === 0) return;
+
+        // Add group header
+        const groupHeader = document.createElement('div');
+        groupHeader.className = 'col-span-full mb-4';
+        groupHeader.innerHTML = `
+            <h4 class="text-lg font-semibold text-gray-800 mb-2 border-b border-gray-200 pb-2">
+                ${groupName === 'Common' ? '📚 Common Subjects (Compulsory)' :
+                  groupName === 'Science' ? '🔬 Science Stream' :
+                  groupName === 'Commerce' ? '💼 Commerce Stream' :
+                  groupName === 'Arts' ? '🎨 Arts & Humanities' :
+                  groupName === 'Vocational' ? '🛠️ Vocational Subjects' : '📖 Other Subjects'}
+            </h4>
+        `;
+        subjectsList.appendChild(groupHeader);
+
+        // Add subjects in this group
+        subjects.forEach(subject => {
+            const subjectCard = document.createElement('div');
+            const borderColor = groupName === 'Common' ? 'border-green-300 hover:border-green-400 hover:bg-green-50' :
+                               'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50';
+            const iconColor = groupName === 'Common' ? 'bg-green-100' : 'bg-indigo-100';
+            const iconTextColor = groupName === 'Common' ? 'text-green-600' : 'text-indigo-600';
+
+            subjectCard.className = `border-2 ${borderColor} rounded-lg p-4 transition-all cursor-pointer`;
+            subjectCard.onclick = () => selectSubject(subject.key, subject);
+
+            subjectCard.innerHTML = `
+                <div class="text-center">
+                    <div class="w-12 h-12 ${iconColor} rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-book ${iconTextColor} text-lg"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-800 mb-2">${subject.name}</h4>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        <div><i class="fas fa-clock mr-1"></i>${subject.duration}</div>
+                        <div><i class="fas fa-star mr-1"></i>${subject.totalMarks} Marks</div>
+                        ${groupName === 'Common' ? '<div class="text-xs text-green-600 font-medium mt-2">Compulsory Subject</div>' : ''}
+                    </div>
+                </div>
+            `;
+
+            subjectsList.appendChild(subjectCard);
+        });
+    });
+
+    // Show modal
+    document.getElementById('subjectSelectionModal').classList.remove('hidden');
+}
+
+function selectSubject(subjectKey, subject) {
+    currentSubject = { key: subjectKey, ...subject };
+    hideSubjectSelectionModal();
+    showCreationModeSelection();
+}
+
+function hideSubjectSelectionModal() {
+    document.getElementById('subjectSelectionModal').classList.add('hidden');
+}
+
+function showCreationModeSelection() {
+    if (!currentTemplate || !currentSubject) return;
+
+    const template = templateData[currentTemplate];
+
+    // Update modal title and subtitle
+    document.getElementById('modeModalTitle').textContent = 'Choose Creation Mode';
+    document.getElementById('modeModalSubtitle').textContent = `Subject: ${currentSubject.name} | Template: ${template.name}`;
+
+    // Show modal
+    document.getElementById('creationModeModal').classList.remove('hidden');
+}
+
+function hideCreationModeModal() {
+    document.getElementById('creationModeModal').classList.add('hidden');
+}
+
+let creationMode = null;
+
+function selectCreationMode(mode) {
+    creationMode = mode;
+    hideCreationModeModal();
+
+    if (mode === 'automatic') {
+        showNotification('Automatic mode selected! AI will select questions based on difficulty and topics.', 'success');
+        showQuestionPaperCreation();
+    } else if (mode === 'manual') {
+        showNotification('Manual mode selected! You can manually select questions from the question bank.', 'info');
+        showQuestionPaperCreation();
+    }
+}
+
+function showQuestionPaperCreation() {
+    if (!currentTemplate || !currentSubject) return;
+
+    const template = templateData[currentTemplate];
+
+    // Update modal title and subtitle
+    const modeText = creationMode === 'automatic' ? ' (Automatic)' : ' (Manual)';
+    document.getElementById('paperModalTitle').textContent = `Create Question Paper${modeText}`;
+    document.getElementById('paperModalSubtitle').textContent = `Subject: ${currentSubject.name} | Template: ${template.name} | Mode: ${creationMode ? creationMode.charAt(0).toUpperCase() + creationMode.slice(1) : 'Manual'}`;
+
+    // Set paper details
+    const currentYear = new Date().getFullYear();
+    document.getElementById('paperTitle').value = `${currentSubject.name} - Annual Exam ${currentYear}`;
+    document.getElementById('academicYear').value = `${currentYear}-${currentYear + 1}`;
+    document.getElementById('paperDuration').value = currentSubject.duration;
+    document.getElementById('paperTotalMarks').value = currentSubject.totalMarks;
+
+    // Generate paper sections based on template
+    generatePaperSections();
+
+    // Initialize marks calculation
+    setTimeout(() => {
+        updateMarksCalculation();
+    }, 100);
+
+    // Show modal
+    document.getElementById('questionPaperModal').classList.remove('hidden');
+}
+
+function generatePaperSections() {
+    const sectionsContainer = document.getElementById('paperSections');
+    sectionsContainer.innerHTML = '';
+
+    // Get sections from the original template data based on subject and template
+    let sections = getTemplateSections(currentTemplate, currentSubject.key);
+
+    if (!sections || sections.length === 0) {
+        // Fallback sections if template not found
+        sections = getDefaultSections(currentTemplate);
+    }
+
+    // Create section cards
+    sections.forEach((section, index) => {
+        const sectionCard = createSectionCard(section, index);
+        sectionsContainer.appendChild(sectionCard);
+    });
+}
+
+function getTemplateSections(templateType, subjectKey) {
+    // This would ideally fetch from the original template data
+    // For now, using the comprehensive section data from the original file
+
+    if (templateType === 'tn-sslc') {
+        if (subjectKey === 'mathematics') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 14, marksEach: 1, totalMarks: 14, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer I', questions: 10, marksEach: 2, totalMarks: 20, instruction: 'Answer any 10 questions' },
+                { name: 'Part III', type: 'Short Answer II', questions: 10, marksEach: 5, totalMarks: 50, instruction: 'Answer any 10 questions' },
+                { name: 'Part IV', type: 'Essay Type', questions: 4, marksEach: 8, totalMarks: 32, instruction: 'Answer all questions' }
+            ];
+        } else if (subjectKey === 'tamil' || subjectKey === 'english') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 10, marksEach: 2, totalMarks: 20, instruction: 'Answer any 10 questions' },
+                { name: 'Part III', type: 'Paragraph', questions: 8, marksEach: 5, totalMarks: 40, instruction: 'Answer any 8 questions' },
+                { name: 'Part IV', type: 'Essay/Creative', questions: 3, marksEach: 10, totalMarks: 30, instruction: 'Answer all questions' }
+            ];
+        } else {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 12, marksEach: 1, totalMarks: 12, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer I', questions: 12, marksEach: 2, totalMarks: 24, instruction: 'Answer any 7 questions' },
+                { name: 'Part III', type: 'Short Answer II', questions: 12, marksEach: 4, totalMarks: 48, instruction: 'Answer any 7 questions' },
+                { name: 'Part IV', type: 'Long Answer', questions: 4, marksEach: 7, totalMarks: 28, instruction: 'Answer all questions' }
+            ];
+        }
+    } else if (templateType === 'tn-hsc1') {
+        if (subjectKey === 'mathematics' || subjectKey === 'businessMaths') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 20, marksEach: 1, totalMarks: 20, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 7, marksEach: 2, totalMarks: 14, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part III', type: 'Short Answer', questions: 7, marksEach: 3, totalMarks: 21, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part IV', type: 'Long Answer', questions: 7, marksEach: 5, totalMarks: 35, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part V', type: 'Long Answer', questions: 2, marksEach: 10, totalMarks: 20, instruction: 'Answer any 2 questions out of 3' }
+            ];
+        } else if (subjectKey === 'communicativeEnglish' || subjectKey === 'advancedTamil' || subjectKey === 'tamil' || subjectKey === 'english') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 10, marksEach: 2, totalMarks: 20, instruction: 'Answer any 10 questions' },
+                { name: 'Part III', type: 'Paragraph', questions: 8, marksEach: 5, totalMarks: 40, instruction: 'Answer any 8 questions' },
+                { name: 'Part IV', type: 'Essay/Creative', questions: 3, marksEach: 10, totalMarks: 30, instruction: 'Answer all questions' }
+            ];
+        } else {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer I', questions: 9, marksEach: 2, totalMarks: 18, instruction: 'Answer any 9 questions out of 12' },
+                { name: 'Part III', type: 'Short Answer II', questions: 9, marksEach: 3, totalMarks: 27, instruction: 'Answer any 9 questions out of 12' },
+                { name: 'Part IV', type: 'Long Answer', questions: 5, marksEach: 5, totalMarks: 25, instruction: 'Answer any 5 questions out of 7' },
+                { name: 'Part V', type: 'Long Answer', questions: 3, marksEach: 7, totalMarks: 21, instruction: 'Answer any 3 questions out of 4' }
+            ];
+        }
+    } else if (templateType === 'tn-hsc2') {
+        if (subjectKey === 'mathematics') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 20, marksEach: 1, totalMarks: 20, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 7, marksEach: 2, totalMarks: 14, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part III', type: 'Short Answer', questions: 7, marksEach: 3, totalMarks: 21, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part IV', type: 'Long Answer', questions: 7, marksEach: 5, totalMarks: 35, instruction: 'Answer any 7 questions out of 10' },
+                { name: 'Part V', type: 'Essay Type', questions: 2, marksEach: 5, totalMarks: 10, instruction: 'Answer all questions' }
+            ];
+        } else if (subjectKey === 'tamil' || subjectKey === 'english' || subjectKey === 'communicativeEnglish' || subjectKey === 'advancedTamil') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 10, marksEach: 2, totalMarks: 20, instruction: 'Answer any 10 questions' },
+                { name: 'Part III', type: 'Paragraph', questions: 8, marksEach: 5, totalMarks: 40, instruction: 'Answer any 8 questions' },
+                { name: 'Part IV', type: 'Essay/Creative', questions: 3, marksEach: 10, totalMarks: 30, instruction: 'Answer all questions' }
+            ];
+        } else if (subjectKey === 'physics' || subjectKey === 'chemistry' || subjectKey === 'biology') {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer', questions: 6, marksEach: 2, totalMarks: 12, instruction: 'Answer any 6 questions out of 9' },
+                { name: 'Part III', type: 'Short Answer', questions: 6, marksEach: 3, totalMarks: 18, instruction: 'Answer any 6 questions out of 9' },
+                { name: 'Part IV', type: 'Long Answer', questions: 5, marksEach: 5, totalMarks: 25, instruction: 'Answer any 5 questions out of 7' },
+                { name: 'Part V', type: 'Essay Type', questions: 3, marksEach: 10, totalMarks: 30, instruction: 'Answer any 3 questions out of 4' }
+            ];
+        } else {
+            return [
+                { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+                { name: 'Part II', type: 'Short Answer I', questions: 9, marksEach: 2, totalMarks: 18, instruction: 'Answer any 9 questions out of 12' },
+                { name: 'Part III', type: 'Short Answer II', questions: 9, marksEach: 3, totalMarks: 27, instruction: 'Answer any 9 questions out of 12' },
+                { name: 'Part IV', type: 'Long Answer', questions: 5, marksEach: 5, totalMarks: 25, instruction: 'Answer any 5 questions out of 7' },
+                { name: 'Part V', type: 'Long Answer', questions: 3, marksEach: 7, totalMarks: 21, instruction: 'Answer any 3 questions out of 4' }
+            ];
+        }
+    }
+
+    return [];
+}
+
+function getDefaultSections(templateType) {
+    // Fallback sections
+    if (templateType === 'tn-sslc') {
+        return [
+            { name: 'Part I', type: 'Multiple Choice', questions: 12, marksEach: 1, totalMarks: 12, instruction: 'Choose the correct answer' },
+            { name: 'Part II', type: 'Short Answer I', questions: 12, marksEach: 2, totalMarks: 24, instruction: 'Answer any 7 questions' },
+            { name: 'Part III', type: 'Short Answer II', questions: 12, marksEach: 4, totalMarks: 48, instruction: 'Answer any 7 questions' },
+            { name: 'Part IV', type: 'Long Answer', questions: 4, marksEach: 7, totalMarks: 28, instruction: 'Answer all questions' }
+        ];
+    } else {
+        return [
+            { name: 'Part I', type: 'Multiple Choice', questions: 15, marksEach: 1, totalMarks: 15, instruction: 'Choose the correct answer' },
+            { name: 'Part II', type: 'Short Answer I', questions: 9, marksEach: 2, totalMarks: 18, instruction: 'Answer any 9 questions out of 12' },
+            { name: 'Part III', type: 'Short Answer II', questions: 9, marksEach: 3, totalMarks: 27, instruction: 'Answer any 9 questions out of 12' },
+            { name: 'Part IV', type: 'Long Answer', questions: 5, marksEach: 5, totalMarks: 25, instruction: 'Answer any 5 questions out of 7' },
+            { name: 'Part V', type: 'Long Answer', questions: 3, marksEach: 7, totalMarks: 21, instruction: 'Answer any 3 questions out of 4' }
+        ];
+    }
+}
+
+function createSectionCard(section, index) {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'bg-white border border-gray-200 rounded-lg p-6 mb-4';
+
+    sectionDiv.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
+            <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">${section.totalMarks} Marks</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Question Type</label>
+                <p class="text-sm text-gray-600">${section.type}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Questions</label>
+                <p class="text-sm text-gray-600">${section.questions} questions</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Marks Each</label>
+                <p class="text-sm text-gray-600">${section.marksEach} marks</p>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Instructions</label>
+            <p class="text-sm text-gray-600">${section.instruction}</p>
+        </div>
+
+        <div class="border-t border-gray-200 pt-4">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm font-medium text-gray-700">Questions for this section:</span>
+                    <div id="sectionCounter${index}" class="text-sm">
+                        <div class="flex items-center space-x-3 mb-1">
+                            <span class="text-blue-600 font-medium">Selected: <span id="selectedCount${index}">0</span>/${section.questions}</span>
+                            <span class="text-green-600 font-medium">Marks: <span id="selectedMarks${index}">0</span>/${section.totalMarks}</span>
+                            <span id="sectionStatus${index}" class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-500">
+                                <i class="fas fa-clock mr-1"></i>Pending
+                            </span>
+                        </div>
+                        <div class="text-xs text-gray-500" id="sectionRequirement${index}">
+                            ${getMinimumRequirement(section.instruction, section.questions)}
+                        </div>
+                    </div>
+                </div>
+                ${creationMode === 'automatic' ? `
+                    <div class="flex space-x-2">
+                        <button onclick="configureAutoSelection(${index})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
+                            <i class="fas fa-magic mr-2"></i>Auto Configure
+                        </button>
+                        <button onclick="addQuestionsToSection(${index})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm">
+                            <i class="fas fa-plus mr-2"></i>Manual Add
+                        </button>
+                    </div>
+                ` : `
+                    <button onclick="addQuestionsToSection(${index})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm">
+                        <i class="fas fa-plus mr-2"></i>Add Questions
+                    </button>
+                `}
+            </div>
+            <div id="section-${index}-questions" class="mt-3 space-y-2">
+                ${creationMode === 'automatic' ? `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <div class="flex items-center text-sm text-green-800">
+                            <i class="fas fa-magic mr-2"></i>
+                            <span>Automatic mode: Questions will be selected based on difficulty distribution and topic coverage.</span>
+                        </div>
+                        <div class="mt-2 text-xs text-green-600">
+                            Click "Auto Configure" to set difficulty preferences, or "Manual Add" to select specific questions.
+                        </div>
+                    </div>
+                ` : generateSampleQuestions(section, index)}
+            </div>
+        </div>
+    `;
+
+    return sectionDiv;
+}
+
+function getMinimumRequirement(instruction, totalQuestions) {
+    // Extract minimum requirement from instruction
+    const lowerInstruction = instruction.toLowerCase();
+
+    if (lowerInstruction.includes('answer all')) {
+        return `Minimum: ${totalQuestions} questions required`;
+    } else if (lowerInstruction.includes('any')) {
+        // Extract number from "Answer any X questions"
+        const match = lowerInstruction.match(/any\s+(\d+)/);
+        if (match) {
+            const required = parseInt(match[1]);
+            return `Minimum: ${required} questions required`;
+        }
+    }
+
+    // Default suggestion - at least 60% of available questions
+    const suggested = Math.ceil(totalQuestions * 0.6);
+    return `Suggested: At least ${suggested} questions`;
+}
+
+function addQuestionsToSection(sectionIndex) {
+    if (creationMode === 'automatic') {
+        showNotification(`Manual question selection for section ${sectionIndex + 1}. This will open the question bank to manually select specific questions.`, 'info');
+    } else {
+        showNotification(`Question selection for section ${sectionIndex + 1}. This will open the question bank to select questions.`, 'info');
+    }
+    // TODO: Implement question bank integration
+}
+
+function configureAutoSelection(sectionIndex) {
+    showNotification(`Auto-configuration for section ${sectionIndex + 1}. This will open difficulty and topic selection preferences.`, 'success');
+    // TODO: Implement automatic question selection configuration
+
+    // For now, simulate auto-selection
+    setTimeout(() => {
+        const questionsContainer = document.getElementById(`section-${sectionIndex}-questions`);
+        if (questionsContainer) {
+            questionsContainer.innerHTML = `
+                <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center text-sm text-green-800">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span>Auto-configured successfully!</span>
+                        </div>
+                        <button onclick="reconfigureSection(${sectionIndex})" class="text-xs text-green-600 hover:text-green-800">
+                            <i class="fas fa-cog mr-1"></i>Reconfigure
+                        </button>
+                    </div>
+                    <div class="text-xs text-green-600 space-y-1">
+                        <div>• Difficulty: 30% Easy, 50% Medium, 20% Hard</div>
+                        <div>• Topics: Balanced coverage across all chapters</div>
+                        <div>• Questions: Auto-selected from approved question bank</div>
+                    </div>
+                </div>
+            `;
+        }
+        showNotification('Questions auto-configured successfully!', 'success');
+    }, 1500);
+}
+
+function reconfigureSection(sectionIndex) {
+    showNotification(`Reconfiguring section ${sectionIndex + 1} preferences...`, 'info');
+    // TODO: Open configuration modal
+}
+
+function generateSampleQuestions(section, sectionIndex) {
+    // Sample questions organized by chapters for different subjects
+    const sampleQuestions = getSampleQuestionsBySubject(currentSubject.key, section.marksEach);
+
+    if (section.marksEach === 1) {
+        // Part I - Multiple Choice Questions by Chapter
+        return generateMCQQuestions(sampleQuestions, sectionIndex);
+    } else if (section.marksEach === 2) {
+        // Part II - Short Answer Questions by Chapter
+        return generateShortAnswerQuestions(sampleQuestions, sectionIndex);
+    } else if (section.marksEach >= 5) {
+        // Part III & IV - Long Answer Questions with combination options
+        return generateLongAnswerQuestions(sampleQuestions, sectionIndex, section);
+    } else {
+        return `<div class="text-sm text-gray-500 italic">No questions added yet. Click "Add Questions" to select questions from the question bank.</div>`;
+    }
+}
+
+function getSampleQuestionsBySubject(subjectKey, marksEach) {
+    // Sample questions for Mathematics
+    if (subjectKey === 'mathematics') {
+        if (marksEach === 1) {
+            return {
+                'Chapter 1: Sets and Functions': [
+                    'If A = {1, 2, 3} and B = {2, 3, 4}, then A ∩ B = ?',
+                    'The range of function f(x) = x² is?',
+                    'If f(x) = 2x + 1, then f(3) = ?'
+                ],
+                'Chapter 2: Algebra': [
+                    'The degree of polynomial 3x⁴ + 2x² + 1 is?',
+                    'If (x + 2)(x - 3) = 0, then x = ?',
+                    'The value of √16 is?'
+                ],
+                'Chapter 3: Coordinate Geometry': [
+                    'Distance between points (0,0) and (3,4) is?',
+                    'Slope of line passing through (1,2) and (3,6) is?',
+                    'Equation of x-axis is?'
+                ],
+                'Chapter 4: Trigonometry': [
+                    'sin²θ + cos²θ = ?',
+                    'tan 45° = ?',
+                    'sin 30° = ?'
+                ]
+            };
+        } else if (marksEach === 2) {
+            return {
+                'Chapter 1: Sets and Functions': [
+                    'Find the domain and range of f(x) = √(x-1)',
+                    'If A = {1,2,3,4} and B = {3,4,5,6}, find A ∪ B and A ∩ B',
+                    'Prove that (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ'
+                ],
+                'Chapter 2: Algebra': [
+                    'Solve the quadratic equation x² - 5x + 6 = 0',
+                    'Find the sum and product of roots of 2x² + 3x - 1 = 0',
+                    'Factorize x³ - 6x² + 11x - 6'
+                ],
+                'Chapter 3: Coordinate Geometry': [
+                    'Find the equation of line passing through (2,3) with slope 2',
+                    'Find the distance between parallel lines 3x + 4y = 5 and 3x + 4y = 15',
+                    'Find the area of triangle with vertices (1,1), (2,3), (4,2)'
+                ]
+            };
+        } else {
+            return {
+                'Chapter 1: Sets and Functions': [
+                    'Define function and explain different types of functions with examples (5 marks)',
+                    'Prove that composition of functions is associative (3 marks)',
+                    'Find inverse of function f(x) = (2x+1)/(x-3) (2 marks)'
+                ],
+                'Chapter 2: Algebra': [
+                    'Solve the system of equations using matrix method (5 marks)',
+                    'Find all roots of polynomial equation x⁴ - 10x² + 9 = 0 (3 marks)',
+                    'Prove the remainder theorem (2 marks)'
+                ],
+                'Chapter 3: Coordinate Geometry': [
+                    'Derive the equation of circle and find its general form (5 marks)',
+                    'Find the locus of point equidistant from two given points (3 marks)',
+                    'Find equation of tangent to circle at given point (2 marks)'
+                ]
+            };
+        }
+    } else if (subjectKey === 'physics') {
+        if (marksEach === 1) {
+            return {
+                'Chapter 1: Motion in a Straight Line': [
+                    'SI unit of acceleration is?',
+                    'Velocity-time graph for uniform motion is?',
+                    'First equation of motion is?'
+                ],
+                'Chapter 2: Laws of Motion': [
+                    'Newton\'s first law is also called?',
+                    'SI unit of force is?',
+                    'F = ma represents which law?'
+                ],
+                'Chapter 3: Work, Energy and Power': [
+                    'SI unit of work is?',
+                    'Kinetic energy depends on?',
+                    'Power is rate of doing?'
+                ]
+            };
+        } else if (marksEach === 2) {
+            return {
+                'Chapter 1: Motion in a Straight Line': [
+                    'Derive the relation v = u + at',
+                    'Define acceleration and give its SI unit',
+                    'What is the difference between speed and velocity?'
+                ],
+                'Chapter 2: Laws of Motion': [
+                    'State Newton\'s second law of motion',
+                    'Define momentum and impulse',
+                    'What is the principle of conservation of momentum?'
+                ]
+            };
+        }
+    } else if (subjectKey === 'tamil' || subjectKey === 'english') {
+        if (marksEach === 1) {
+            return {
+                'Chapter 1: Poetry': [
+                    'Who is the author of the poem "Bharathiyar Kavithaigal"?',
+                    'What is the main theme of the poem?',
+                    'Which literary device is used in the first line?'
+                ],
+                'Chapter 2: Prose': [
+                    'What is the moral of the story?',
+                    'Who is the protagonist of the story?',
+                    'In which period was this story written?'
+                ]
+            };
+        } else if (marksEach === 2) {
+            return {
+                'Chapter 1: Poetry': [
+                    'Explain the central theme of the poem with examples',
+                    'Identify and explain any two literary devices used',
+                    'What message does the poet convey through this poem?'
+                ],
+                'Chapter 2: Prose': [
+                    'Describe the character of the protagonist',
+                    'Explain the significance of the title',
+                    'What social issues are highlighted in this story?'
+                ]
+            };
+        }
+    }
+
+    // Default fallback
+    return {
+        'Chapter 1': ['Sample question 1', 'Sample question 2'],
+        'Chapter 2': ['Sample question 3', 'Sample question 4']
+    };
+}
+
+function hideQuestionPaperModal() {
+    document.getElementById('questionPaperModal').classList.add('hidden');
+}
+
+function previewQuestionPaper() {
+    const paperTitle = document.getElementById('paperTitle').value;
+    const academicYear = document.getElementById('academicYear').value;
+    const selectedQuestions = collectSelectedQuestions();
+
+    if (Object.keys(selectedQuestions).length === 0) {
+        showNotification('Please select some questions first.', 'error');
+        return;
+    }
+
+    // Create preview content
+    let previewContent = `
+        <div class="max-w-4xl mx-auto p-6 bg-white">
+            <div class="text-center mb-6 border-b pb-4">
+                <h1 class="text-2xl font-bold text-gray-800">${paperTitle}</h1>
+                <p class="text-gray-600">Academic Year: ${academicYear}</p>
+                <p class="text-gray-600">Duration: ${document.getElementById('paperDuration').value} | Total Marks: ${document.getElementById('paperTotalMarks').value}</p>
+            </div>
+
+            <div class="space-y-6">
+    `;
+
+    Object.keys(selectedQuestions).forEach((sectionIndex, idx) => {
+        const questions = selectedQuestions[sectionIndex];
+        if (questions.length > 0) {
+            previewContent += `
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Section ${parseInt(sectionIndex) + 1}</h3>
+                    <div class="space-y-3">
+            `;
+
+            questions.forEach((question, qIdx) => {
+                previewContent += `
+                    <div class="flex items-start space-x-3">
+                        <span class="font-medium text-gray-600">${qIdx + 1}.</span>
+                        <div class="flex-1">
+                            <span class="text-sm font-medium text-blue-600">[${question.marks} Mark${question.marks > 1 ? 's' : ''}]</span>
+                            <span class="ml-2">${question.text.replace(/\[\d+\s*Marks?\]/gi, '').trim()}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            previewContent += `
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    previewContent += `
+            </div>
+        </div>
+    `;
+
+    // Show preview in a modal popup instead of new window
+    showPreviewModal(previewContent);
+}
+
+function showPreviewModal(content) {
+    // Create modal overlay
+    const modalOverlay = document.createElement('div');
+    modalOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+    modalOverlay.style.zIndex = '9999';
+
+    // Create modal content
+    const modalContent = document.createElement('div');
+    modalContent.className = 'bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden';
+
+    // Create modal header
+    const modalHeader = document.createElement('div');
+    modalHeader.className = 'flex justify-between items-center p-4 border-b';
+    modalHeader.innerHTML = `
+        <h3 class="text-lg font-semibold">Question Paper Preview</h3>
+        <button onclick="closePreviewModal()" class="text-gray-500 hover:text-gray-700">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    `;
+
+    // Create modal body
+    const modalBody = document.createElement('div');
+    modalBody.className = 'p-4 overflow-y-auto max-h-[calc(90vh-120px)]';
+    modalBody.innerHTML = content;
+
+    // Assemble modal
+    modalContent.appendChild(modalHeader);
+    modalContent.appendChild(modalBody);
+    modalOverlay.appendChild(modalContent);
+
+    // Add to document
+    document.body.appendChild(modalOverlay);
+
+    // Store reference for closing
+    window.currentPreviewModal = modalOverlay;
+
+    // Close on overlay click
+    modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+            closePreviewModal();
+        }
+    });
+}
+
+function closePreviewModal() {
+    if (window.currentPreviewModal) {
+        document.body.removeChild(window.currentPreviewModal);
+        window.currentPreviewModal = null;
+    }
+}
+
+function saveQuestionPaper() {
+    const paperTitle = document.getElementById('paperTitle').value;
+    const academicYear = document.getElementById('academicYear').value;
+
+    if (!paperTitle.trim()) {
+        showNotification('Please enter a paper title.', 'error');
+        return;
+    }
+
+    if (!academicYear.trim()) {
+        showNotification('Please enter the academic year.', 'error');
+        return;
+    }
+
+    // Collect selected questions from all sections
+    const selectedQuestions = collectSelectedQuestions();
+
+    const paperData = {
+        title: paperTitle,
+        academicYear: academicYear,
+        subject: currentSubject.name,
+        template: currentTemplate,
+        duration: document.getElementById('paperDuration').value,
+        totalMarks: document.getElementById('paperTotalMarks').value,
+        questions: selectedQuestions,
+        createdAt: new Date().toISOString()
+    };
+
+    console.log('Paper data to save:', paperData);
+    showNotification(`Question paper "${paperTitle}" for ${academicYear} saved successfully!`, 'success');
+    hideQuestionPaperModal();
+}
+
+function collectSelectedQuestions() {
+    const selectedQuestions = {};
+    const checkboxes = document.querySelectorAll('#questionPaperModal input[type="checkbox"]:checked');
+
+    checkboxes.forEach(checkbox => {
+        const questionText = checkbox.nextElementSibling.textContent;
+        const sectionIndex = checkbox.id.split('_')[1];
+
+        if (!selectedQuestions[sectionIndex]) {
+            selectedQuestions[sectionIndex] = [];
+        }
+
+        selectedQuestions[sectionIndex].push({
+            id: checkbox.id,
+            text: questionText,
+            marks: extractMarksFromText(questionText)
+        });
+    });
+
+    return selectedQuestions;
+}
+
+function extractMarksFromText(text) {
+    const match = text.match(/\[(\d+)\s*Marks?\]/i);
+    return match ? parseInt(match[1]) : 1;
+}
+
+function generateMCQQuestions(questions, sectionIndex) {
+    let html = '<div class="space-y-4">';
+
+    Object.keys(questions).forEach((chapter, chapterIndex) => {
+        html += `
+            <div class="border border-gray-200 rounded-lg">
+                <div class="bg-green-100 px-4 py-2 border-b border-gray-200 flex items-center">
+                    <i class="fas fa-book mr-2 text-green-600"></i>
+                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
+                </div>
+                <div class="p-4 space-y-2">
+        `;
+
+        questions[chapter].forEach((question, qIndex) => {
+            const questionId = `q${sectionIndex}_${chapterIndex}_${qIndex}`;
+            html += `
+                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-blue-50 cursor-pointer" data-question-id="${questionId}" data-marks="1" onclick="toggleQuestionSelection('${questionId}')">
+                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="1">
+                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
+                        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium mr-2">[1 Mark]</span>
+                        ${question}
+                    </label>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function generateShortAnswerQuestions(questions, sectionIndex) {
+    let html = '<div class="space-y-4">';
+
+    Object.keys(questions).forEach((chapter, chapterIndex) => {
+        html += `
+            <div class="border border-gray-200 rounded-lg">
+                <div class="bg-green-100 px-4 py-2 border-b border-gray-200 flex items-center">
+                    <i class="fas fa-book mr-2 text-green-600"></i>
+                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
+                </div>
+                <div class="p-4 space-y-2">
+        `;
+
+        questions[chapter].forEach((question, qIndex) => {
+            const questionId = `sa${sectionIndex}_${chapterIndex}_${qIndex}`;
+            html += `
+                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-green-50 cursor-pointer" data-question-id="${questionId}" data-marks="2" onclick="toggleQuestionSelection('${questionId}')">
+                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="2">
+                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
+                        <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium mr-2">[2 Marks]</span>
+                        ${question}
+                    </label>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function generateLongAnswerQuestions(questions, sectionIndex, section) {
+    let html = `
+        <div class="space-y-4">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                <div class="flex items-center text-sm text-yellow-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span>Select questions for ${section.marksEach} marks each. You can combine different mark questions.</span>
+                </div>
+            </div>
+    `;
+
+    Object.keys(questions).forEach((chapter, chapterIndex) => {
+        html += `
+            <div class="border border-gray-200 rounded-lg">
+                <div class="bg-purple-100 px-4 py-2 border-b border-gray-200 flex items-center">
+                    <i class="fas fa-book mr-2 text-purple-600"></i>
+                    <h5 class="font-semibold text-gray-800">${chapter}</h5>
+                </div>
+                <div class="p-4 space-y-2">
+        `;
+
+        questions[chapter].forEach((question, qIndex) => {
+            // Extract marks from question text or assign based on pattern
+            let marks = 5; // default
+            if (question.includes('(2 marks)')) marks = 2;
+            else if (question.includes('(3 marks)')) marks = 3;
+            else if (question.includes('(5 marks)')) marks = 5;
+
+            const colorClass = marks === 2 ? 'bg-blue-100 text-blue-800' :
+                              marks === 3 ? 'bg-green-100 text-green-800' :
+                              'bg-purple-100 text-purple-800';
+
+            const questionId = `la${sectionIndex}_${chapterIndex}_${qIndex}`;
+            html += `
+                <div class="question-item flex items-start space-x-3 p-3 border border-gray-200 rounded hover:bg-purple-50 cursor-pointer" data-question-id="${questionId}" data-marks="${marks}" onclick="toggleQuestionSelection('${questionId}')">
+                    <input type="checkbox" id="${questionId}" class="mt-1 question-checkbox" data-marks="${marks}">
+                    <label for="${questionId}" class="flex-1 text-sm cursor-pointer">
+                        <span class="inline-block ${colorClass} px-2 py-1 rounded text-xs font-medium mr-2">[${marks} Marks]</span>
+                        ${question.replace(/\(\d+ marks?\)/g, '')}
+                    </label>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+    return html;
+}
+
+// Toggle question selection
+function toggleQuestionSelection(questionId) {
+    const checkbox = document.getElementById(questionId);
+    if (checkbox) {
+        checkbox.checked = !checkbox.checked;
+        updateQuestionSelection(questionId);
+    }
+}
+
+// Update question selection state
+function updateQuestionSelection(questionId) {
+    const checkbox = document.getElementById(questionId);
+    const questionDiv = checkbox.closest('.question-item');
+
+    if (checkbox.checked) {
+        questionDiv.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50');
+        questionDiv.style.backgroundColor = '#dbeafe';
+    } else {
+        questionDiv.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50');
+        questionDiv.style.backgroundColor = '';
+    }
+
+    updateMarksCalculation();
+}
+
+// Calculate total marks and update UI
+function updateMarksCalculation() {
+    const selectedCheckboxes = document.querySelectorAll('#questionPaperModal .question-checkbox:checked');
+    let totalSelectedMarks = 0;
+    let sectionData = {};
+
+    // Initialize section data - ensure we have all sections
+    for (let i = 0; i < 10; i++) { // Support up to 10 sections
+        sectionData[i] = { count: 0, marks: 0 };
+    }
+
+    selectedCheckboxes.forEach(checkbox => {
+        const marks = parseInt(checkbox.getAttribute('data-marks')) || 0;
+        totalSelectedMarks += marks;
+
+        // Extract section index from checkbox ID
+        // ID format: q0_0_0 (prefix + sectionIndex + _ + chapterIndex + _ + questionIndex)
+        let sectionIndex = 0;
+
+        if (checkbox.id.includes('_')) {
+            // Extract the first number after the prefix (q, sa, la)
+            const match = checkbox.id.match(/^[a-z]+(\d+)_/);
+            if (match) {
+                sectionIndex = parseInt(match[1]);
+            }
+        } else {
+            // Fallback: determine section based on question type prefix
+            if (checkbox.id.startsWith('q')) {
+                sectionIndex = 0; // MCQ section
+            } else if (checkbox.id.startsWith('sa')) {
+                sectionIndex = 1; // Short Answer section
+            } else if (checkbox.id.startsWith('la')) {
+                sectionIndex = 2; // Long Answer section
+            }
+        }
+
+        if (sectionData[sectionIndex]) {
+            sectionData[sectionIndex].count++;
+            sectionData[sectionIndex].marks += marks;
+        } else {
+            // If section doesn't exist, add it
+            sectionData[sectionIndex] = { count: 1, marks: marks };
+        }
+    });
+
+    // Update individual section counters with status indicators
+    Object.keys(sectionData).forEach(sectionIndex => {
+        const countElement = document.getElementById(`selectedCount${sectionIndex}`);
+        const marksElement = document.getElementById(`selectedMarks${sectionIndex}`);
+        const statusElement = document.getElementById(`sectionStatus${sectionIndex}`);
+
+        if (countElement && marksElement && statusElement) {
+            const selectedCount = sectionData[sectionIndex].count;
+            const selectedMarks = sectionData[sectionIndex].marks;
+
+            countElement.textContent = selectedCount;
+            marksElement.textContent = selectedMarks;
+
+            // Update status indicator based on selection
+            if (selectedCount === 0) {
+                statusElement.innerHTML = '<i class="fas fa-clock mr-1"></i>Pending';
+                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-500';
+            } else if (selectedCount >= 6) { // Good selection (6 or more questions)
+                statusElement.innerHTML = '<i class="fas fa-check-circle mr-1"></i>Good';
+                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-green-100 text-green-700';
+            } else if (selectedCount >= 3) { // Moderate selection
+                statusElement.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i>Moderate';
+                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-700';
+            } else { // Few questions selected
+                statusElement.innerHTML = '<i class="fas fa-plus-circle mr-1"></i>Add More';
+                statusElement.className = 'text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700';
+            }
+        }
+    });
+
+    // Update the total marks display
+    updateMarksDisplay(totalSelectedMarks, sectionData);
+
+    // Enable/disable preview and save buttons based on marks
+    const targetMarks = parseInt(document.getElementById('paperTotalMarks').value) || 100;
+    const previewBtn = document.querySelector('button[onclick="previewQuestionPaper()"]');
+    const saveBtn = document.querySelector('button[onclick="saveQuestionPaper()"]');
+
+    // Require exactly the target marks (100) for save, allow 80% for preview
+    if (totalSelectedMarks >= targetMarks * 0.8) { // Allow preview if at least 80% of target marks
+        previewBtn.disabled = false;
+        previewBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    } else {
+        previewBtn.disabled = true;
+        previewBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    if (totalSelectedMarks >= targetMarks) { // Require exactly 100 marks for save
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    } else {
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+}
+
+// Update marks display in the UI
+function updateMarksDisplay(totalMarks, sectionData) {
+    const targetMarks = parseInt(document.getElementById('paperTotalMarks').value) || 100;
+
+    // Create or update marks summary
+    let marksSummary = document.getElementById('marksSummary');
+    if (!marksSummary) {
+        marksSummary = document.createElement('div');
+        marksSummary.id = 'marksSummary';
+        marksSummary.className = 'bg-gradient-to-r from-blue-50 to-green-50 border border-gray-200 rounded-lg p-4 mb-4';
+
+        const paperSections = document.getElementById('paperSections');
+        paperSections.parentNode.insertBefore(marksSummary, paperSections);
+    }
+
+    const percentage = (totalMarks / targetMarks * 100).toFixed(1);
+    const statusColor = totalMarks >= targetMarks * 0.8 ? 'text-green-600' : 'text-red-600';
+
+    // Calculate total questions selected
+    let totalQuestions = 0;
+    Object.values(sectionData).forEach(section => {
+        totalQuestions += section.count;
+    });
+
+    marksSummary.innerHTML = `
+        <div class="flex justify-between items-center">
+            <div>
+                <h4 class="font-semibold text-gray-800 flex items-center">
+                    <i class="fas fa-chart-bar mr-2 text-blue-600"></i>
+                    Paper Progress Summary
+                </h4>
+                <div class="mt-2 space-y-1">
+                    <p class="text-sm text-gray-600">
+                        <span class="font-medium">Questions Selected:</span>
+                        <span class="text-blue-600 font-bold">${totalQuestions}</span>
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        <span class="font-medium">Total Marks:</span>
+                        <span class="${statusColor} font-bold">${totalMarks}/${targetMarks} marks (${percentage}%)</span>
+                    </p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="text-sm text-gray-600 mb-2">
+                    ${totalMarks >= targetMarks * 0.8 ?
+                        '<span class="text-green-600 font-medium"><i class="fas fa-check-circle mr-1"></i>Ready to save</span>' :
+                        '<span class="text-red-600 font-medium"><i class="fas fa-exclamation-circle mr-1"></i>Select more questions</span>'
+                    }
+                </div>
+                <div class="w-32 bg-gray-200 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-300" style="width: ${Math.min(percentage, 100)}%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">${percentage}% Complete</div>
+            </div>
+        </div>
+    `;
+}
+
+function showSavedCustomTemplates() {
+    showNotification('Saved custom templates feature coming soon!', 'info');
+}
+
+// Show notification function (if not already defined)
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 translate-x-full`;
+
+    // Set colors based on type
+    switch(type) {
+        case 'success':
+            notification.className += ' bg-green-500 text-white';
+            break;
+        case 'error':
+            notification.className += ' bg-red-500 text-white';
+            break;
+        case 'info':
+        default:
+            notification.className += ' bg-blue-500 text-white';
+            break;
+    }
+
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+
+    document.body.appendChild(notification);
+
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
 }
 
 </script>

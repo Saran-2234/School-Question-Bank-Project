@@ -1,0 +1,327 @@
+<?php
+
+namespace App\Database\Seeds;
+
+use CodeIgniter\Database\Seeder;
+
+class SSLCMathematicsSeeder extends Seeder
+{
+    public function run()
+    {
+        // Get school and staff IDs
+        $schoolModel = new \App\Models\SchoolModel();
+        $userModel = new \App\Models\UserModel();
+        
+        $school = $schoolModel->first();
+        $staffUsers = $userModel->where('status', 'active')->findAll();
+        
+        if (!$school || empty($staffUsers)) {
+            echo "Please run SchoolSeeder and UserSeeder first!\n";
+            return;
+        }
+
+        // SSLC Mathematics questions organized by sections
+        $questions = [
+            // SECTION I - Part A: Multiple Choice Questions (1 mark each) - Need 12 questions, selecting 2
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 1',
+                'chapter_name' => 'Real Numbers',
+                'topic_name' => 'Euclid\'s Division Algorithm',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The HCF of 56 and 72 is:',
+                'option_a' => '8',
+                'option_b' => '4',
+                'option_c' => '12',
+                'option_d' => '16',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Basic HCF calculation',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 2',
+                'chapter_name' => 'Polynomials',
+                'topic_name' => 'Degree of Polynomial',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The degree of polynomial 3x⁴ + 2x² - 5 is:',
+                'option_a' => '4',
+                'option_b' => '3',
+                'option_c' => '2',
+                'option_d' => '1',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Polynomial degree concept',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 3',
+                'chapter_name' => 'Pair of Linear Equations',
+                'topic_name' => 'Graphical Method',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The pair of equations x + y = 3 and 2x + 2y = 6 has:',
+                'option_a' => 'Infinitely many solutions',
+                'option_b' => 'No solution',
+                'option_c' => 'Unique solution',
+                'option_d' => 'Two solutions',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Linear equations concept',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 4',
+                'chapter_name' => 'Quadratic Equations',
+                'topic_name' => 'Nature of Roots',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'For quadratic equation ax² + bx + c = 0, discriminant is:',
+                'option_a' => 'b² - 4ac',
+                'option_b' => 'b² + 4ac',
+                'option_c' => '4ac - b²',
+                'option_d' => 'a² - 4bc',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Discriminant formula',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 5',
+                'chapter_name' => 'Arithmetic Progressions',
+                'topic_name' => 'nth Term',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The 10th term of AP: 2, 5, 8, 11, ... is:',
+                'option_a' => '29',
+                'option_b' => '32',
+                'option_c' => '26',
+                'option_d' => '35',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'AP nth term formula',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 6',
+                'chapter_name' => 'Triangles',
+                'topic_name' => 'Similarity',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'If triangles are similar, then their corresponding sides are:',
+                'option_a' => 'Proportional',
+                'option_b' => 'Equal',
+                'option_c' => 'Different',
+                'option_d' => 'Parallel',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Triangle similarity property',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 7',
+                'chapter_name' => 'Coordinate Geometry',
+                'topic_name' => 'Distance Formula',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'Distance between points (0,0) and (3,4) is:',
+                'option_a' => '5',
+                'option_b' => '7',
+                'option_c' => '12',
+                'option_d' => '25',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Distance formula application',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 8',
+                'chapter_name' => 'Introduction to Trigonometry',
+                'topic_name' => 'Trigonometric Ratios',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'sin²θ + cos²θ = ?',
+                'option_a' => '1',
+                'option_b' => '0',
+                'option_c' => '2',
+                'option_d' => '-1',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Fundamental trigonometric identity',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 9',
+                'chapter_name' => 'Applications of Trigonometry',
+                'topic_name' => 'Heights and Distances',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The angle of elevation of the top of a tower from a point is 30°. If the height of tower is 10m, the distance from the point to the base is:',
+                'option_a' => '10√3 m',
+                'option_b' => '10 m',
+                'option_c' => '5√3 m',
+                'option_d' => '20 m',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Height and distance application',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 10',
+                'chapter_name' => 'Circles',
+                'topic_name' => 'Tangent Properties',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'The tangent to a circle is _______ to the radius at the point of contact.',
+                'option_a' => 'Perpendicular',
+                'option_b' => 'Parallel',
+                'option_c' => 'Equal',
+                'option_d' => 'Bisecting',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Tangent property',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 11',
+                'chapter_name' => 'Areas Related to Circles',
+                'topic_name' => 'Area of Circle',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'Area of circle with radius r is:',
+                'option_a' => 'πr²',
+                'option_b' => '2πr',
+                'option_c' => 'πr',
+                'option_d' => 'r²',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Circle area formula',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ],
+            [
+                'school_id' => $school['id'],
+                'staff_id' => $staffUsers[0]['id'],
+                'standard' => 10,
+                'subject' => 'Mathematics',
+                'chapter' => 'Chapter 12',
+                'chapter_name' => 'Surface Areas and Volumes',
+                'topic_name' => 'Volume of Sphere',
+                'question_type' => 'multiple_choice',
+                'difficulty' => 'easy',
+                'marks' => 1,
+                'question_text' => 'Volume of sphere with radius r is:',
+                'option_a' => '(4/3)πr³',
+                'option_b' => '4πr²',
+                'option_c' => 'πr²',
+                'option_d' => '(2/3)πr³',
+                'correct_answer' => 'a',
+                'status' => 'approved',
+                'admin_feedback' => 'Sphere volume formula',
+                'reviewed_by' => 1,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ]
+        ];
+
+        // Insert questions
+        $questionModel = new \App\Models\QuestionModel();
+        foreach ($questions as $question) {
+            $questionModel->insert($question);
+        }
+
+        echo "Created " . count($questions) . " SSLC Mathematics Section I questions successfully!\n";
+        echo "Section I - Part A: 12 questions of 1 mark each (12 marks total)\n";
+        echo "Covers all chapters from SSLC Mathematics syllabus\n";
+        echo "Students need to select any 2 questions from these 12\n";
+    }
+}

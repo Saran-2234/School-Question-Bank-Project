@@ -1801,6 +1801,65 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Debug method to check questions in database
+     */
+    public function debugQuestions()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get all questions for this school
+            $allQuestions = $db->table('questions')
+                              ->select('id, subject, standard, question_type, marks, status, chapter, created_at')
+                              ->where('school_id', $schoolId)
+                              ->orderBy('created_at', 'DESC')
+                              ->get()
+                              ->getResultArray();
+
+            // Get approved questions specifically
+            $approvedQuestions = $db->table('questions')
+                                   ->select('id, subject, standard, question_type, marks, status, chapter, created_at')
+                                   ->where('school_id', $schoolId)
+                                   ->where('status', 'approved')
+                                   ->orderBy('created_at', 'DESC')
+                                   ->get()
+                                   ->getResultArray();
+
+            // Get Mathematics questions specifically
+            $mathQuestions = $db->table('questions')
+                               ->select('id, subject, standard, question_type, marks, status, chapter, created_at')
+                               ->where('school_id', $schoolId)
+                               ->where('subject', 'Mathematics')
+                               ->orderBy('created_at', 'DESC')
+                               ->get()
+                               ->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'school_id' => $schoolId,
+                'total_questions' => count($allQuestions),
+                'approved_questions' => count($approvedQuestions),
+                'mathematics_questions' => count($mathQuestions),
+                'all_questions' => $allQuestions,
+                'approved_questions_list' => $approvedQuestions,
+                'mathematics_questions_list' => $mathQuestions
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
      * Get staff data for admin dashboard
      */
     public function getStaff()

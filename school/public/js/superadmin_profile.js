@@ -68,26 +68,122 @@ function closeChangePasswordModal() {
     }
 }
 
+// Password visibility toggle function
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    const icon = button.querySelector('i');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Password validation functions
+function validatePasswordRequirements(password) {
+    const requirements = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[@$!%*?&]/.test(password)
+    };
+
+    return requirements;
+}
+
+function updatePasswordRequirementUI(requirements) {
+    const reqElements = {
+        length: document.getElementById('req-length'),
+        uppercase: document.getElementById('req-uppercase'),
+        lowercase: document.getElementById('req-lowercase'),
+        number: document.getElementById('req-number'),
+        special: document.getElementById('req-special')
+    };
+
+    Object.keys(requirements).forEach(key => {
+        const element = reqElements[key];
+        const icon = element.querySelector('i');
+
+        if (requirements[key]) {
+            icon.classList.remove('fa-times', 'text-red-500');
+            icon.classList.add('fa-check', 'text-green-500');
+            element.classList.add('text-green-600');
+            element.classList.remove('text-gray-600');
+        } else {
+            icon.classList.remove('fa-check', 'text-green-500');
+            icon.classList.add('fa-times', 'text-red-500');
+            element.classList.add('text-gray-600');
+            element.classList.remove('text-green-600');
+        }
+    });
+}
+
+function validateNewPassword() {
+    const password = document.getElementById('new_password').value;
+    const requirementsDiv = document.getElementById('password-requirements');
+
+    if (password.length > 0) {
+        requirementsDiv.classList.remove('hidden');
+        const requirements = validatePasswordRequirements(password);
+        updatePasswordRequirementUI(requirements);
+    } else {
+        requirementsDiv.classList.add('hidden');
+    }
+
+    // Also validate password match if confirm password has value
+    validatePasswordMatch();
+}
+
+function validatePasswordMatch() {
+    const newPassword = document.getElementById('new_password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const messageDiv = document.getElementById('password-match-message');
+
+    if (confirmPassword.length > 0) {
+        messageDiv.classList.remove('hidden');
+
+        if (newPassword === confirmPassword) {
+            messageDiv.textContent = 'Passwords match';
+            messageDiv.className = 'mt-1 text-xs text-green-600';
+        } else {
+            messageDiv.textContent = 'Passwords do not match';
+            messageDiv.className = 'mt-1 text-xs text-red-600';
+        }
+    } else {
+        messageDiv.classList.add('hidden');
+    }
+}
+
 // Handle change password form submission
 function handleChangePasswordSubmit(event) {
     event.preventDefault();
-    
+
     const form = event.target;
     const formData = new FormData(form);
     const submitBtn = form.querySelector('button[type="submit"]');
     const messageDiv = document.getElementById('password-change-message');
-    
-    // Validate passwords
+
+    // Validate password requirements
     const newPassword = formData.get('new_password');
     const confirmPassword = formData.get('confirm_password');
-    
-    if (newPassword !== confirmPassword) {
-        showPasswordMessage('New passwords do not match!', 'error');
+    const requirements = validatePasswordRequirements(newPassword);
+
+    // Check if all requirements are met
+    const allRequirementsMet = Object.values(requirements).every(req => req);
+
+    if (!allRequirementsMet) {
+        showPasswordMessage('Please ensure all password requirements are met', 'error');
         return;
     }
-    
-    if (newPassword.length < 6) {
-        showPasswordMessage('Password must be at least 6 characters long!', 'error');
+
+    if (newPassword !== confirmPassword) {
+        showPasswordMessage('Passwords do not match', 'error');
         return;
     }
     

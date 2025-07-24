@@ -115,13 +115,53 @@
                     </div>
                     <div>
                         <label for="new_password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-                        <input type="password" id="new_password" name="new_password" 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <div class="relative">
+                            <input type="password" id="new_password" name="new_password"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   oninput="validateNewPassword()">
+                            <button type="button" onclick="togglePasswordVisibility('new_password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+
+                        <!-- Password Requirements -->
+                        <div id="password-requirements" class="mt-2 text-xs space-y-1 hidden">
+                            <div class="text-gray-600 font-medium">Password must contain:</div>
+                            <div id="req-length" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">At least 8 characters</span>
+                            </div>
+                            <div id="req-uppercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One uppercase letter (A-Z)</span>
+                            </div>
+                            <div id="req-lowercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One lowercase letter (a-z)</span>
+                            </div>
+                            <div id="req-number" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One number (0-9)</span>
+                            </div>
+                            <div id="req-special" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One special character (@$!%*?&)</span>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-                        <input type="password" id="confirm_password" name="confirm_password" 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <div class="relative">
+                            <input type="password" id="confirm_password" name="confirm_password"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   oninput="validatePasswordMatch()">
+                            <button type="button" onclick="togglePasswordVisibility('confirm_password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+                        <div id="password-match-message" class="mt-1 text-xs hidden"></div>
                     </div>
                     
                     <div id="password-change-message" class="hidden"></div>

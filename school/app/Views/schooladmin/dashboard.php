@@ -106,7 +106,7 @@
                     <span>Subscription.</span>
                 </a>
 
-                <a href="<?= site_url('schooladmin/settings') ?>" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('settings', this)">
                     <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-cog text-purple-600 text-sm"></i>
                     </div>
@@ -126,7 +126,7 @@
         </div>
 
         <!-- User Profile Section -->
-        <div class="p-4 border-t border-gray-200 flex-shrink-0">
+        <div class="p-4 border-t border-gray-200 flex-shrink-0 cursor-pointer hover:bg-gray-50 transition-colors" onclick="openProfilePopup()">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
                     <span class="text-white font-bold text-sm">A</span>
@@ -203,11 +203,11 @@
                         </button>
 
                         <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
-                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors" onclick="openProfilePopup(); toggleUserMenu();">
                                 <i class="fas fa-user mr-3 text-gray-400"></i>Profile Settings
                             </a>
 
-                            <a href="<?= site_url('schooladmin/settings') ?>" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors" onclick="showSection('settings'); toggleUserMenu();">
                                 <i class="fas fa-cog mr-3 text-gray-400"></i>School Settings
                             </a>
 
@@ -485,26 +485,26 @@
                     <!-- Review Statistics -->
                     <div class="px-6 py-4 bg-gray-50">
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-6">
-                            <div class="text-center">
-                                <div class="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                            <div class="text-center cursor-pointer hover:bg-yellow-50 p-3 rounded-lg transition-colors" onclick="filterByStatus('pending')" title="Click to filter pending questions">
+                                <div class="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2 hover:bg-yellow-200 transition-colors">
                                     <span class="text-2xl font-bold text-yellow-600" id="pending-stats">0</span>
                                 </div>
                                 <p class="text-sm font-medium text-gray-700">Pending</p>
                             </div>
-                            <div class="text-center">
-                                <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                            <div class="text-center cursor-pointer hover:bg-green-50 p-3 rounded-lg transition-colors" onclick="filterByStatus('approved')" title="Click to filter approved questions">
+                                <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2 hover:bg-green-200 transition-colors">
                                     <span class="text-2xl font-bold text-green-600" id="approved-stats">0</span>
                                 </div>
                                 <p class="text-sm font-medium text-gray-700">Approved</p>
                             </div>
-                            <div class="text-center">
-                                <div class="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                            <div class="text-center cursor-pointer hover:bg-red-50 p-3 rounded-lg transition-colors" onclick="filterByStatus('rejected')" title="Click to filter rejected questions">
+                                <div class="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2 hover:bg-red-200 transition-colors">
                                     <span class="text-2xl font-bold text-red-600" id="rejected-stats">0</span>
                                 </div>
                                 <p class="text-sm font-medium text-gray-700">Rejected</p>
                             </div>
-                            <div class="text-center">
-                                <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2">
+                            <div class="text-center cursor-pointer hover:bg-blue-50 p-3 rounded-lg transition-colors" onclick="filterByStatus('all')" title="Click to show all questions">
+                                <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-2 hover:bg-blue-200 transition-colors">
                                     <span class="text-2xl font-bold text-blue-600" id="total-stats">0</span>
                                 </div>
                                 <p class="text-sm font-medium text-gray-700">Total</p>
@@ -519,6 +519,13 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Search Questions</label>
                             <input type="text" id="question-search" placeholder="Search by question text..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onkeyup="debounceSearch()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Staff</label>
+                            <select id="staff-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
+                                <option value="">All Staff</option>
+                                <!-- Staff options will be populated dynamically -->
+                            </select>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
@@ -562,13 +569,6 @@
                                 <option value="short_answer">Short Answer</option>
                                 <option value="long_answer">Long Answer</option>
                                 <option value="essay">Essay</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Staff</label>
-                            <select id="staff-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionsForReview(1)">
-                                <option value="">All Staff</option>
-                                <!-- Staff options will be populated dynamically -->
                             </select>
                         </div>
                     </div>
@@ -804,15 +804,53 @@
                     </div>
                     <div>
                         <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                        <input type="password" id="password" name="password" required
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="••••••••">
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="••••••••" oninput="validateAddUserPassword()">
+                            <button type="button" onclick="togglePasswordVisibility('password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+
+                        <!-- Password Requirements for Add User -->
+                        <div id="add-user-password-requirements" class="mt-2 text-xs space-y-1 hidden">
+                            <div class="text-gray-600 font-medium">Password must contain:</div>
+                            <div id="add-user-req-length" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">At least 8 characters</span>
+                            </div>
+                            <div id="add-user-req-uppercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One uppercase letter (A-Z)</span>
+                            </div>
+                            <div id="add-user-req-lowercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One lowercase letter (a-z)</span>
+                            </div>
+                            <div id="add-user-req-number" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One number (0-9)</span>
+                            </div>
+                            <div id="add-user-req-special" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One special character (@$!%*?&)</span>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                               placeholder="••••••••">
+                        <div class="relative">
+                            <input type="password" id="confirmPassword" name="confirmPassword" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="••••••••" oninput="validateAddUserPasswordMatch()">
+                            <button type="button" onclick="togglePasswordVisibility('confirmPassword', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+                        <div id="add-user-password-match-message" class="mt-1 text-xs hidden"></div>
                     </div>
                     <div>
                         <label for="designation" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
@@ -2846,8 +2884,20 @@ function submitUserForm(event) {
     const form = document.getElementById('addUserForm');
     const formData = new FormData(form);
 
-    // Simple validation - check if passwords match
-    if (formData.get('password') !== formData.get('confirmPassword')) {
+    // Enhanced password validation
+    const password = formData.get('password');
+    const confirmPassword = formData.get('confirmPassword');
+    const requirements = validatePasswordRequirements(password);
+
+    // Check if all requirements are met
+    const allRequirementsMet = Object.values(requirements).every(req => req);
+
+    if (!allRequirementsMet) {
+        showErrorModal('Validation Error', 'Please ensure all password requirements are met!');
+        return;
+    }
+
+    if (password !== confirmPassword) {
         showErrorModal('Validation Error', 'Passwords do not match!');
         return;
     }
@@ -3504,7 +3554,60 @@ function clearFilters() {
     document.getElementById('standard-filter').value = '';
     document.getElementById('type-filter').value = '';
     document.getElementById('staff-filter').value = '';
+
+    // Reset status filter to 'all'
+    const statusFilter = document.getElementById('review-status-filter');
+    if (statusFilter) {
+        statusFilter.value = 'all';
+    }
+
+    // Reset status card highlights
+    updateStatusCardHighlight('all');
+
     loadQuestionsForReview(1); // Reset to first page when clearing filters
+}
+
+// Filter questions by status when clicking status cards
+function filterByStatus(status) {
+    // Clear other filters to focus on status
+    document.getElementById('question-search').value = '';
+    document.getElementById('subject-filter').value = '';
+    document.getElementById('standard-filter').value = '';
+    document.getElementById('type-filter').value = '';
+    document.getElementById('staff-filter').value = '';
+
+    // Set the status filter
+    const statusFilter = document.getElementById('review-status-filter');
+    if (statusFilter) {
+        statusFilter.value = status;
+    }
+
+    // Update visual state of status cards
+    updateStatusCardHighlight(status);
+
+    // Load questions with the selected status
+    loadQuestionsForReview(1);
+
+    // Show visual feedback
+    const statusText = status === 'all' ? 'all' : status;
+    showNotification(`Showing ${statusText} questions`, 'info');
+}
+
+// Update visual highlight for active status card
+function updateStatusCardHighlight(activeStatus) {
+    // Remove active state from all cards
+    const allCards = document.querySelectorAll('[onclick*="filterByStatus"]');
+    allCards.forEach(card => {
+        card.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+        card.classList.add('hover:bg-yellow-50', 'hover:bg-green-50', 'hover:bg-red-50', 'hover:bg-blue-50');
+    });
+
+    // Add active state to clicked card
+    const activeCard = document.querySelector(`[onclick="filterByStatus('${activeStatus}')"]`);
+    if (activeCard) {
+        activeCard.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+        activeCard.classList.remove('hover:bg-yellow-50', 'hover:bg-green-50', 'hover:bg-red-50', 'hover:bg-blue-50');
+    }
 }
 
 // Debounce search function
@@ -4296,6 +4399,573 @@ function showNotification(message, type = 'info') {
     }, 3000);
 }
 
+// School Admin Profile Functions
+function openProfilePopup() {
+    const popup = document.getElementById('schooladmin-profile-popup');
+    if (popup) {
+        popup.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // Load profile data
+        loadProfileData();
+
+        // Add animation
+        setTimeout(() => {
+            const card = popup.querySelector('.transform');
+            if (card) {
+                card.classList.add('scale-100');
+                card.classList.remove('scale-95');
+            }
+        }, 10);
+    }
+}
+
+function closeProfilePopup() {
+    const popup = document.getElementById('schooladmin-profile-popup');
+    if (popup) {
+        const card = popup.querySelector('.transform');
+        if (card) {
+            card.classList.add('scale-95');
+            card.classList.remove('scale-100');
+        }
+
+        setTimeout(() => {
+            popup.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 150);
+    }
+}
+
+function openChangePasswordModal() {
+    closeProfilePopup(); // Close profile popup first
+
+    setTimeout(() => {
+        const modal = document.getElementById('change-password-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Clear form
+            document.getElementById('change-password-form').reset();
+            const messageDiv = document.getElementById('password-change-message');
+            if (messageDiv) {
+                messageDiv.classList.add('hidden');
+            }
+
+            // Add animation
+            setTimeout(() => {
+                const card = modal.querySelector('.transform');
+                if (card) {
+                    card.classList.add('scale-100');
+                    card.classList.remove('scale-95');
+                }
+            }, 10);
+        }
+    }, 200);
+}
+
+function closeChangePasswordModal() {
+    const modal = document.getElementById('change-password-modal');
+    if (modal) {
+        const card = modal.querySelector('.transform');
+        if (card) {
+            card.classList.add('scale-95');
+            card.classList.remove('scale-100');
+        }
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 150);
+    }
+}
+
+function loadProfileData() {
+    fetch('<?= site_url('schooladmin/getProfile') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const profile = data.profile;
+
+            // Update profile information
+            document.getElementById('profile-name').textContent = profile.name;
+            document.getElementById('profile-email').textContent = profile.email;
+            document.getElementById('profile-school').textContent = profile.school_name;
+            document.getElementById('profile-status-text').textContent = profile.status;
+
+            // Update statistics
+            document.getElementById('profile-last-login').textContent = profile.last_login;
+            document.getElementById('profile-created').textContent = profile.account_created;
+            document.getElementById('profile-staff').textContent = profile.staff_count;
+            document.getElementById('profile-questions').textContent = profile.question_count;
+        } else {
+            console.error('Failed to load profile:', data.message);
+            // Show error in UI
+            document.getElementById('profile-email').textContent = 'Error: ' + data.message;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading profile:', error);
+        // Show fallback data
+        showFallbackProfileData();
+    });
+}
+
+function showFallbackProfileData() {
+    document.getElementById('profile-name').textContent = 'School Administrator';
+    document.getElementById('profile-email').textContent = 'admin@school.com';
+    document.getElementById('profile-school').textContent = 'Your School';
+    document.getElementById('profile-last-login').textContent = 'Today';
+    document.getElementById('profile-created').textContent = 'Jan 2024';
+    document.getElementById('profile-staff').textContent = '0';
+    document.getElementById('profile-questions').textContent = '0';
+}
+
+// Handle change password form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const changePasswordForm = document.getElementById('change-password-form');
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleChangePasswordSubmit(e);
+        });
+    }
+
+    // Close popup on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            if (!document.getElementById('change-password-modal').classList.contains('hidden')) {
+                closeChangePasswordModal();
+            } else if (!document.getElementById('schooladmin-profile-popup').classList.contains('hidden')) {
+                closeProfilePopup();
+            }
+        }
+    });
+});
+
+// Password visibility toggle function
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    const icon = button.querySelector('i');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Password validation functions
+function validatePasswordRequirements(password) {
+    const requirements = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[@$!%*?&]/.test(password)
+    };
+
+    return requirements;
+}
+
+function updatePasswordRequirementUI(requirements) {
+    const reqElements = {
+        length: document.getElementById('req-length'),
+        uppercase: document.getElementById('req-uppercase'),
+        lowercase: document.getElementById('req-lowercase'),
+        number: document.getElementById('req-number'),
+        special: document.getElementById('req-special')
+    };
+
+    Object.keys(requirements).forEach(key => {
+        const element = reqElements[key];
+        const icon = element.querySelector('i');
+
+        if (requirements[key]) {
+            icon.classList.remove('fa-times', 'text-red-500');
+            icon.classList.add('fa-check', 'text-green-500');
+            element.classList.add('text-green-600');
+            element.classList.remove('text-gray-600');
+        } else {
+            icon.classList.remove('fa-check', 'text-green-500');
+            icon.classList.add('fa-times', 'text-red-500');
+            element.classList.add('text-gray-600');
+            element.classList.remove('text-green-600');
+        }
+    });
+}
+
+function validateNewPassword() {
+    const password = document.getElementById('new_password').value;
+    const requirementsDiv = document.getElementById('password-requirements');
+
+    if (password.length > 0) {
+        requirementsDiv.classList.remove('hidden');
+        const requirements = validatePasswordRequirements(password);
+        updatePasswordRequirementUI(requirements);
+    } else {
+        requirementsDiv.classList.add('hidden');
+    }
+
+    // Also validate password match if confirm password has value
+    validatePasswordMatch();
+}
+
+function validatePasswordMatch() {
+    const newPassword = document.getElementById('new_password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const messageDiv = document.getElementById('password-match-message');
+
+    if (confirmPassword.length > 0) {
+        messageDiv.classList.remove('hidden');
+
+        if (newPassword === confirmPassword) {
+            messageDiv.textContent = 'Passwords match';
+            messageDiv.className = 'mt-1 text-xs text-green-600';
+        } else {
+            messageDiv.textContent = 'Passwords do not match';
+            messageDiv.className = 'mt-1 text-xs text-red-600';
+        }
+    } else {
+        messageDiv.classList.add('hidden');
+    }
+}
+
+// Add User Form Password Validation Functions
+function updateAddUserPasswordRequirementUI(requirements) {
+    const reqElements = {
+        length: document.getElementById('add-user-req-length'),
+        uppercase: document.getElementById('add-user-req-uppercase'),
+        lowercase: document.getElementById('add-user-req-lowercase'),
+        number: document.getElementById('add-user-req-number'),
+        special: document.getElementById('add-user-req-special')
+    };
+
+    Object.keys(requirements).forEach(key => {
+        const element = reqElements[key];
+        if (element) {
+            const icon = element.querySelector('i');
+
+            if (requirements[key]) {
+                icon.classList.remove('fa-times', 'text-red-500');
+                icon.classList.add('fa-check', 'text-green-500');
+                element.classList.add('text-green-600');
+                element.classList.remove('text-gray-600');
+            } else {
+                icon.classList.remove('fa-check', 'text-green-500');
+                icon.classList.add('fa-times', 'text-red-500');
+                element.classList.add('text-gray-600');
+                element.classList.remove('text-green-600');
+            }
+        }
+    });
+}
+
+function validateAddUserPassword() {
+    const password = document.getElementById('password').value;
+    const requirementsDiv = document.getElementById('add-user-password-requirements');
+
+    if (password.length > 0) {
+        requirementsDiv.classList.remove('hidden');
+        const requirements = validatePasswordRequirements(password);
+        updateAddUserPasswordRequirementUI(requirements);
+    } else {
+        requirementsDiv.classList.add('hidden');
+    }
+
+    // Also validate password match if confirm password has value
+    validateAddUserPasswordMatch();
+}
+
+function validateAddUserPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const messageDiv = document.getElementById('add-user-password-match-message');
+
+    if (confirmPassword.length > 0) {
+        messageDiv.classList.remove('hidden');
+
+        if (password === confirmPassword) {
+            messageDiv.textContent = 'Passwords match';
+            messageDiv.className = 'mt-1 text-xs text-green-600';
+        } else {
+            messageDiv.textContent = 'Passwords do not match';
+            messageDiv.className = 'mt-1 text-xs text-red-600';
+        }
+    } else {
+        messageDiv.classList.add('hidden');
+    }
+}
+
+function handleChangePasswordSubmit(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const messageDiv = document.getElementById('password-change-message');
+
+    // Validate password requirements
+    const newPassword = formData.get('new_password');
+    const confirmPassword = formData.get('confirm_password');
+    const requirements = validatePasswordRequirements(newPassword);
+
+    // Check if all requirements are met
+    const allRequirementsMet = Object.values(requirements).every(req => req);
+
+    if (!allRequirementsMet) {
+        showPasswordMessage('Please ensure all password requirements are met', 'error');
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showPasswordMessage('Passwords do not match', 'error');
+        return;
+    }
+
+    // Show loading state
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+    submitBtn.disabled = true;
+
+    // Clear previous messages
+    messageDiv.classList.add('hidden');
+
+    // Submit form
+    fetch('<?= site_url('schooladmin/changePassword') ?>', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showPasswordMessage('Password updated successfully!', 'success');
+            setTimeout(() => {
+                closeChangePasswordModal();
+            }, 2000);
+        } else {
+            showPasswordMessage(data.message || 'Failed to update password', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showPasswordMessage('An error occurred while updating password', 'error');
+    })
+    .finally(() => {
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+}
+
+function showPasswordMessage(message, type) {
+    const messageDiv = document.getElementById('password-change-message');
+    messageDiv.className = `p-3 rounded-lg text-sm ${type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+    messageDiv.textContent = message;
+    messageDiv.classList.remove('hidden');
+}
+
 </script>
+
+<!-- School Admin Profile Popup -->
+<div id="schooladmin-profile-popup" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeProfilePopup()"></div>
+
+        <!-- Profile Card -->
+        <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full mx-auto transform transition-all scale-95">
+            <!-- Header with gradient background -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-t-xl p-6 text-white">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-2xl">A</span>
+                    </div>
+                    <div>
+                        <h2 id="profile-name" class="text-xl font-bold">School Admin</h2>
+                        <p id="profile-role" class="text-blue-100">School Administrator</p>
+                    </div>
+                </div>
+                <button onclick="closeProfilePopup()" class="absolute top-4 right-4 text-white hover:text-blue-200 transition-colors">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="p-6">
+                <div class="space-y-6">
+                    <!-- Personal Information -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Personal Information</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Email</span>
+                                <span id="profile-email" class="font-medium">Loading...</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Role</span>
+                                <span id="profile-role-detail" class="font-medium text-blue-600">School Administrator</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">School</span>
+                                <span id="profile-school" class="font-medium">Loading...</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Status</span>
+                                <span id="profile-status" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full mr-1"></span>
+                                    <span id="profile-status-text">Active</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Statistics -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Account Statistics</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="text-sm text-gray-500">Last Login</div>
+                                <div id="profile-last-login" class="font-medium">Loading...</div>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="text-sm text-gray-500">Account Created</div>
+                                <div id="profile-created" class="font-medium">Loading...</div>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="text-sm text-gray-500">Staff Members</div>
+                                <div id="profile-staff" class="font-medium">Loading...</div>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="text-sm text-gray-500">Total Questions</div>
+                                <div id="profile-questions" class="font-medium">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Quick Actions</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="closeProfilePopup(); showSection('settings')" class="px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
+                                <i class="fas fa-cog mr-1"></i> School Settings
+                            </button>
+                            <button onclick="openChangePasswordModal()" class="px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors">
+                                <i class="fas fa-key mr-1"></i> Change Password
+                            </button>
+                            <a href="<?= site_url('logout') ?>" class="px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors inline-flex items-center">
+                                <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="change-password-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeChangePasswordModal()"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full mx-auto transform transition-all scale-95">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-800">Change Password</h3>
+                <button onclick="closeChangePasswordModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-6">
+                <form id="change-password-form" class="space-y-4">
+                    <div>
+                        <label for="current_password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                        <input type="password" id="current_password" name="current_password"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="new_password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                        <div class="relative">
+                            <input type="password" id="new_password" name="new_password"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   oninput="validateNewPassword()">
+                            <button type="button" onclick="togglePasswordVisibility('new_password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+
+                        <!-- Password Requirements -->
+                        <div id="password-requirements" class="mt-2 text-xs space-y-1 hidden">
+                            <div class="text-gray-600 font-medium">Password must contain:</div>
+                            <div id="req-length" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">At least 8 characters</span>
+                            </div>
+                            <div id="req-uppercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One uppercase letter (A-Z)</span>
+                            </div>
+                            <div id="req-lowercase" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One lowercase letter (a-z)</span>
+                            </div>
+                            <div id="req-number" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One number (0-9)</span>
+                            </div>
+                            <div id="req-special" class="flex items-center">
+                                <i class="fas fa-times text-red-500 w-4"></i>
+                                <span class="ml-1">One special character (@$!%*?&)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                        <div class="relative">
+                            <input type="password" id="confirm_password" name="confirm_password"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   oninput="validatePasswordMatch()">
+                            <button type="button" onclick="togglePasswordVisibility('confirm_password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+                        <div id="password-match-message" class="mt-1 text-xs hidden"></div>
+                    </div>
+
+                    <div id="password-change-message" class="hidden"></div>
+
+                    <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                        <button type="button" onclick="closeChangePasswordModal()"
+                                class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

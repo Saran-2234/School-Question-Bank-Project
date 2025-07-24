@@ -221,18 +221,36 @@ class SchoolAdmin extends BaseController
 
         log_message('debug', 'Final userId for question paper creation: ' . $userId);
 
-        // Get POST data
-        $title = $this->request->getPost('title');
-        $standard = $this->request->getPost('standard');
-        $subject = $this->request->getPost('subject');
-        $duration = $this->request->getPost('duration');
-        $totalMarks = $this->request->getPost('totalMarks') ?: $this->request->getPost('total_marks');
-        $selectedQuestions = $this->request->getPost('selectedQuestions') ?: $this->request->getPost('selected_questions'); // JSON string
-        $status = $this->request->getPost('status') ?: 'draft';
-        $academicYear = $this->request->getPost('academicYear');
-        $examType = $this->request->getPost('examType');
-        $examDate = $this->request->getPost('examDate');
-        $instructions = $this->request->getPost('instructions');
+        // Get data from JSON request or POST data
+        $requestData = $this->request->getJSON(true);
+        if (!$requestData) {
+            // Fallback to POST data
+            $requestData = [
+                'title' => $this->request->getPost('title'),
+                'standard' => $this->request->getPost('standard'),
+                'subject' => $this->request->getPost('subject'),
+                'duration' => $this->request->getPost('duration'),
+                'total_marks' => $this->request->getPost('totalMarks') ?: $this->request->getPost('total_marks'),
+                'selectedQuestions' => $this->request->getPost('selectedQuestions') ?: $this->request->getPost('selected_questions'),
+                'status' => $this->request->getPost('status') ?: 'draft',
+                'academic_year' => $this->request->getPost('academicYear'),
+                'exam_type' => $this->request->getPost('examType'),
+                'exam_date' => $this->request->getPost('examDate'),
+                'instructions' => $this->request->getPost('instructions')
+            ];
+        }
+
+        $title = $requestData['title'] ?? '';
+        $standard = $requestData['standard'] ?? '';
+        $subject = $requestData['subject'] ?? '';
+        $duration = $requestData['duration'] ?? 3.0;
+        $totalMarks = $requestData['total_marks'] ?? $requestData['totalMarks'] ?? 100;
+        $selectedQuestions = $requestData['selectedQuestions'] ?? [];
+        $status = $requestData['status'] ?? 'draft';
+        $academicYear = $requestData['academic_year'] ?? $requestData['academicYear'] ?? date('Y');
+        $examType = $requestData['exam_type'] ?? $requestData['examType'] ?? 'Regular';
+        $examDate = $requestData['exam_date'] ?? $requestData['examDate'] ?? null;
+        $instructions = $requestData['instructions'] ?? '';
 
         // Debug request parameters
         log_message('debug', 'Create question paper parameters: ' . json_encode([
@@ -242,7 +260,7 @@ class SchoolAdmin extends BaseController
             'duration' => $duration,
             'total_marks' => $totalMarks,
             'status' => $status,
-            'selected_questions_count' => is_string($selectedQuestions) ? count(json_decode($selectedQuestions, true)) : 0
+            'selected_questions_count' => is_array($selectedQuestions) ? count($selectedQuestions) : (is_string($selectedQuestions) ? count(json_decode($selectedQuestions, true)) : 0)
         ]));
 
         // Validate required fields
@@ -254,7 +272,12 @@ class SchoolAdmin extends BaseController
         }
 
         // Parse selected questions
-        $questionsData = json_decode($selectedQuestions, true);
+        if (is_array($selectedQuestions)) {
+            $questionsData = $selectedQuestions;
+        } else {
+            $questionsData = json_decode($selectedQuestions, true);
+        }
+
         if (!$questionsData || !is_array($questionsData)) {
             return $this->response->setJSON([
                 'success' => false,
@@ -309,8 +332,9 @@ class SchoolAdmin extends BaseController
                 $paperQuestionData = [
                     'paper_id' => $paperId,
                     'question_id' => $questionData['question_id'],
-                    'question_order' => $index + 1,
+                    'question_order' => $questionData['question_order'] ?? ($index + 1),
                     'marks' => $questionData['marks'] ?: 1,
+                    'section_name' => $questionData['section_name'] ?? 'Part I',
                     'created_at' => date('Y-m-d H:i:s')
                 ];
 
@@ -624,6 +648,9 @@ class SchoolAdmin extends BaseController
                          ->where('questions.school_id', $schoolId)
                          ->where('questions.status', 'approved');
 
+            // Debug: Log the filters being applied
+            log_message('debug', 'Filters applied: subject=' . $subject . ', standard=' . $standard . ', question_type=' . $questionType);
+
             // Apply subject filter if provided
             if ($subject) {
                 $builder->where('questions.subject', $subject);
@@ -659,6 +686,9 @@ class SchoolAdmin extends BaseController
             log_message('debug', 'Query returned ' . count($questions) . ' questions');
             if (count($questions) > 0) {
                 log_message('debug', 'First question: ' . json_encode($questions[0]));
+                // Log all question texts for debugging
+                $questionTexts = array_column($questions, 'question_text');
+                log_message('debug', 'All question texts: ' . json_encode($questionTexts));
             }
 
             // Group questions by question type and marks for easier selection
@@ -694,6 +724,84 @@ class SchoolAdmin extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error fetching questions: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get approved questions grouped by chapters for question paper creation
+     */
+    public function getApprovedQuestionsByChapter()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+        $subject = $this->request->getGet('subject');
+        $standard = $this->request->getGet('standard');
+        $questionType = $this->request->getGet('question_type');
+        $marks = $this->request->getGet('marks');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Build query for approved questions
+            $builder = $db->table('questions')
+                         ->select('questions.*, users.name as staff_name')
+                         ->join('users', 'users.id = questions.staff_id', 'left')
+                         ->where('questions.school_id', $schoolId)
+                         ->where('questions.status', 'approved');
+
+            // Apply filters
+            if ($subject) {
+                $builder->where('questions.subject', $subject);
+            }
+            if ($standard) {
+                $builder->where('questions.standard', $standard);
+            }
+            if ($questionType) {
+                $builder->where('questions.question_type', $questionType);
+            }
+            if ($marks) {
+                $builder->where('questions.marks', $marks);
+            }
+
+            // Execute query
+            $questions = $builder->orderBy('questions.chapter_name', 'ASC')
+                               ->orderBy('questions.created_at', 'DESC')
+                               ->get()
+                               ->getResultArray();
+
+            // Group questions by chapter
+            $questionsByChapter = [];
+            foreach ($questions as $question) {
+                $chapterName = $question['chapter_name'] ?: $question['chapter'] ?: 'Uncategorized';
+                if (!isset($questionsByChapter[$chapterName])) {
+                    $questionsByChapter[$chapterName] = [];
+                }
+                $questionsByChapter[$chapterName][] = $question;
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'questions_by_chapter' => $questionsByChapter,
+                'total_count' => count($questions),
+                'chapter_count' => count($questionsByChapter),
+                'filters' => [
+                    'subject' => $subject,
+                    'standard' => $standard,
+                    'question_type' => $questionType,
+                    'marks' => $marks
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error in getApprovedQuestionsByChapter: ' . $e->getMessage());
+
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error fetching questions by chapter: ' . $e->getMessage()
             ]);
         }
     }
@@ -1811,6 +1919,13 @@ class SchoolAdmin extends BaseController
 
         $schoolId = session()->get('school_id');
 
+        // Also test the getApprovedQuestions method directly
+        $subject = $this->request->getGet('subject') ?: 'Mathematics';
+        $standard = $this->request->getGet('standard') ?: 10;
+        $questionType = $this->request->getGet('question_type') ?: 'multiple_choice';
+
+        log_message('debug', 'Testing getApprovedQuestions with: subject=' . $subject . ', standard=' . $standard . ', question_type=' . $questionType);
+
         try {
             $db = \Config\Database::connect();
 
@@ -1840,15 +1955,34 @@ class SchoolAdmin extends BaseController
                                ->get()
                                ->getResultArray();
 
+            // Test getApprovedQuestions method
+            $testBuilder = $db->table('questions')
+                             ->select('questions.*, users.name as staff_name')
+                             ->join('users', 'users.id = questions.staff_id', 'left')
+                             ->where('questions.school_id', $schoolId)
+                             ->where('questions.status', 'approved')
+                             ->where('questions.subject', $subject)
+                             ->where('questions.standard', $standard)
+                             ->where('questions.question_type', $questionType);
+
+            $testQuestions = $testBuilder->get()->getResultArray();
+
             return $this->response->setJSON([
                 'success' => true,
                 'school_id' => $schoolId,
                 'total_questions' => count($allQuestions),
                 'approved_questions' => count($approvedQuestions),
                 'mathematics_questions' => count($mathQuestions),
+                'test_approved_questions' => count($testQuestions),
                 'all_questions' => $allQuestions,
                 'approved_questions_list' => $approvedQuestions,
-                'mathematics_questions_list' => $mathQuestions
+                'mathematics_questions_list' => $mathQuestions,
+                'test_questions_list' => $testQuestions,
+                'test_params' => [
+                    'subject' => $subject,
+                    'standard' => $standard,
+                    'question_type' => $questionType
+                ]
             ]);
 
         } catch (\Exception $e) {

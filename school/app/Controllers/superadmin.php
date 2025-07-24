@@ -1698,10 +1698,12 @@ private function getMetricValue($metric, $startDate, $endDate)
             ]);
         }
 
-        if (strlen($newPassword) < 6) {
+        // Enhanced password validation
+        $passwordValidation = $this->validatePasswordStrength($newPassword);
+        if (!$passwordValidation['valid']) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Password must be at least 6 characters long'
+                'message' => $passwordValidation['message']
             ]);
         }
 
@@ -1731,6 +1733,51 @@ private function getMetricValue($metric, $startDate, $endDate)
                 'success' => false,
                 'message' => 'Failed to change password'
             ]);
+        }
+    }
+
+    /**
+     * Validate password strength with comprehensive requirements
+     */
+    private function validatePasswordStrength($password)
+    {
+        $errors = [];
+
+        // Check minimum length
+        if (strlen($password) < 8) {
+            $errors[] = 'at least 8 characters';
+        }
+
+        // Check for uppercase letter
+        if (!preg_match('/[A-Z]/', $password)) {
+            $errors[] = 'one uppercase letter (A-Z)';
+        }
+
+        // Check for lowercase letter
+        if (!preg_match('/[a-z]/', $password)) {
+            $errors[] = 'one lowercase letter (a-z)';
+        }
+
+        // Check for number
+        if (!preg_match('/\d/', $password)) {
+            $errors[] = 'one number (0-9)';
+        }
+
+        // Check for special character
+        if (!preg_match('/[@$!%*?&]/', $password)) {
+            $errors[] = 'one special character (@$!%*?&)';
+        }
+
+        if (empty($errors)) {
+            return [
+                'valid' => true,
+                'message' => 'Password meets all requirements'
+            ];
+        } else {
+            return [
+                'valid' => false,
+                'message' => 'Password must contain: ' . implode(', ', $errors)
+            ];
         }
     }
 }

@@ -1171,9 +1171,14 @@ class SchoolAdmin extends BaseController
                 }
             }
 
-            // Validate password
-            if (empty($password) || strlen($password) < 6) {
-                $errors['password'] = 'Password must be at least 6 characters long.';
+            // Enhanced password validation
+            if (empty($password)) {
+                $errors['password'] = 'Password is required.';
+            } else {
+                $passwordValidation = $this->validatePasswordStrength($password);
+                if (!$passwordValidation['valid']) {
+                    $errors['password'] = $passwordValidation['message'];
+                }
             }
 
             // Validate phone (optional)
@@ -3333,6 +3338,196 @@ class SchoolAdmin extends BaseController
             'question_iso' => $questionIso,
             'current_iso' => (new \DateTime())->format('c')
         ]);
+    }
+
+    /**
+     * Get school admin profile data for popup
+     */
+    public function getProfile()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        try {
+            $schoolId = session()->get('school_id');
+            $userId = session()->get('user_id');
+
+            // Get school information
+            $school = $this->schoolModel->find($schoolId);
+            if (!$school) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School not found'
+                ]);
+            }
+
+            // Get staff count
+            $staffCount = $this->userModel->where('school_id', $schoolId)
+                                        ->where('is_deleted', false)
+                                        ->countAllResults();
+
+            // Get total questions count
+            $questionCount = $this->questionModel->where('school_id', $schoolId)
+                                                ->countAllResults();
+
+            // Format the data for the popup
+            $formattedProfile = [
+                'name' => $school['name'] ?? 'School Administrator',
+                'email' => $school['email'] ?? 'admin@school.com',
+                'school_name' => $school['name'] ?? 'Your School',
+                'status' => ucfirst($school['status'] ?? 'active'),
+                'account_created' => isset($school['created_at']) ? date('M j, Y', strtotime($school['created_at'])) : 'Jan 2024',
+                'last_login' => 'Today, ' . date('g:i A'),
+                'staff_count' => $staffCount,
+                'question_count' => $questionCount
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'profile' => $formattedProfile
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to load profile: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load profile: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Change school admin password
+     */
+    public function changePassword()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $currentPassword = $this->request->getPost('current_password');
+        $newPassword = $this->request->getPost('new_password');
+        $confirmPassword = $this->request->getPost('confirm_password');
+
+        // Validate input
+        if (empty($currentPassword) || empty($newPassword) || empty($confirmPassword)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'All fields are required'
+            ]);
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'New passwords do not match'
+            ]);
+        }
+
+        // Enhanced password validation
+        $passwordValidation = $this->validatePasswordStrength($newPassword);
+        if (!$passwordValidation['valid']) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => $passwordValidation['message']
+            ]);
+        }
+
+        try {
+            $schoolId = session()->get('school_id');
+
+            // Get current school data
+            $school = $this->schoolModel->find($schoolId);
+            if (!$school) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'School not found'
+                ]);
+            }
+
+            // Verify current password
+            if (!password_verify($currentPassword, $school['password'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Current password is incorrect'
+                ]);
+            }
+
+            // Update password
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $updated = $this->schoolModel->update($schoolId, ['password' => $hashedPassword]);
+
+            if ($updated) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Password updated successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update password'
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', 'Password change error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'An error occurred while updating password: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Validate password strength with comprehensive requirements
+     */
+    private function validatePasswordStrength($password)
+    {
+        $errors = [];
+
+        // Check minimum length
+        if (strlen($password) < 8) {
+            $errors[] = 'at least 8 characters';
+        }
+
+        // Check for uppercase letter
+        if (!preg_match('/[A-Z]/', $password)) {
+            $errors[] = 'one uppercase letter (A-Z)';
+        }
+
+        // Check for lowercase letter
+        if (!preg_match('/[a-z]/', $password)) {
+            $errors[] = 'one lowercase letter (a-z)';
+        }
+
+        // Check for number
+        if (!preg_match('/\d/', $password)) {
+            $errors[] = 'one number (0-9)';
+        }
+
+        // Check for special character
+        if (!preg_match('/[@$!%*?&]/', $password)) {
+            $errors[] = 'one special character (@$!%*?&)';
+        }
+
+        if (empty($errors)) {
+            return [
+                'valid' => true,
+                'message' => 'Password meets all requirements'
+            ];
+        } else {
+            return [
+                'valid' => false,
+                'message' => 'Password must contain: ' . implode(', ', $errors)
+            ];
+        }
     }
 
 

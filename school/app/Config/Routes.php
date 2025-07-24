@@ -151,6 +151,7 @@ $routes->get('schooladmin/getQuestionsForReview', 'SchoolAdmin::getQuestionsForR
 $routes->post('schooladmin/approveQuestion/(:num)', 'SchoolAdmin::approveQuestion/$1');
 $routes->post('schooladmin/rejectQuestion/(:num)', 'SchoolAdmin::rejectQuestion/$1');
 $routes->get('schooladmin/getQuestionDetails/(:num)', 'SchoolAdmin::getQuestionDetails/$1');
+$routes->post('schooladmin/exportQuestions', 'SchoolAdmin::exportQuestions');
 
 // ✅ SchoolAdmin Question Paper Creation Routes
 $routes->get('schooladmin/getApprovedQuestions', 'SchoolAdmin::getApprovedQuestions');
@@ -173,6 +174,10 @@ $routes->get('schooladmin/getNotifications', 'SchoolAdmin::getNotifications');
 $routes->get('schooladmin/getNotificationCount', 'SchoolAdmin::getNotificationCount');
 $routes->get('schooladmin/testNotifications', 'SchoolAdmin::testNotifications');
 $routes->get('schooladmin/testTime', 'SchoolAdmin::testTime');
+
+// ✅ SchoolAdmin Profile Routes
+$routes->get('schooladmin/getProfile', 'SchoolAdmin::getProfile');
+$routes->post('schooladmin/changePassword', 'SchoolAdmin::changePassword');
 
 
 // Staff Routes

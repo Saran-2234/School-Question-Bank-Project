@@ -3243,14 +3243,57 @@ function selectSubjectTemplate(subject, templateType) {
     // Store selected template data
     const template = getTemplateData(templateType, subject);
 
+    // Map template key to database subject name
+    const dbSubjectName = getDbSubjectName(subject);
+
     window.selectedTemplate = {
         subject: subject,
+        dbSubject: dbSubjectName,
         type: templateType,
         template: template
     };
 
+    // Store the database subject name for API calls
+    window.selectedSubject = dbSubjectName;
+
     // Show question paper creation form
     showQuestionPaperForm(subject, templateType);
+
+    // Try to auto-load questions if creation mode is already set
+    setTimeout(() => {
+        autoLoadQuestionsIfReady();
+    }, 1000);
+}
+
+// Map template keys to database subject names
+function getDbSubjectName(templateKey) {
+    const subjectMapping = {
+        'mathematics': 'Mathematics',
+        'science': 'Science',
+        'english': 'English',
+        'tamil': 'Tamil',
+        'socialScience': 'Social Science',
+        'physics': 'Physics',
+        'chemistry': 'Chemistry',
+        'biology': 'Biology',
+        'computerScience': 'Computer Science',
+        'accountancy': 'Accountancy',
+        'commerce': 'Commerce',
+        'economics': 'Economics',
+        'businessMaths': 'Business Mathematics',
+        'history': 'History',
+        'geography': 'Geography',
+        'politicalScience': 'Political Science',
+        'sociology': 'Sociology',
+        'psychology': 'Psychology',
+        'philosophy': 'Philosophy',
+        'homeScience': 'Home Science',
+        'publicAdministration': 'Public Administration',
+        'anthropology': 'Anthropology',
+        'communicativeEnglish': 'Communicative English'
+    };
+
+    return subjectMapping[templateKey] || templateKey;
 }
 
 function getTemplateData(templateType, subject) {
@@ -3525,9 +3568,9 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25, questions: 25 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17, questions: 17 },
+                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8, questions: 8 }
                 ]
             },
 
@@ -3815,6 +3858,14 @@ function showQuestionPaperForm(subject, templateType) {
 
     // Load question sections
     loadQuestionSections(template);
+
+    // Add a test button click handler for immediate testing
+    setTimeout(() => {
+        const debugBtn = document.querySelector('button[onclick="testApiConnection()"]');
+        if (debugBtn) {
+            console.log('Debug button available for testing');
+        }
+    }, 1000);
 }
 
 function closeQuestionPaperForm() {
@@ -3834,14 +3885,18 @@ function loadQuestionSections(template) {
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
-                        <p class="text-sm text-gray-600">${section.instructions} (${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} each)</p>
+                        <p class="text-sm text-gray-600">${section.instructions}</p>
+                        <p class="text-xs text-blue-600 mt-1">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Need ${section.questions || section.questionCount} questions × ${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} = ${section.totalMarks} marks
+                        </p>
                     </div>
                     <div class="text-right">
                         <div class="text-sm text-gray-600">
-                            Selected: <span id="selected-count-${index}" class="font-semibold text-green-600">0</span> / ${section.questionCount}
+                            Selected: <span id="selected-count-${index}" class="font-semibold text-blue-600">0</span> / ${section.questions || section.questionCount}
                         </div>
                         <div class="text-sm text-gray-600">
-                            Marks: <span id="selected-marks-${index}" class="font-semibold text-blue-600">0</span> / ${section.totalMarks}
+                            Marks: <span id="selected-marks-${index}" class="font-semibold text-green-600">0</span> / ${section.totalMarks}
                         </div>
                     </div>
                 </div>
@@ -3856,7 +3911,7 @@ function loadQuestionSections(template) {
                                 class="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200">
                             Clear All
                         </button>
-                        <button onclick="loadQuestionsForSection(${index}, '${section.type}')"
+                        <button onclick="loadQuestionsForSection(${index}, window.selectedSubject || window.selectedTemplate?.dbSubject || '${section.name}', '${section.type}')"
                                 class="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
                             <i class="fas fa-refresh mr-1"></i>Refresh Questions
                         </button>
@@ -3875,10 +3930,67 @@ function loadQuestionSections(template) {
 
     sectionsContainer.innerHTML = sectionsHTML;
 
-    // Load questions for each section
-    template.sections.forEach((section, index) => {
-        loadQuestionsForSection(index, section.type);
-    });
+    // Check creation mode and load questions accordingly
+    if (selectedCreationMode === 'automatic') {
+        // Show automatic generation message
+        sectionsContainer.innerHTML = `
+            <div class="bg-white border border-gray-200 rounded-lg p-8 mb-6 text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-magic text-blue-600 text-2xl mr-3"></i>
+                    <h4 class="text-lg font-semibold text-gray-800">Automatic Question Generation</h4>
+                </div>
+                <p class="text-gray-600 mb-4">Click the button below to automatically generate questions for all sections</p>
+                <button onclick="generateAutomaticQuestions()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-200">
+                    <i class="fas fa-magic mr-2"></i>Generate Questions Automatically
+                </button>
+            </div>
+        `;
+    } else {
+        // Manual mode - load questions for each section
+        const subject = window.selectedSubject || window.selectedTemplate.dbSubject || window.selectedTemplate.subject;
+        console.log('Loading questions for subject:', subject);
+
+        // Ensure we have a creation mode set before loading
+        if (!selectedCreationMode) {
+            console.log('No creation mode set, waiting for user selection');
+            return;
+        }
+
+        // Load questions for each section with multiple attempts
+        const loadWithRetry = () => {
+            let loadedSections = 0;
+            const totalSections = template.sections.length;
+
+            template.sections.forEach((section, index) => {
+                console.log(`Loading section ${index}: ${section.name} (${section.type})`);
+
+                // Check if container exists before loading
+                const container = document.getElementById(`questions-section-${index}`);
+                if (container) {
+                    loadQuestionsForSection(index, subject, section.type);
+                    loadedSections++;
+                } else {
+                    console.warn(`Container questions-section-${index} not found, retrying...`);
+                    // Retry after a short delay
+                    setTimeout(() => {
+                        const retryContainer = document.getElementById(`questions-section-${index}`);
+                        if (retryContainer) {
+                            loadQuestionsForSection(index, subject, section.type);
+                        }
+                    }, 1000);
+                }
+            });
+
+            console.log(`Attempted to load ${loadedSections}/${totalSections} sections`);
+        };
+
+        // Load immediately if DOM is ready, otherwise wait
+        if (document.readyState === 'complete') {
+            loadWithRetry();
+        } else {
+            setTimeout(loadWithRetry, 500);
+        }
+    }
 }
 
 function loadQuestionsForSection(sectionIndex, questionType) {
@@ -3993,54 +4105,11 @@ function selectAllQuestions(sectionIndex) {
     updateSelectedQuestions(sectionIndex);
 }
 
-function clearAllQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
-    checkboxes.forEach(checkbox => {
-        checkbox.checked = false;
-    });
-    updateSelectedQuestions(sectionIndex);
-}
 
-function updateSelectedQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
-    const countElement = document.getElementById(`selected-count-${sectionIndex}`);
-    const marksElement = document.getElementById(`selected-marks-${sectionIndex}`);
 
-    // Calculate total marks for this section
-    let sectionMarks = 0;
-    checkboxes.forEach(checkbox => {
-        const marks = parseInt(checkbox.getAttribute('data-marks')) || 1;
-        sectionMarks += marks;
-    });
 
-    // Update section display
-    if (countElement) {
-        countElement.textContent = checkboxes.length;
-    }
-    if (marksElement) {
-        marksElement.textContent = sectionMarks;
-    }
 
-    // Update overall total marks
-    updateTotalMarks();
-}
 
-function updateTotalMarks() {
-    let totalMarks = 0;
-    const template = window.selectedTemplate.template;
-
-    template.sections.forEach((section, index) => {
-        const marksElement = document.getElementById(`selected-marks-${index}`);
-        if (marksElement) {
-            totalMarks += parseInt(marksElement.textContent) || 0;
-        }
-    });
-
-    const totalMarksElement = document.getElementById('totalMarks');
-    if (totalMarksElement) {
-        totalMarksElement.value = totalMarks;
-    }
-}
 
 function redirectToQuestionCreation(subject, questionType) {
     closeQuestionPaperForm();
@@ -4333,7 +4402,7 @@ function showQuestionPaperForm(subject, templateType) {
                 <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
-                        <p class="text-sm text-gray-600">Fill in the details and select questions for your paper</p>
+                        <p class="text-sm text-gray-600">Choose creation mode and configure your question paper</p>
                     </div>
                     <button class="text-gray-500 hover:text-gray-700" onclick="closeQuestionPaperForm()">
                         <i class="fas fa-times"></i>
@@ -4341,6 +4410,46 @@ function showQuestionPaperForm(subject, templateType) {
                 </div>
 
                 <div class="p-6">
+                    <!-- Creation Mode Selection -->
+                    <div class="mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-cogs text-blue-600 mr-2"></i>Question Selection Mode
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-lg border-2 border-gray-200 p-4 cursor-pointer hover:border-blue-500 transition-colors creation-mode-card" onclick="selectCreationMode('automatic')">
+                                <div class="flex items-center mb-3">
+                                    <input type="radio" name="creationMode" value="automatic" id="automaticMode" class="mr-3 text-blue-600">
+                                    <label for="automaticMode" class="text-lg font-medium text-gray-800 cursor-pointer">
+                                        <i class="fas fa-magic text-blue-600 mr-2"></i>Automatic Selection
+                                    </label>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">System automatically selects questions based on template requirements</p>
+                                <div class="text-xs text-green-600 space-y-1">
+                                    <div><i class="fas fa-check-circle mr-1"></i>Quick and efficient creation</div>
+                                    <div><i class="fas fa-check-circle mr-1"></i>Balanced difficulty distribution</div>
+                                    <div><i class="fas fa-check-circle mr-1"></i>Guaranteed mark requirements</div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg border-2 border-gray-200 p-4 cursor-pointer hover:border-blue-500 transition-colors creation-mode-card" onclick="selectCreationMode('manual')">
+                                <div class="flex items-center mb-3">
+                                    <input type="radio" name="creationMode" value="manual" id="manualMode" class="mr-3 text-blue-600">
+                                    <label for="manualMode" class="text-lg font-medium text-gray-800 cursor-pointer">
+                                        <i class="fas fa-hand-pointer text-orange-600 mr-2"></i>Manual Selection
+                                    </label>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">Manually choose specific questions for each section</p>
+                                <div class="text-xs text-blue-600 space-y-1">
+                                    <div><i class="fas fa-check-circle mr-1"></i>Full control over selection</div>
+                                    <div><i class="fas fa-check-circle mr-1"></i>Custom question arrangement</div>
+                                    <div><i class="fas fa-check-circle mr-1"></i>Personalized paper creation</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="modeDescription" class="mt-4 p-3 bg-white rounded-lg border border-gray-200 hidden">
+                            <div id="modeDescriptionContent"></div>
+                        </div>
+                    </div>
+
                     <!-- Paper Details Form -->
                     <div class="bg-gray-50 rounded-lg p-6 mb-6">
                         <h4 class="text-lg font-semibold text-gray-800 mb-4">Paper Details</h4>
@@ -4434,20 +4543,100 @@ function showQuestionPaperForm(subject, templateType) {
                         `).join('')}
                     </div>
 
+                    <!-- Validation Status -->
+                    <div id="validationStatus" class="mb-6 hidden">
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-exclamation-triangle text-yellow-600 mr-3 mt-1"></i>
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-yellow-800 mb-2">Paper Validation Issues</h5>
+                                    <div id="validationMessages" class="text-sm text-yellow-700 space-y-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completion Status -->
+                    <div id="completionStatus" class="mb-6">
+                        <div class="bg-white border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h5 class="font-medium text-gray-800">Paper Completion Status</h5>
+                                <div id="completionPercentage" class="text-sm font-medium text-gray-600">0%</div>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                                <div id="completionBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                <div class="text-center">
+                                    <div id="selectedQuestions" class="font-medium text-gray-800">0</div>
+                                    <div class="text-gray-600">Questions</div>
+                                </div>
+                                <div class="text-center">
+                                    <div id="currentMarks" class="font-medium text-gray-800">0</div>
+                                    <div class="text-gray-600">Current Marks</div>
+                                </div>
+                                <div class="text-center">
+                                    <div id="targetMarks" class="font-medium text-gray-800">${template.totalMarks}</div>
+                                    <div class="text-gray-600">Target Marks</div>
+                                </div>
+                                <div class="text-center">
+                                    <div id="completionSections" class="font-medium text-gray-800">0/${template.sections.length}</div>
+                                    <div class="text-gray-600">Sections</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Debug Section -->
+                    <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                        <h5 class="font-medium text-gray-800 mb-3">Debug & Testing</h5>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="testApiConnection()"
+                                    class="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">
+                                <i class="fas fa-plug mr-1"></i>Test API
+                            </button>
+                            <button type="button" onclick="debugQuestionLoading()"
+                                    class="px-3 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700">
+                                <i class="fas fa-bug mr-1"></i>Debug Loading
+                            </button>
+                            <button type="button" onclick="reloadAllSections()"
+                                    class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                                <i class="fas fa-refresh mr-1"></i>Reload All
+                            </button>
+                        </div>
+                        <div id="debugOutput" class="mt-2 text-xs text-gray-600 hidden"></div>
+                    </div>
+
                     <!-- Action Buttons -->
-                    <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
-                        <button type="button" onclick="closeQuestionPaperForm()"
-                                class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
-                            Cancel
-                        </button>
-                        <button type="button" onclick="previewQuestionPaper()"
-                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
-                            <i class="fas fa-eye mr-2"></i>Preview
-                        </button>
-                        <button type="button" onclick="saveQuestionPaper()"
-                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
-                            <i class="fas fa-save mr-2"></i>Create Paper
-                        </button>
+                    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+                        <div class="flex items-center space-x-4">
+                            <button type="button" onclick="validatePaper()" id="validateBtn"
+                                    class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200">
+                                <i class="fas fa-check-circle mr-2"></i>Validate Paper
+                            </button>
+                            <div id="validationResult" class="text-sm hidden">
+                                <span id="validationIcon"></span>
+                                <span id="validationText"></span>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="closeQuestionPaperModal()"
+                                    class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                Cancel
+                            </button>
+                            <button type="button" onclick="previewPaper()" id="previewBtn" disabled
+                                    class="px-6 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed transition duration-200">
+                                <i class="fas fa-eye mr-2"></i>Preview
+                            </button>
+                            <button type="button" onclick="saveDraft()" id="saveDraftBtn" disabled
+                                    class="px-6 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Save Draft
+                            </button>
+                            <button type="button" onclick="submitForReview()" id="submitBtn" disabled
+                                    class="px-6 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed transition duration-200">
+                                <i class="fas fa-paper-plane mr-2"></i>Submit for Review
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4455,6 +4644,11 @@ function showQuestionPaperForm(subject, templateType) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Initialize completion status
+    setTimeout(() => {
+        updatePaperCompletionStatus();
+    }, 100);
 }
 
 function closeQuestionPaperForm() {
@@ -4466,33 +4660,90 @@ function closeQuestionPaperForm() {
 
 // Question loading and selection functions
 function loadQuestionsForSection(sectionIndex, subject, questionType) {
+    console.log(`Loading questions for section ${sectionIndex}, subject: ${subject}, type: ${questionType}`);
+
     const container = document.getElementById(`questions-section-${sectionIndex}`);
+    if (!container) {
+        console.error(`Container questions-section-${sectionIndex} not found`);
+        return;
+    }
+
     container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
 
-    // Get staff's approved questions for this subject and type
-    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}?type=${questionType}&status=approved`, {
+    // Use the existing getQuestionsBySubject endpoint
+    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('Response status:', response.status);
+        return response.json();
+    })
     .then(data => {
-        if (data.success && data.questions && data.questions.length > 0) {
-            displayQuestionsForSelection(sectionIndex, data.questions);
+        console.log('API Response:', data);
+
+        if (data.success) {
+            // Use approved_questions if available, otherwise filter from questions
+            let approvedQuestions = data.approved_questions || data.questions.filter(q => q.status === 'approved');
+            console.log(`Total questions: ${data.questions ? data.questions.length : 0}`);
+            console.log(`Approved questions: ${approvedQuestions.length}`);
+
+            // Get section details for mark filtering
+            const template = window.selectedTemplate?.template;
+            const section = template?.sections[sectionIndex];
+
+            // Filter by question type and marks
+            let filteredQuestions = approvedQuestions;
+            if (questionType && questionType !== 'all' && questionType !== 'mixed') {
+                filteredQuestions = approvedQuestions.filter(q => q.question_type === questionType);
+                console.log(`Filtered by type '${questionType}': ${filteredQuestions.length}`);
+            }
+
+            // Filter by marks if section has specific mark requirement
+            if (section && section.marksEach) {
+                filteredQuestions = filteredQuestions.filter(q => parseInt(q.marks) === section.marksEach);
+                console.log(`Filtered by marks (${section.marksEach}): ${filteredQuestions.length}`);
+            }
+
+            if (filteredQuestions.length > 0) {
+                displayQuestionsForSelection(sectionIndex, filteredQuestions, questionType);
+                showNotification(`Loaded ${filteredQuestions.length} questions for section`, 'success');
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-exclamation-triangle text-yellow-500 text-3xl mb-3"></i>
+                        <p class="text-gray-600 mb-2">No approved ${questionType ? questionType.replace('_', ' ') : ''} questions found for ${subject}</p>
+                        <p class="text-sm text-gray-500 mb-4">You need approved questions for this section to create a question paper.</p>
+                        <div class="space-y-2">
+                            <button type="button" onclick="redirectToQuestionCreation('${subject}', '${questionType}')"
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 mr-2">
+                                <i class="fas fa-plus mr-2"></i>Create Questions First
+                            </button>
+                            <button type="button" onclick="loadQuestionsForSection(${sectionIndex}, '${subject}', 'all')"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                <i class="fas fa-refresh mr-2"></i>Show All Question Types
+                            </button>
+                        </div>
+                    </div>
+                `;
+                showNotification(`No ${questionType} questions found for ${subject}`, 'warning');
+            }
         } else {
             container.innerHTML = `
                 <div class="text-center py-8">
                     <i class="fas fa-exclamation-triangle text-yellow-500 text-3xl mb-3"></i>
-                    <p class="text-gray-600 mb-2">No approved ${questionType.replace('_', ' ')} questions found for ${subject}</p>
-                    <p class="text-sm text-gray-500 mb-4">You need approved questions for this section to create a question paper.</p>
+                    <p class="text-gray-600 mb-2">No questions found for ${subject}</p>
+                    <p class="text-sm text-gray-500 mb-4">Create some questions first to use them in question papers.</p>
                     <button type="button" onclick="redirectToQuestionCreation('${subject}', '${questionType}')"
                             class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                        Create Questions First
+                        <i class="fas fa-plus mr-2"></i>Create Questions
                     </button>
                 </div>
             `;
+            showNotification(`No questions found for ${subject}`, 'error');
         }
     })
     .catch(error => {
@@ -4500,106 +4751,529 @@ function loadQuestionsForSection(sectionIndex, subject, questionType) {
         container.innerHTML = `
             <div class="text-center py-8 text-red-500">
                 <i class="fas fa-exclamation-circle text-3xl mb-3"></i>
-                <p>Error loading questions. Please try again.</p>
+                <p class="mb-2">Error loading questions. Please try again.</p>
+                <button type="button" onclick="loadQuestionsForSection(${sectionIndex}, '${subject}', '${questionType}')"
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                    <i class="fas fa-retry mr-2"></i>Retry
+                </button>
             </div>
         `;
+        showNotification('Error loading questions', 'error');
     });
 }
 
-function displayQuestionsForSelection(sectionIndex, questions) {
+function displayQuestionsForSelection(sectionIndex, questions, questionType = 'all') {
     const container = document.getElementById(`questions-section-${sectionIndex}`);
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
 
-    let questionsHTML = '';
+    if (!questions || questions.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-exclamation-triangle text-3xl mb-3"></i>
+                <p>No questions available for selection</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Check if chapter grouping is enabled for this section
+    if (chapterGroupingEnabled[sectionIndex]) {
+        displayQuestionsGroupedByChapter(sectionIndex, questions);
+        return;
+    }
+
+    // Get section requirements
+    const requiredQuestions = section?.questions || 0;
+    const marksEach = section?.marksEach || 0;
+    const sectionName = section?.name || `Section ${sectionIndex + 1}`;
+
+    let questionsHTML = `
+        <div class="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-sm text-blue-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>${sectionName}</strong> - Found ${questions.length} approved question${questions.length > 1 ? 's' : ''}
+                    (${marksEach} mark${marksEach > 1 ? 's' : ''} each)
+                </div>
+                <div class="text-xs text-blue-600">
+                    <i class="fas fa-target mr-1"></i>Need ${requiredQuestions} questions
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <div class="text-xs text-gray-600">
+                    <span id="selected-count-${sectionIndex}">0</span> / ${requiredQuestions} selected
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="selectAllQuestions(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                        <i class="fas fa-check-double mr-1"></i>Select Required (${requiredQuestions})
+                    </button>
+                    <button onclick="clearAllQuestions(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">
+                        <i class="fas fa-times mr-1"></i>Clear All
+                    </button>
+                    <button onclick="toggleChapterGrouping(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">
+                        <i class="fas fa-layer-group mr-1"></i>Group by Chapter
+                    </button>
+                </div>
+            </div>
+            <div id="selection-warning-${sectionIndex}" class="mt-2 text-xs text-red-600 hidden">
+                <i class="fas fa-exclamation-triangle mr-1"></i>
+                <span id="warning-text-${sectionIndex}"></span>
+            </div>
+        </div>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+    `;
+
     questions.forEach((question, qIndex) => {
-        const questionText = question.question_text.length > 100
-            ? question.question_text.substring(0, 100) + '...'
+        const questionText = question.question_text.length > 120
+            ? question.question_text.substring(0, 120) + '...'
             : question.question_text;
 
-        const difficulty = question.difficulty || 'Medium';
+        const difficulty = question.difficulty || 'medium';
         const marks = question.marks || 1;
-        const chapter = question.chapter || 'General';
+        const chapterNumber = question.chapter || 'Ch-?';
+        const chapterName = question.chapter_name || 'General';
+        const topic = question.topic_name || 'General Topic';
+
+        // Format chapter display
+        const chapterDisplay = chapterNumber && chapterName
+            ? `${chapterNumber}: ${chapterName}`
+            : chapterName || chapterNumber || 'General';
+
+        // Difficulty color coding
+        const difficultyColors = {
+            'easy': 'bg-green-100 text-green-800',
+            'medium': 'bg-yellow-100 text-yellow-800',
+            'hard': 'bg-red-100 text-red-800'
+        };
 
         questionsHTML += `
-            <div class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 <input type="checkbox" id="question-${sectionIndex}-${qIndex}"
-                       class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
+                       class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded section-${sectionIndex}-checkbox"
                        data-question-id="${question.id}"
                        data-question-text="${questionText.replace(/"/g, '&quot;')}"
                        data-difficulty="${difficulty}"
                        data-marks="${marks}"
-                       data-chapter="${chapter}"
-                       onchange="updateSelectedQuestions(${sectionIndex})">
+                       data-chapter="${chapterDisplay}"
+                       data-chapter-number="${chapterNumber}"
+                       data-chapter-name="${chapterName}"
+                       data-topic="${topic}"
+                       data-question-type="${question.question_type}"
+                       data-section-index="${sectionIndex}"
+                       onchange="handleQuestionSelection(this, ${sectionIndex})">
                 <div class="flex-1">
                     <label for="question-${sectionIndex}-${qIndex}" class="text-sm text-gray-800 cursor-pointer">
-                        <strong>Q${qIndex + 1}:</strong> ${questionText}
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <strong class="text-gray-900">Q${qIndex + 1}:</strong>
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-md font-medium">
+                                    <i class="fas fa-book-open mr-1"></i>${chapterDisplay}
+                                </span>
+                            </div>
+                            <span class="px-2 py-1 text-xs rounded-full ${difficultyColors[difficulty] || difficultyColors.medium}">
+                                ${difficulty}
+                            </span>
+                        </div>
+                        <div class="text-gray-700 mb-2">${questionText}</div>
                     </label>
-                    <div class="mt-1 text-xs text-gray-500 space-x-4">
-                        <span><i class="fas fa-layer-group mr-1"></i>${difficulty}</span>
-                        <span><i class="fas fa-star mr-1"></i>${marks} mark${marks > 1 ? 's' : ''}</span>
-                        <span><i class="fas fa-book mr-1"></i>${chapter}</span>
-                        <span><i class="fas fa-question-circle mr-1"></i>${question.question_type}</span>
+                    <div class="flex flex-wrap gap-2 text-xs text-gray-500">
+                        <span class="bg-green-100 text-green-700 px-2 py-1 rounded font-medium">
+                            <i class="fas fa-star mr-1"></i>${marks} mark${marks > 1 ? 's' : ''}
+                        </span>
+                        <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                            <i class="fas fa-hashtag mr-1"></i>${chapterNumber}
+                        </span>
+                        <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                            <i class="fas fa-tag mr-1"></i>${topic}
+                        </span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">
+                            <i class="fas fa-question-circle mr-1"></i>${question.question_type.replace('_', ' ')}
+                        </span>
                     </div>
                 </div>
             </div>
         `;
     });
 
+    questionsHTML += '</div>';
     container.innerHTML = questionsHTML;
     updateSelectedQuestions(sectionIndex);
 }
 
+function redirectToQuestionCreation(subject, questionType) {
+    // Close the question paper form
+    closeQuestionPaperForm();
+
+    // Navigate to question creation section
+    showSection('questions-section');
+
+    // Show notification with guidance
+    showNotification(`Create some ${questionType ? questionType.replace('_', ' ') : ''} questions for ${subject} first, then return to create your question paper.`, 'info');
+
+    // Optionally pre-fill the subject in question creation form
+    setTimeout(() => {
+        const subjectSelect = document.getElementById('questionSubject');
+        if (subjectSelect) {
+            subjectSelect.value = subject;
+        }
+
+        const typeSelect = document.getElementById('questionType');
+        if (typeSelect && questionType && questionType !== 'all') {
+            typeSelect.value = questionType;
+        }
+    }, 500);
+}
+
+// Enhanced question selection with limits
+function handleQuestionSelection(checkbox, sectionIndex) {
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+    const maxQuestions = section?.questions || 0;
+
+    const selectedCheckboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
+    const currentCount = selectedCheckboxes.length;
+
+    // Update counter
+    updateSelectionCounter(sectionIndex, currentCount, maxQuestions);
+
+    // Check if trying to select beyond limit
+    if (checkbox.checked && currentCount > maxQuestions) {
+        // Uncheck the checkbox and show warning
+        checkbox.checked = false;
+        showSelectionWarning(sectionIndex, `Maximum ${maxQuestions} questions allowed for this section`);
+        return;
+    }
+
+    // Hide warning if within limits
+    if (currentCount <= maxQuestions) {
+        hideSelectionWarning(sectionIndex);
+    }
+
+    // Update the global selected questions array
+    updateSelectedQuestions(sectionIndex);
+}
+
+function updateSelectionCounter(sectionIndex, current, max) {
+    const counter = document.getElementById(`selected-count-${sectionIndex}`);
+    if (counter) {
+        counter.textContent = current;
+
+        // Color coding
+        if (current === max) {
+            counter.className = 'text-green-600 font-semibold';
+        } else if (current > max) {
+            counter.className = 'text-red-600 font-semibold';
+        } else {
+            counter.className = 'text-blue-600';
+        }
+    }
+}
+
+function showSelectionWarning(sectionIndex, message) {
+    const warning = document.getElementById(`selection-warning-${sectionIndex}`);
+    const warningText = document.getElementById(`warning-text-${sectionIndex}`);
+
+    if (warning && warningText) {
+        warningText.textContent = message;
+        warning.classList.remove('hidden');
+
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+            hideSelectionWarning(sectionIndex);
+        }, 3000);
+    }
+
+    // Also show notification
+    showNotification(message, 'warning');
+}
+
+function hideSelectionWarning(sectionIndex) {
+    const warning = document.getElementById(`selection-warning-${sectionIndex}`);
+    if (warning) {
+        warning.classList.add('hidden');
+    }
+}
+
 function selectAllQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+    const maxQuestions = section?.questions || 0;
+
+    const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox`);
+
+    // First, clear all selections
     checkboxes.forEach(checkbox => {
-        checkbox.checked = true;
+        checkbox.checked = false;
     });
+
+    // Then select only up to the limit
+    let selectedCount = 0;
+    for (let i = 0; i < checkboxes.length && selectedCount < maxQuestions; i++) {
+        checkboxes[i].checked = true;
+        selectedCount++;
+    }
+
+    // Update counter and hide warnings
+    updateSelectionCounter(sectionIndex, selectedCount, maxQuestions);
+    hideSelectionWarning(sectionIndex);
+
+    // Show success message
+    showNotification(`Selected ${selectedCount} questions for ${section?.name || 'section'}`, 'success');
+
     updateSelectedQuestions(sectionIndex);
 }
 
 function clearAllQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
+    const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox`);
     checkboxes.forEach(checkbox => {
         checkbox.checked = false;
     });
+
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+    const maxQuestions = section?.questions || 0;
+
+    updateSelectionCounter(sectionIndex, 0, maxQuestions);
+    hideSelectionWarning(sectionIndex);
+
+    showNotification(`Cleared all selections for ${section?.name || 'section'}`, 'info');
+
     updateSelectedQuestions(sectionIndex);
 }
 
+
+
 function updateSelectedQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+    const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
     const countElement = document.getElementById(`selected-count-${sectionIndex}`);
     const marksElement = document.getElementById(`selected-marks-${sectionIndex}`);
+
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+
+    if (!section) return;
 
     // Calculate total marks for this section
     let sectionMarks = 0;
     checkboxes.forEach(checkbox => {
-        const marks = parseInt(checkbox.getAttribute('data-marks')) || 0;
+        const marks = parseInt(checkbox.getAttribute('data-marks')) || section.marksEach || 0;
         sectionMarks += marks;
     });
 
-    // Update section display
+    // Update section display with color coding
     if (countElement) {
         countElement.textContent = checkboxes.length;
-    }
-    if (marksElement) {
-        marksElement.textContent = sectionMarks;
+
+        const maxQuestions = section.questions || section.questionCount || 0;
+        if (checkboxes.length === maxQuestions) {
+            countElement.className = 'text-green-600 font-semibold';
+        } else if (checkboxes.length > maxQuestions) {
+            countElement.className = 'text-red-600 font-semibold';
+        } else {
+            countElement.className = 'text-blue-600';
+        }
     }
 
-    // Update overall total marks
-    updateTotalMarks();
+    if (marksElement) {
+        marksElement.textContent = sectionMarks;
+
+        if (sectionMarks === section.totalMarks) {
+            marksElement.className = 'font-semibold text-green-600';
+        } else if (sectionMarks > section.totalMarks) {
+            marksElement.className = 'font-semibold text-red-600';
+        } else {
+            marksElement.className = 'font-semibold text-blue-600';
+        }
+    }
+
+    // Update overall paper completion status
+    updatePaperCompletionStatus();
+}
+
+function updatePaperCompletionStatus() {
+    const template = window.selectedTemplate?.template;
+    if (!template) return;
+
+    let totalSelectedQuestions = 0;
+    let totalCurrentMarks = 0;
+    let totalTargetMarks = template.totalMarks || 100;
+    let completedSections = 0;
+    let totalSections = template.sections.length;
+
+    // Calculate totals across all sections
+    template.sections.forEach((section, index) => {
+        const checkboxes = document.querySelectorAll(`.section-${index}-checkbox:checked`);
+        const sectionQuestions = checkboxes.length;
+        const sectionMarks = sectionQuestions * (section.marksEach || 0);
+
+        totalSelectedQuestions += sectionQuestions;
+        totalCurrentMarks += sectionMarks;
+
+        // Check if section is complete
+        const requiredQuestions = section.questions || section.questionCount || 0;
+        if (sectionQuestions === requiredQuestions) {
+            completedSections++;
+        }
+    });
+
+    // Update completion status display
+    const statusElements = {
+        questions: document.getElementById('selectedQuestions'),
+        currentMarks: document.getElementById('currentMarks'),
+        targetMarks: document.getElementById('targetMarks'),
+        sections: document.getElementById('completionSections'),
+        percentage: document.getElementById('completionPercentage'),
+        progressBar: document.getElementById('completionBar')
+    };
+
+    if (statusElements.questions) {
+        statusElements.questions.textContent = totalSelectedQuestions;
+    }
+
+    if (statusElements.currentMarks) {
+        statusElements.currentMarks.textContent = totalCurrentMarks;
+
+        // Color coding for current marks
+        if (totalCurrentMarks === totalTargetMarks) {
+            statusElements.currentMarks.className = 'font-medium text-green-600';
+        } else if (totalCurrentMarks > totalTargetMarks) {
+            statusElements.currentMarks.className = 'font-medium text-red-600';
+        } else {
+            statusElements.currentMarks.className = 'font-medium text-blue-600';
+        }
+    }
+
+    if (statusElements.targetMarks) {
+        statusElements.targetMarks.textContent = totalTargetMarks;
+    }
+
+    if (statusElements.sections) {
+        statusElements.sections.textContent = `${completedSections}/${totalSections}`;
+
+        // Color coding for sections
+        if (completedSections === totalSections) {
+            statusElements.sections.className = 'font-medium text-green-600';
+        } else if (completedSections > 0) {
+            statusElements.sections.className = 'font-medium text-blue-600';
+        } else {
+            statusElements.sections.className = 'font-medium text-gray-800';
+        }
+    }
+
+    // Calculate completion percentage
+    const completionPercentage = totalTargetMarks > 0 ? Math.round((totalCurrentMarks / totalTargetMarks) * 100) : 0;
+
+    if (statusElements.percentage) {
+        statusElements.percentage.textContent = `${completionPercentage}%`;
+
+        // Color coding for percentage
+        if (completionPercentage === 100) {
+            statusElements.percentage.className = 'text-sm font-medium text-green-600';
+        } else if (completionPercentage >= 75) {
+            statusElements.percentage.className = 'text-sm font-medium text-blue-600';
+        } else if (completionPercentage >= 50) {
+            statusElements.percentage.className = 'text-sm font-medium text-yellow-600';
+        } else {
+            statusElements.percentage.className = 'text-sm font-medium text-gray-600';
+        }
+    }
+
+    // Update progress bar
+    if (statusElements.progressBar) {
+        statusElements.progressBar.style.width = `${completionPercentage}%`;
+
+        // Change progress bar color based on completion
+        if (completionPercentage === 100) {
+            statusElements.progressBar.className = 'bg-green-600 h-2 rounded-full transition-all duration-300';
+        } else if (completionPercentage >= 75) {
+            statusElements.progressBar.className = 'bg-blue-600 h-2 rounded-full transition-all duration-300';
+        } else if (completionPercentage >= 50) {
+            statusElements.progressBar.className = 'bg-yellow-600 h-2 rounded-full transition-all duration-300';
+        } else {
+            statusElements.progressBar.className = 'bg-red-600 h-2 rounded-full transition-all duration-300';
+        }
+    }
+
+    // Show completion message if paper is complete
+    const completionMessage = document.getElementById('completion-message');
+    if (completionMessage) {
+        if (completionPercentage === 100 && completedSections === totalSections) {
+            completionMessage.classList.remove('hidden');
+        } else {
+            completionMessage.classList.add('hidden');
+        }
+    }
+
+    // Update action buttons based on completion
+    updateActionButtons(completionPercentage, totalCurrentMarks === totalTargetMarks, completedSections === totalSections);
+
+    // Store current state for actions
+    window.currentPaperState = {
+        totalQuestions: totalSelectedQuestions,
+        currentMarks: totalCurrentMarks,
+        targetMarks: totalTargetMarks,
+        completedSections: completedSections,
+        totalSections: totalSections,
+        completionPercentage: completionPercentage,
+        isComplete: totalCurrentMarks === totalTargetMarks && completedSections === totalSections
+    };
+}
+
+function updateActionButtons(percentage, marksComplete, sectionsComplete) {
+    const validateBtn = document.getElementById('validateBtn');
+    const previewBtn = document.querySelector('button[onclick*="previewPaper"]');
+    const saveDraftBtn = document.querySelector('button[onclick*="saveDraft"]');
+    const submitBtn = document.querySelector('button[onclick*="submitForReview"]');
+
+    // Enable/disable buttons based on completion
+    if (validateBtn) {
+        if (percentage > 0) {
+            validateBtn.disabled = false;
+            validateBtn.className = 'px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200';
+        } else {
+            validateBtn.disabled = true;
+            validateBtn.className = 'px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed';
+        }
+    }
+
+    if (previewBtn) {
+        if (percentage >= 50) {
+            previewBtn.disabled = false;
+            previewBtn.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700';
+        } else {
+            previewBtn.disabled = true;
+            previewBtn.className = 'px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed';
+        }
+    }
+
+    if (saveDraftBtn) {
+        if (percentage > 0) {
+            saveDraftBtn.disabled = false;
+            saveDraftBtn.className = 'px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700';
+        } else {
+            saveDraftBtn.disabled = true;
+            saveDraftBtn.className = 'px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed';
+        }
+    }
+
+    if (submitBtn) {
+        if (marksComplete && sectionsComplete) {
+            submitBtn.disabled = false;
+            submitBtn.className = 'px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700';
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.className = 'px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed';
+        }
+    }
 }
 
 function updateTotalMarks() {
-    const allMarksElements = document.querySelectorAll('[id^="selected-marks-"]');
-    let totalMarks = 0;
-
-    allMarksElements.forEach(element => {
-        totalMarks += parseInt(element.textContent) || 0;
-    });
-
-    const totalMarksInput = document.getElementById('totalMarks');
-    if (totalMarksInput) {
-        totalMarksInput.value = totalMarks;
-    }
+    // Legacy function - now handled by updatePaperCompletionStatus
+    updatePaperCompletionStatus();
 }
 
 function redirectToQuestionCreation(subject, questionType) {
@@ -4774,6 +5448,395 @@ function downloadQuestionPaper(paperId) {
     window.open(`/staff/downloadQuestionPaper/${paperId}`, '_blank');
 }
 
+// Enhanced Question Paper Creation Functions
+let selectedCreationMode = null;
+let paperValidationStatus = {
+    isValid: false,
+    issues: [],
+    completionPercentage: 0,
+    selectedQuestions: 0,
+    currentMarks: 0,
+    completedSections: 0
+};
+
+function selectCreationMode(mode) {
+    selectedCreationMode = mode;
+
+    // Update UI
+    document.querySelectorAll('.creation-mode-card').forEach(card => {
+        card.classList.remove('border-blue-500', 'bg-blue-50');
+        card.classList.add('border-gray-200');
+    });
+
+    const selectedCard = document.querySelector(`input[value="${mode}"]`).closest('.creation-mode-card');
+    selectedCard.classList.add('border-blue-500', 'bg-blue-50');
+    selectedCard.classList.remove('border-gray-200');
+
+    // Check the radio button
+    document.getElementById(mode + 'Mode').checked = true;
+
+    // Show mode description
+    const descriptionDiv = document.getElementById('modeDescription');
+    const contentDiv = document.getElementById('modeDescriptionContent');
+
+    if (mode === 'automatic') {
+        contentDiv.innerHTML = `
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-blue-600 mr-3 mt-1"></i>
+                <div>
+                    <h6 class="font-medium text-gray-800 mb-1">Automatic Mode Selected</h6>
+                    <p class="text-sm text-gray-600">The system will automatically select questions from your approved question bank based on the template requirements. Questions will be distributed evenly across difficulty levels and topics.</p>
+                </div>
+            </div>
+        `;
+    } else {
+        contentDiv.innerHTML = `
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-orange-600 mr-3 mt-1"></i>
+                <div>
+                    <h6 class="font-medium text-gray-800 mb-1">Manual Mode Selected</h6>
+                    <p class="text-sm text-gray-600">You will manually select questions for each section. This gives you full control over which specific questions appear in your paper, but requires more time to complete.</p>
+                </div>
+            </div>
+        `;
+    }
+
+    descriptionDiv.classList.remove('hidden');
+
+    // Enable form sections
+    enableFormSections();
+
+    // Auto-load questions if template is already selected
+    const autoLoaded = autoLoadQuestionsIfReady();
+    if (autoLoaded) {
+        showNotification(`${mode.charAt(0).toUpperCase() + mode.slice(1)} mode selected! Questions loading...`, 'success');
+    } else {
+        showNotification(`${mode.charAt(0).toUpperCase() + mode.slice(1)} mode selected!`, 'success');
+    }
+}
+
+function enableFormSections() {
+    // Enable all form inputs
+    const formInputs = document.querySelectorAll('#questionPaperFormModal input, #questionPaperFormModal select, #questionPaperFormModal textarea');
+    formInputs.forEach(input => {
+        if (!input.readOnly) {
+            input.disabled = false;
+        }
+    });
+}
+
+function autoLoadQuestionsIfReady() {
+    // Check if both template and creation mode are set
+    if (window.selectedTemplate && window.selectedTemplate.template && selectedCreationMode) {
+        console.log('Both template and creation mode ready, auto-loading questions...');
+
+        // Show loading indicators immediately
+        showAutoLoadingMessage();
+
+        // Small delay to ensure DOM is ready, then load questions
+        setTimeout(() => {
+            loadQuestionSections(window.selectedTemplate.template);
+        }, 300);
+
+        return true;
+    }
+    return false;
+}
+
+function validatePaper() {
+    if (!selectedCreationMode) {
+        showNotification('Please select a creation mode first', 'error');
+        return;
+    }
+
+    const formData = collectFormData();
+    const issues = [];
+    let completionPercentage = 0;
+    let selectedQuestions = 0;
+    let currentMarks = 0;
+    let completedSections = 0;
+
+    // Basic form validation
+    if (!formData.title || formData.title.trim() === '') {
+        issues.push('Paper title is required');
+    }
+
+    if (!formData.examDate) {
+        issues.push('Exam date is required');
+    }
+
+    // Section validation
+    const template = window.selectedTemplate.template;
+    template.sections.forEach((section, index) => {
+        const sectionQuestions = formData.selectedQuestions.filter(q => q.sectionIndex === index);
+
+        if (sectionQuestions.length === 0) {
+            issues.push(`Section "${section.name}" has no questions selected`);
+        } else if (sectionQuestions.length < section.questions) {
+            issues.push(`Section "${section.name}" needs ${section.questions} questions, only ${sectionQuestions.length} selected`);
+        } else {
+            completedSections++;
+        }
+
+        selectedQuestions += sectionQuestions.length;
+        currentMarks += sectionQuestions.reduce((sum, q) => sum + (q.marks || 0), 0);
+    });
+
+    // Mark validation
+    if (currentMarks !== template.totalMarks) {
+        issues.push(`Total marks mismatch: Expected ${template.totalMarks}, got ${currentMarks}`);
+    }
+
+    // Calculate completion percentage
+    completionPercentage = Math.round((completedSections / template.sections.length) * 100);
+
+    // Update validation status
+    paperValidationStatus = {
+        isValid: issues.length === 0,
+        issues: issues,
+        completionPercentage: completionPercentage,
+        selectedQuestions: selectedQuestions,
+        currentMarks: currentMarks,
+        completedSections: completedSections
+    };
+
+    updateValidationUI();
+    updateCompletionStatus();
+
+    if (paperValidationStatus.isValid) {
+        showNotification('Paper validation successful! Ready for submission.', 'success');
+        document.getElementById('submitBtn').disabled = false;
+    } else {
+        showNotification(`Validation failed with ${issues.length} issue(s)`, 'error');
+        document.getElementById('submitBtn').disabled = true;
+    }
+}
+
+function updateValidationUI() {
+    const statusDiv = document.getElementById('validationStatus');
+    const messagesDiv = document.getElementById('validationMessages');
+    const resultDiv = document.getElementById('validationResult');
+    const iconSpan = document.getElementById('validationIcon');
+    const textSpan = document.getElementById('validationText');
+
+    if (paperValidationStatus.issues.length > 0) {
+        statusDiv.classList.remove('hidden');
+        messagesDiv.innerHTML = paperValidationStatus.issues.map(issue =>
+            `<div class="flex items-center"><i class="fas fa-exclamation-circle mr-2"></i>${issue}</div>`
+        ).join('');
+
+        iconSpan.innerHTML = '<i class="fas fa-times-circle text-red-600 mr-2"></i>';
+        textSpan.textContent = `${paperValidationStatus.issues.length} issue(s) found`;
+        textSpan.className = 'text-red-600 font-medium';
+    } else {
+        statusDiv.classList.add('hidden');
+        iconSpan.innerHTML = '<i class="fas fa-check-circle text-green-600 mr-2"></i>';
+        textSpan.textContent = 'Paper is valid and ready';
+        textSpan.className = 'text-green-600 font-medium';
+    }
+
+    resultDiv.classList.remove('hidden');
+}
+
+function updateCompletionStatus() {
+    const template = window.selectedTemplate.template;
+
+    document.getElementById('completionPercentage').textContent = paperValidationStatus.completionPercentage + '%';
+    document.getElementById('completionBar').style.width = paperValidationStatus.completionPercentage + '%';
+    document.getElementById('selectedQuestions').textContent = paperValidationStatus.selectedQuestions;
+    document.getElementById('currentMarks').textContent = paperValidationStatus.currentMarks;
+    document.getElementById('completionSections').textContent = `${paperValidationStatus.completedSections}/${template.sections.length}`;
+
+    // Update bar color based on completion
+    const bar = document.getElementById('completionBar');
+    if (paperValidationStatus.completionPercentage === 100) {
+        bar.className = 'bg-green-600 h-2 rounded-full transition-all duration-300';
+    } else if (paperValidationStatus.completionPercentage >= 50) {
+        bar.className = 'bg-yellow-600 h-2 rounded-full transition-all duration-300';
+    } else {
+        bar.className = 'bg-red-600 h-2 rounded-full transition-all duration-300';
+    }
+}
+
+function collectFormData() {
+    return {
+        title: document.getElementById('paperTitle')?.value || '',
+        duration: document.getElementById('paperDuration')?.value || '',
+        totalMarks: document.getElementById('paperTotalMarks')?.value || '',
+        examDate: document.getElementById('paperExamDate')?.value || '',
+        instructions: document.getElementById('paperInstructions')?.value || '',
+        selectedQuestions: window.selectedQuestions || [],
+        creationMode: selectedCreationMode,
+        template: window.selectedTemplate
+    };
+}
+
+function saveDraftPaper() {
+    if (!selectedCreationMode) {
+        showNotification('Please select a creation mode first', 'error');
+        return;
+    }
+
+    const formData = collectFormData();
+
+    // Basic validation for draft
+    if (!formData.title || formData.title.trim() === '') {
+        showNotification('Paper title is required to save draft', 'error');
+        return;
+    }
+
+    // Show loading
+    const btn = document.getElementById('saveDraftBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving Draft...';
+    btn.disabled = true;
+
+    // Prepare data for submission
+    const paperData = {
+        ...formData,
+        status: 'draft',
+        subject: window.selectedSubject,
+        standard: window.selectedTemplate.template.standard || 12
+    };
+
+    fetch('/staff/saveQuestionPaperDraft', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(paperData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper draft saved successfully!', 'success');
+            closeQuestionPaperForm();
+            loadQuestionPapers(); // Refresh the list
+        } else {
+            showNotification(data.message || 'Failed to save draft', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Save draft error:', error);
+        showNotification('Error saving draft', 'error');
+    })
+    .finally(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
+function submitForReview() {
+    if (!selectedCreationMode) {
+        showNotification('Please select a creation mode first', 'error');
+        return;
+    }
+
+    // Validate paper first
+    validatePaper();
+
+    if (!paperValidationStatus.isValid) {
+        showNotification('Please fix all validation issues before submitting', 'error');
+        return;
+    }
+
+    // Show confirmation dialog
+    const confirmModal = `
+        <div id="confirmSubmissionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800">Submit for Review</h3>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-start mb-4">
+                        <i class="fas fa-info-circle text-blue-600 mr-3 mt-1"></i>
+                        <div>
+                            <p class="text-gray-700 mb-2">You are about to submit this question paper for admin review:</p>
+                            <ul class="text-sm text-gray-600 space-y-1 ml-4">
+                                <li>• ${paperValidationStatus.selectedQuestions} questions selected</li>
+                                <li>• ${paperValidationStatus.currentMarks} total marks</li>
+                                <li>• ${paperValidationStatus.completedSections} sections completed</li>
+                                <li>• Creation mode: ${selectedCreationMode}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
+                            <p class="text-sm text-yellow-700">Once submitted, you cannot edit this paper until it's reviewed by the admin.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                    <button onclick="closeConfirmSubmission()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                        Cancel
+                    </button>
+                    <button onclick="confirmSubmitForReview()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-paper-plane mr-2"></i>Submit for Review
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', confirmModal);
+}
+
+function closeConfirmSubmission() {
+    const modal = document.getElementById('confirmSubmissionModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function confirmSubmitForReview() {
+    const formData = collectFormData();
+
+    // Show loading
+    const btn = document.querySelector('#confirmSubmissionModal button[onclick="confirmSubmitForReview()"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+    btn.disabled = true;
+
+    // Prepare data for submission
+    const paperData = {
+        ...formData,
+        status: 'pending_review',
+        subject: window.selectedSubject,
+        standard: window.selectedTemplate.template.standard || 12,
+        validationStatus: paperValidationStatus
+    };
+
+    fetch('/staff/submitQuestionPaperForReview', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(paperData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper submitted for review successfully!', 'success');
+            closeConfirmSubmission();
+            closeQuestionPaperForm();
+            loadQuestionPapers(); // Refresh the list
+        } else {
+            showNotification(data.message || 'Failed to submit for review', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Submit for review error:', error);
+        showNotification('Error submitting for review', 'error');
+    })
+    .finally(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
 // Utility functions for notifications
 function showSuccess(message) {
     showNotification(message, 'success');
@@ -4781,6 +5844,863 @@ function showSuccess(message) {
 
 function showError(message) {
     showNotification(message, 'error');
+}
+
+// Helper Functions
+function collectFormData() {
+    const titleInput = document.getElementById('paperTitle');
+    const durationInput = document.getElementById('paperDuration');
+    const examDateInput = document.getElementById('examDate');
+    const instructionsInput = document.getElementById('paperInstructions');
+
+    if (!titleInput || !durationInput || !examDateInput || !instructionsInput) {
+        return null;
+    }
+
+    const title = titleInput.value.trim();
+    const duration = parseFloat(durationInput.value);
+    const examDate = examDateInput.value;
+    const instructions = instructionsInput.value.trim();
+
+    if (!title || !duration || !examDate || !instructions) {
+        return null;
+    }
+
+    // Collect selected questions
+    const selectedQuestions = [];
+    const template = window.selectedTemplate?.template;
+
+    if (template) {
+        template.sections.forEach((section, sectionIndex) => {
+            const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
+
+            checkboxes.forEach((checkbox, questionIndex) => {
+                selectedQuestions.push({
+                    id: checkbox.getAttribute('data-question-id'),
+                    sectionIndex: sectionIndex,
+                    questionIndex: questionIndex,
+                    question_text: checkbox.getAttribute('data-question-text'),
+                    marks: parseInt(checkbox.getAttribute('data-marks')),
+                    difficulty: checkbox.getAttribute('data-difficulty'),
+                    chapter: checkbox.getAttribute('data-chapter'),
+                    topic: checkbox.getAttribute('data-topic'),
+                    question_type: checkbox.getAttribute('data-question-type')
+                });
+            });
+        });
+    }
+
+    const state = window.currentPaperState;
+
+    return {
+        title: title,
+        subject: window.selectedSubject || window.selectedTemplate?.dbSubject,
+        standard: '12',
+        duration: duration,
+        totalMarks: state?.targetMarks || template?.totalMarks || 100,
+        examDate: examDate,
+        instructions: instructions,
+        selectedQuestions: selectedQuestions,
+        template: template,
+        creationMode: selectedCreationMode
+    };
+}
+
+function generatePreviewHTML(selectedQuestions, template) {
+    const formData = collectFormData();
+
+    if (!formData) {
+        return '<div class="text-center text-red-600">Error generating preview</div>';
+    }
+
+    let previewHTML = `
+        <div class="max-w-4xl mx-auto bg-white">
+            <div class="text-center border-b-2 border-gray-300 pb-4 mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">${formData.title}</h1>
+                <div class="mt-2 text-sm text-gray-600">
+                    <p>Subject: ${formData.subject} | Standard: ${formData.standard} | Duration: ${formData.duration} Hours</p>
+                    <p>Total Marks: ${formData.totalMarks} | Date: ${formData.examDate}</p>
+                </div>
+            </div>
+
+            <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded">
+                <h3 class="font-semibold text-gray-800 mb-2">Instructions:</h3>
+                <div class="text-sm text-gray-700 whitespace-pre-line">${formData.instructions}</div>
+            </div>
+    `;
+
+    // Group questions by section
+    const questionsBySection = {};
+    selectedQuestions.forEach(q => {
+        if (!questionsBySection[q.sectionIndex]) {
+            questionsBySection[q.sectionIndex] = [];
+        }
+        questionsBySection[q.sectionIndex].push(q);
+    });
+
+    // Generate sections
+    template.sections.forEach((section, sectionIndex) => {
+        const sectionQuestions = questionsBySection[sectionIndex] || [];
+
+        if (sectionQuestions.length > 0) {
+            previewHTML += `
+                <div class="mb-8">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h2 class="text-lg font-semibold text-blue-800">${section.name}</h2>
+                        <p class="text-sm text-blue-600">${section.instructions} (${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} each)</p>
+                        <p class="text-xs text-blue-500 mt-1">${sectionQuestions.length} questions | ${sectionQuestions.length * section.marksEach} marks</p>
+                    </div>
+
+                    <div class="space-y-4">
+            `;
+
+            sectionQuestions.forEach((question, index) => {
+                previewHTML += `
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-semibold text-gray-800">${index + 1}.</span>
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                                    ${question.chapter}
+                                </span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">
+                                    ${question.marks} mark${question.marks > 1 ? 's' : ''}
+                                </span>
+                                <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                                    ${question.difficulty}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-gray-700 mb-2">${question.question_text}</div>
+                        <div class="text-xs text-gray-500">
+                            Topic: ${question.topic} | Type: ${question.question_type.replace('_', ' ')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            previewHTML += `
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    previewHTML += '</div>';
+
+    return previewHTML;
+}
+
+function showPreviewModal(previewHTML) {
+    const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden">
+                <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        <i class="fas fa-eye text-blue-600 mr-2"></i>
+                        Question Paper Preview
+                    </h3>
+                    <button onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                    ${previewHTML}
+                </div>
+                <div class="flex justify-end space-x-3 p-4 border-t border-gray-200">
+                    <button onclick="closePreviewModal()"
+                            class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                        Close Preview
+                    </button>
+                    <button onclick="printPreview()"
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-print mr-2"></i>Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closePreviewModal() {
+    const modal = document.getElementById('previewModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function printPreview() {
+    const previewContent = document.querySelector('#previewModal .overflow-y-auto').innerHTML;
+    const printWindow = window.open('', '_blank');
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Question Paper Preview</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .bg-blue-50 { background-color: #eff6ff; }
+                .border { border: 1px solid #d1d5db; }
+                .rounded-lg { border-radius: 8px; }
+                .p-4 { padding: 16px; }
+                .mb-4 { margin-bottom: 16px; }
+                .text-lg { font-size: 18px; }
+                .font-semibold { font-weight: 600; }
+                .text-sm { font-size: 14px; }
+                .text-xs { font-size: 12px; }
+                .space-y-4 > * + * { margin-top: 16px; }
+                @media print {
+                    body { margin: 0; }
+                    .no-print { display: none; }
+                }
+            </style>
+        </head>
+        <body>
+            ${previewContent}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function closeQuestionPaperModal() {
+    const modal = document.getElementById('questionPaperFormModal');
+    if (modal) {
+        modal.remove();
+    }
+
+    // Clear any stored state
+    window.selectedTemplate = null;
+    window.selectedSubject = null;
+    window.currentPaperState = null;
+    window.currentPaperId = null;
+}
+
+// Debug Functions
+function testApiConnection() {
+    const debugOutput = document.getElementById('debugOutput');
+    debugOutput.classList.remove('hidden');
+    debugOutput.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Testing API connection...';
+
+    const subject = window.selectedSubject || 'Computer Science';
+
+    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        debugOutput.innerHTML += `<br>Response Status: ${response.status}`;
+        return response.json();
+    })
+    .then(data => {
+        debugOutput.innerHTML += `<br>API Response: ${JSON.stringify(data, null, 2)}`;
+        if (data.success) {
+            debugOutput.innerHTML += `<br><span class="text-green-600">✅ API Working! Found ${data.approved_count || 0} approved questions</span>`;
+        } else {
+            debugOutput.innerHTML += `<br><span class="text-red-600">❌ API Error: ${data.message}</span>`;
+        }
+    })
+    .catch(error => {
+        debugOutput.innerHTML += `<br><span class="text-red-600">❌ Network Error: ${error.message}</span>`;
+    });
+}
+
+function debugQuestionLoading() {
+    const debugOutput = document.getElementById('debugOutput');
+    debugOutput.classList.remove('hidden');
+
+    let debugInfo = [];
+    debugInfo.push(`Selected Subject: ${window.selectedSubject || 'Not set'}`);
+    debugInfo.push(`Selected Template: ${window.selectedTemplate ? JSON.stringify(window.selectedTemplate) : 'Not set'}`);
+    debugInfo.push(`Creation Mode: ${selectedCreationMode || 'Not set'}`);
+
+    // Check containers
+    const template = window.selectedTemplate?.template;
+    if (template && template.sections) {
+        template.sections.forEach((section, index) => {
+            const container = document.getElementById(`questions-section-${index}`);
+            debugInfo.push(`Section ${index} (${section.name}): Container ${container ? 'Found' : 'Missing'}`);
+        });
+    }
+
+    debugOutput.innerHTML = debugInfo.join('<br>');
+}
+
+function reloadAllSections() {
+    const template = window.selectedTemplate?.template;
+    const subject = window.selectedSubject || window.selectedTemplate?.dbSubject;
+
+    if (!template || !subject) {
+        showNotification('Template or subject not selected', 'error');
+        return;
+    }
+
+    showNotification('Reloading all sections...', 'info');
+
+    template.sections.forEach((section, index) => {
+        setTimeout(() => {
+            loadQuestionsForSection(index, subject, section.type);
+        }, index * 500); // Stagger the requests
+    });
+}
+
+// Add visual loading indicators
+function showSectionLoading(sectionIndex) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    if (container) {
+        container.innerHTML = `
+            <div class="text-center py-8">
+                <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-lg">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Loading questions automatically...
+                </div>
+            </div>
+        `;
+    }
+}
+
+function showAutoLoadingMessage() {
+    const template = window.selectedTemplate?.template;
+    if (template && template.sections) {
+        template.sections.forEach((section, index) => {
+            showSectionLoading(index);
+        });
+    }
+}
+
+// Action Button Functions
+function validatePaper() {
+    const state = window.currentPaperState;
+
+    if (!state) {
+        showNotification('Please select some questions first', 'warning');
+        return;
+    }
+
+    const validationResult = document.getElementById('validationResult');
+    const validationIcon = document.getElementById('validationIcon');
+    const validationText = document.getElementById('validationText');
+
+    let issues = [];
+    let warnings = [];
+
+    // Check if paper is complete
+    if (state.currentMarks !== state.targetMarks) {
+        if (state.currentMarks < state.targetMarks) {
+            issues.push(`Missing ${state.targetMarks - state.currentMarks} marks`);
+        } else {
+            issues.push(`Exceeds target by ${state.currentMarks - state.targetMarks} marks`);
+        }
+    }
+
+    // Check if all sections are complete
+    if (state.completedSections !== state.totalSections) {
+        issues.push(`${state.totalSections - state.completedSections} section(s) incomplete`);
+    }
+
+    // Check individual sections
+    const template = window.selectedTemplate?.template;
+    if (template) {
+        template.sections.forEach((section, index) => {
+            const checkboxes = document.querySelectorAll(`.section-${index}-checkbox:checked`);
+            const requiredQuestions = section.questions || section.questionCount || 0;
+
+            if (checkboxes.length < requiredQuestions) {
+                warnings.push(`${section.name}: Need ${requiredQuestions - checkboxes.length} more questions`);
+            } else if (checkboxes.length > requiredQuestions) {
+                warnings.push(`${section.name}: ${checkboxes.length - requiredQuestions} extra questions selected`);
+            }
+        });
+    }
+
+    // Display validation results
+    if (validationResult) {
+        validationResult.classList.remove('hidden');
+
+        if (issues.length === 0 && warnings.length === 0) {
+            validationIcon.innerHTML = '<i class="fas fa-check-circle text-green-600"></i>';
+            validationText.innerHTML = '<span class="text-green-600">Paper is valid and ready for submission!</span>';
+            showNotification('Paper validation successful!', 'success');
+        } else if (issues.length > 0) {
+            validationIcon.innerHTML = '<i class="fas fa-exclamation-triangle text-red-600"></i>';
+            validationText.innerHTML = `<span class="text-red-600">Issues: ${issues.join(', ')}</span>`;
+            showNotification('Paper has validation issues', 'error');
+        } else {
+            validationIcon.innerHTML = '<i class="fas fa-info-circle text-yellow-600"></i>';
+            validationText.innerHTML = `<span class="text-yellow-600">Warnings: ${warnings.join(', ')}</span>`;
+            showNotification('Paper has warnings but can be submitted', 'warning');
+        }
+    }
+}
+
+function previewPaper() {
+    const state = window.currentPaperState;
+
+    if (!state || state.completionPercentage < 50) {
+        showNotification('Complete at least 50% of the paper to preview', 'warning');
+        return;
+    }
+
+    // Collect selected questions
+    const selectedQuestions = [];
+    const template = window.selectedTemplate?.template;
+
+    if (template) {
+        template.sections.forEach((section, sectionIndex) => {
+            const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
+
+            checkboxes.forEach(checkbox => {
+                selectedQuestions.push({
+                    sectionIndex: sectionIndex,
+                    sectionName: section.name,
+                    questionId: checkbox.getAttribute('data-question-id'),
+                    questionText: checkbox.getAttribute('data-question-text'),
+                    marks: checkbox.getAttribute('data-marks'),
+                    difficulty: checkbox.getAttribute('data-difficulty'),
+                    chapter: checkbox.getAttribute('data-chapter'),
+                    topic: checkbox.getAttribute('data-topic'),
+                    questionType: checkbox.getAttribute('data-question-type')
+                });
+            });
+        });
+    }
+
+    // Generate preview HTML
+    const previewHTML = generatePreviewHTML(selectedQuestions, template);
+
+    // Show preview modal
+    showPreviewModal(previewHTML);
+}
+
+function saveDraft() {
+    const state = window.currentPaperState;
+
+    if (!state || state.totalQuestions === 0) {
+        showNotification('Please select some questions before saving', 'warning');
+        return;
+    }
+
+    // Collect form data
+    const formData = collectFormData();
+
+    if (!formData) {
+        showNotification('Please fill in the paper details', 'error');
+        return;
+    }
+
+    // Show loading
+    showNotification('Saving draft...', 'info');
+
+    // Send to server
+    fetch('/staff/saveQuestionPaperDraft', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Draft saved successfully!', 'success');
+            // Store paper ID for future reference
+            window.currentPaperId = data.paper_id;
+        } else {
+            showNotification('Error saving draft: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving draft:', error);
+        showNotification('Network error while saving draft', 'error');
+    });
+}
+
+function submitForReview() {
+    const state = window.currentPaperState;
+
+    if (!state || !state.isComplete) {
+        showNotification('Please complete the paper before submitting', 'error');
+        return;
+    }
+
+    // Collect form data
+    const formData = collectFormData();
+
+    if (!formData) {
+        showNotification('Please fill in all paper details', 'error');
+        return;
+    }
+
+    // Confirm submission
+    if (!confirm('Are you sure you want to submit this paper for review? You cannot modify it after submission.')) {
+        return;
+    }
+
+    // Show loading
+    showNotification('Submitting for review...', 'info');
+
+    // Send to server
+    fetch('/staff/submitQuestionPaperForReview', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Paper submitted for review successfully!', 'success');
+            // Close modal and refresh
+            closeQuestionPaperModal();
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            showNotification('Error submitting paper: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting paper:', error);
+        showNotification('Network error while submitting paper', 'error');
+    });
+}
+
+// Chapter grouping functionality
+let chapterGroupingEnabled = {};
+
+function toggleChapterGrouping(sectionIndex) {
+    chapterGroupingEnabled[sectionIndex] = !chapterGroupingEnabled[sectionIndex];
+
+    // Get current questions for this section
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    if (!container) return;
+
+    // Re-display questions with/without grouping
+    const subject = window.selectedSubject || window.selectedTemplate?.dbSubject;
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+
+    if (subject && section) {
+        loadQuestionsForSection(sectionIndex, subject, section.type);
+    }
+
+    const isGrouped = chapterGroupingEnabled[sectionIndex];
+    showNotification(
+        `Chapter grouping ${isGrouped ? 'enabled' : 'disabled'} for section`,
+        'info'
+    );
+}
+
+function displayQuestionsGroupedByChapter(sectionIndex, questions) {
+    // Group questions by chapter
+    const questionsByChapter = {};
+    questions.forEach(question => {
+        const chapterNumber = question.chapter || 'Ch-?';
+        const chapterName = question.chapter_name || 'General';
+        const chapterKey = `${chapterNumber}: ${chapterName}`;
+
+        if (!questionsByChapter[chapterKey]) {
+            questionsByChapter[chapterKey] = [];
+        }
+        questionsByChapter[chapterKey].push(question);
+    });
+
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+    const requiredQuestions = section?.questions || 0;
+    const marksEach = section?.marksEach || 0;
+    const sectionName = section?.name || `Section ${sectionIndex + 1}`;
+
+    let questionsHTML = `
+        <div class="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-sm text-blue-800">
+                    <i class="fas fa-layer-group mr-2"></i>
+                    <strong>${sectionName}</strong> - ${questions.length} questions grouped by chapter
+                    (${marksEach} mark${marksEach > 1 ? 's' : ''} each)
+                </div>
+                <div class="text-xs text-blue-600">
+                    <i class="fas fa-target mr-1"></i>Need ${requiredQuestions} questions
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <div class="text-xs text-gray-600">
+                    <span id="selected-count-${sectionIndex}">0</span> / ${requiredQuestions} selected
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="selectAllQuestions(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                        <i class="fas fa-check-double mr-1"></i>Select Required (${requiredQuestions})
+                    </button>
+                    <button onclick="clearAllQuestions(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">
+                        <i class="fas fa-times mr-1"></i>Clear All
+                    </button>
+                    <button onclick="toggleChapterGrouping(${sectionIndex})"
+                            class="px-2 py-1 text-xs bg-orange-600 text-white rounded hover:bg-orange-700">
+                        <i class="fas fa-list mr-1"></i>List View
+                    </button>
+                </div>
+            </div>
+            <div id="selection-warning-${sectionIndex}" class="mt-2 text-xs text-red-600 hidden">
+                <i class="fas fa-exclamation-triangle mr-1"></i>
+                <span id="warning-text-${sectionIndex}"></span>
+            </div>
+        </div>
+        <div class="space-y-4 max-h-96 overflow-y-auto">
+    `;
+
+    // Display questions grouped by chapter
+    Object.keys(questionsByChapter).forEach(chapterKey => {
+        const chapterQuestions = questionsByChapter[chapterKey];
+
+        questionsHTML += `
+            <div class="border border-gray-300 rounded-lg overflow-hidden">
+                <div class="bg-gray-100 px-4 py-2 border-b border-gray-300">
+                    <h4 class="font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-book-open text-blue-600 mr-2"></i>
+                        ${chapterKey}
+                        <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded">
+                            ${chapterQuestions.length} question${chapterQuestions.length > 1 ? 's' : ''}
+                        </span>
+                    </h4>
+                </div>
+                <div class="p-3 space-y-3">
+        `;
+
+        chapterQuestions.forEach((question, qIndex) => {
+            const questionText = question.question_text.length > 120
+                ? question.question_text.substring(0, 120) + '...'
+                : question.question_text;
+
+            const difficulty = question.difficulty || 'medium';
+            const marks = question.marks || 1;
+            const topic = question.topic_name || 'General Topic';
+
+            const difficultyColors = {
+                'easy': 'bg-green-100 text-green-800',
+                'medium': 'bg-yellow-100 text-yellow-800',
+                'hard': 'bg-red-100 text-red-800'
+            };
+
+            const globalIndex = questions.findIndex(q => q.id === question.id);
+
+            questionsHTML += `
+                <div class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <input type="checkbox" id="question-${sectionIndex}-${globalIndex}"
+                           class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded section-${sectionIndex}-checkbox"
+                           data-question-id="${question.id}"
+                           data-question-text="${questionText.replace(/"/g, '&quot;')}"
+                           data-difficulty="${difficulty}"
+                           data-marks="${marks}"
+                           data-chapter="${chapterKey}"
+                           data-topic="${topic}"
+                           data-question-type="${question.question_type}"
+                           data-section-index="${sectionIndex}"
+                           onchange="handleQuestionSelection(this, ${sectionIndex})">
+                    <div class="flex-1">
+                        <label for="question-${sectionIndex}-${globalIndex}" class="text-sm text-gray-800 cursor-pointer">
+                            <div class="flex items-start justify-between mb-2">
+                                <strong class="text-gray-900">Q${globalIndex + 1}:</strong>
+                                <span class="px-2 py-1 text-xs rounded-full ${difficultyColors[difficulty] || difficultyColors.medium}">
+                                    ${difficulty}
+                                </span>
+                            </div>
+                            <div class="text-gray-700 mb-2">${questionText}</div>
+                        </label>
+                        <div class="flex flex-wrap gap-2 text-xs text-gray-500">
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded font-medium">
+                                <i class="fas fa-star mr-1"></i>${marks} mark${marks > 1 ? 's' : ''}
+                            </span>
+                            <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                <i class="fas fa-tag mr-1"></i>${topic}
+                            </span>
+                            <span class="bg-gray-100 px-2 py-1 rounded">
+                                <i class="fas fa-question-circle mr-1"></i>${question.question_type.replace('_', ' ')}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        questionsHTML += `
+                </div>
+            </div>
+        `;
+    });
+
+    questionsHTML += '</div>';
+    container.innerHTML = questionsHTML;
+    updateSelectedQuestions(sectionIndex);
+}
+
+// Automatic Question Selection Functions
+function generateAutomaticQuestions() {
+    if (selectedCreationMode !== 'automatic') {
+        return;
+    }
+
+    const template = window.selectedTemplate.template;
+    const subject = window.selectedSubject;
+
+    showNotification('Generating questions automatically...', 'info');
+
+    fetch('/staff/generateAutomaticQuestions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            subject: subject,
+            template: template,
+            standard: template.standard || 12
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.selectedQuestions = data.questions;
+            displayAutomaticQuestions(data.questions);
+            validatePaper(); // Auto-validate after generation
+            showNotification('Questions generated successfully!', 'success');
+        } else {
+            showNotification(data.message || 'Failed to generate questions automatically', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Automatic generation error:', error);
+        showNotification('Error generating questions automatically', 'error');
+    });
+}
+
+function displayAutomaticQuestions(questions) {
+    const template = window.selectedTemplate.template;
+    const container = document.getElementById('questionSections');
+
+    container.innerHTML = '';
+
+    template.sections.forEach((section, sectionIndex) => {
+        const sectionQuestions = questions.filter(q => q.sectionIndex === sectionIndex);
+
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'bg-white rounded-xl shadow-sm border border-gray-200 mb-6';
+
+        sectionDiv.innerHTML = `
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
+                        <p class="text-sm text-gray-600">${sectionQuestions.length} questions × ${section.marksEach} marks = ${sectionQuestions.length * section.marksEach} marks</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">
+                            <i class="fas fa-magic mr-1"></i>Auto-Generated
+                        </span>
+                        <button onclick="regenerateSection(${sectionIndex})" class="text-indigo-600 hover:text-indigo-800 text-sm">
+                            <i class="fas fa-refresh mr-1"></i>Regenerate
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    ${sectionQuestions.map((question, qIndex) => `
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mr-2">
+                                            Q${qIndex + 1}
+                                        </span>
+                                        <span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full mr-2">
+                                            ${question.difficulty}
+                                        </span>
+                                        <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full">
+                                            ${question.marks} marks
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-800 text-sm mb-2">${question.question_text}</p>
+                                    <div class="text-xs text-gray-500">
+                                        ${question.chapter_name} • ${question.topic_name}
+                                    </div>
+                                </div>
+                                <button onclick="replaceQuestion(${sectionIndex}, ${qIndex})" class="text-gray-400 hover:text-gray-600 ml-4">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${sectionQuestions.length === 0 ? `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-exclamation-circle text-2xl mb-2"></i>
+                        <p>No questions available for this section</p>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        container.appendChild(sectionDiv);
+    });
+}
+
+function regenerateSection(sectionIndex) {
+    const template = window.selectedTemplate.template;
+    const section = template.sections[sectionIndex];
+    const subject = window.selectedSubject;
+
+    showNotification(`Regenerating questions for ${section.name}...`, 'info');
+
+    fetch('/staff/regenerateSection', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            subject: subject,
+            section: section,
+            sectionIndex: sectionIndex,
+            standard: template.standard || 12,
+            excludeQuestions: window.selectedQuestions.map(q => q.id)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Replace questions for this section
+            window.selectedQuestions = window.selectedQuestions.filter(q => q.sectionIndex !== sectionIndex);
+            window.selectedQuestions.push(...data.questions);
+
+            displayAutomaticQuestions(window.selectedQuestions);
+            validatePaper();
+            showNotification(`${section.name} questions regenerated!`, 'success');
+        } else {
+            showNotification(data.message || 'Failed to regenerate section', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Regenerate section error:', error);
+        showNotification('Error regenerating section', 'error');
+    });
 }
 
 function showNotification(message, type = 'info') {

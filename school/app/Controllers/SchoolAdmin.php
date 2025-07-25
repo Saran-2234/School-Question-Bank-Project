@@ -2250,6 +2250,17 @@ class SchoolAdmin extends BaseController
                     ]);
                 }
 
+                // Validate question completeness before allowing PDF export
+                $validationResult = $this->validateQuestionPaperCompleteness($paperId, $paper['total_marks']);
+                if (!$validationResult['isComplete']) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $validationResult['message'],
+                        'validation_error' => true,
+                        'details' => $validationResult['details']
+                    ]);
+                }
+
                 // Get questions for this paper
                 $questions = $db->table('paper_questions pq')
                                ->select('pq.*, q.question_text, q.difficulty, q.chapter_name, q.marks as original_marks')
@@ -2287,6 +2298,23 @@ class SchoolAdmin extends BaseController
                     ]);
                 }
                 $paperData = $request;
+
+                // Validate question completeness for preview PDF
+                if (isset($paperData['selectedQuestions']) && isset($paperData['totalMarks'])) {
+                    $actualMarks = array_sum(array_column($paperData['selectedQuestions'], 'marks'));
+                    if ($actualMarks != $paperData['totalMarks']) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => "Cannot export PDF: Question marks total ({$actualMarks}) does not match the specified total marks ({$paperData['totalMarks']}). Please ensure all questions are added and marks are correctly distributed.",
+                            'validation_error' => true,
+                            'details' => [
+                                'expected_marks' => $paperData['totalMarks'],
+                                'actual_marks' => $actualMarks,
+                                'questions_count' => count($paperData['selectedQuestions'])
+                            ]
+                        ]);
+                    }
+                }
             }
 
             // Generate PDF using PDFService
@@ -2334,6 +2362,17 @@ class SchoolAdmin extends BaseController
                     return $this->response->setJSON([
                         'success' => false,
                         'message' => 'Question paper not found'
+                    ]);
+                }
+
+                // Validate question completeness before allowing answer key export
+                $validationResult = $this->validateQuestionPaperCompleteness($paperId, $paper['total_marks']);
+                if (!$validationResult['isComplete']) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $validationResult['message'],
+                        'validation_error' => true,
+                        'details' => $validationResult['details']
                     ]);
                 }
 
@@ -3089,156 +3128,72 @@ class SchoolAdmin extends BaseController
     }
 
     /**
-     * Get notifications for school admin
+     * Validate question paper completeness before PDF export
      */
-    public function getNotifications()
+    private function validateQuestionPaperCompleteness($paperId, $expectedTotalMarks)
     {
         try {
-            // Debug: Log the request
-            log_message('info', 'getNotifications called');
+            $db = \Config\Database::connect();
 
-            // Check authentication
-            if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
-                log_message('info', 'Authentication failed in getNotifications');
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Authentication required'
-                ]);
-            }
+            // Get all questions for this paper with their marks
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.marks, q.question_text')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
+                           ->where('pq.paper_id', $paperId)
+                           ->get()
+                           ->getResultArray();
 
-            $schoolId = session()->get('school_id');
-            if (!$schoolId) {
-                log_message('info', 'No school_id in session');
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'School information not found'
-                ]);
-            }
+            $questionsCount = count($questions);
+            $actualTotalMarks = array_sum(array_column($questions, 'marks'));
 
-            log_message('info', 'Getting notifications for school_id: ' . $schoolId);
-            $notifications = [];
-
-            // Get pending questions for review
-            $pendingQuestions = $this->questionModel
-                ->where('school_id', $schoolId)
-                ->where('status', 'pending')
-                ->orderBy('created_at', 'DESC')
-                ->limit(5)
-                ->findAll();
-
-            foreach ($pendingQuestions as $question) {
-                // Convert server time to ISO format for consistent frontend handling
-                $createdAt = new \DateTime($question['created_at']);
-                $isoTime = $createdAt->format('c'); // ISO 8601 format with timezone
-
-                log_message('debug', 'Question created_at: ' . $question['created_at'] . ', ISO: ' . $isoTime);
-
-                $notifications[] = [
-                    'id' => 'question_' . $question['id'],
-                    'type' => 'question_review',
-                    'title' => 'New question submitted for review',
-                    'message' => substr($question['question_text'], 0, 100) . '...',
-                    'time' => $isoTime,
-                    'raw_time' => $question['created_at'], // Keep original for debugging
-                    'icon' => 'fas fa-clipboard-question',
-                    'color' => 'blue',
-                    'priority' => 'medium',
-                    'action_url' => '#questions',
-                    'section' => 'questions',
-                    'metadata' => [
-                        'subject' => $question['subject'],
-                        'standard' => 'Class ' . $question['standard']
+            // Check if marks match
+            if ($actualTotalMarks != $expectedTotalMarks) {
+                return [
+                    'isComplete' => false,
+                    'message' => "Cannot export PDF: Question marks total ({$actualTotalMarks}) does not match the specified total marks ({$expectedTotalMarks}). Please ensure all questions are added and marks are correctly distributed before exporting.",
+                    'details' => [
+                        'expected_marks' => $expectedTotalMarks,
+                        'actual_marks' => $actualTotalMarks,
+                        'questions_count' => $questionsCount,
+                        'missing_marks' => $expectedTotalMarks - $actualTotalMarks
                     ]
                 ];
             }
 
-            // Get recently approved questions
-            $approvedQuestions = $this->questionModel
-                ->where('school_id', $schoolId)
-                ->where('status', 'approved')
-                ->where('updated_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
-                ->orderBy('updated_at', 'DESC')
-                ->limit(3)
-                ->findAll();
-
-            foreach ($approvedQuestions as $question) {
-                $updatedAt = new \DateTime($question['updated_at']);
-                $isoTime = $updatedAt->format('c');
-
-                $notifications[] = [
-                    'id' => 'approved_' . $question['id'],
-                    'type' => 'question_approved',
-                    'title' => 'Question approved successfully',
-                    'message' => $question['subject'] . ' - ' . substr($question['question_text'], 0, 80) . '...',
-                    'time' => $isoTime,
-                    'icon' => 'fas fa-check-circle',
-                    'color' => 'green',
-                    'priority' => 'low',
-                    'section' => 'questions',
-                    'metadata' => [
-                        'subject' => $question['subject'],
-                        'standard' => 'Class ' . $question['standard']
+            // Check if there are any questions at all
+            if ($questionsCount == 0) {
+                return [
+                    'isComplete' => false,
+                    'message' => "Cannot export PDF: No questions have been added to this question paper. Please add questions before exporting.",
+                    'details' => [
+                        'expected_marks' => $expectedTotalMarks,
+                        'actual_marks' => 0,
+                        'questions_count' => 0,
+                        'missing_marks' => $expectedTotalMarks
                     ]
                 ];
             }
 
-            // Get recent staff registrations
-            $recentStaff = $this->userModel
-                ->where('school_id', $schoolId)
-                ->where('is_deleted', 0)
-                ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
-                ->orderBy('created_at', 'DESC')
-                ->limit(3)
-                ->findAll();
-
-            foreach ($recentStaff as $staff) {
-                $createdAt = new \DateTime($staff['created_at']);
-                $isoTime = $createdAt->format('c');
-
-                $notifications[] = [
-                    'id' => 'staff_' . $staff['id'],
-                    'type' => 'staff_registered',
-                    'title' => 'New staff member registered',
-                    'message' => $staff['name'] . ' joined the team',
-                    'time' => $isoTime,
-                    'icon' => 'fas fa-user-plus',
-                    'color' => 'yellow',
-                    'priority' => 'low',
-                    'section' => 'staff',
-                    'metadata' => [
-                        'name' => $staff['name'],
-                        'email' => $staff['email']
-                    ]
-                ];
-            }
-
-            // Sort notifications by time (most recent first)
-            usort($notifications, function($a, $b) {
-                return strtotime($b['time']) - strtotime($a['time']);
-            });
-
-            // Limit to 15 most recent notifications
-            $notifications = array_slice($notifications, 0, 15);
-
-            // Get notification count
-            $notificationCount = count($notifications);
-
-            log_message('info', 'Returning ' . $notificationCount . ' notifications');
-
-            return $this->response->setJSON([
-                'success' => true,
-                'notifications' => $notifications,
-                'count' => $notificationCount
-            ]);
+            return [
+                'isComplete' => true,
+                'message' => 'Question paper is complete and ready for export',
+                'details' => [
+                    'expected_marks' => $expectedTotalMarks,
+                    'actual_marks' => $actualTotalMarks,
+                    'questions_count' => $questionsCount
+                ]
+            ];
 
         } catch (\Exception $e) {
-            log_message('error', 'Error fetching notifications: ' . $e->getMessage());
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Failed to load notifications'
-            ]);
+            log_message('error', 'Error validating question paper completeness: ' . $e->getMessage());
+            return [
+                'isComplete' => false,
+                'message' => 'Error validating question paper. Please try again.',
+                'details' => []
+            ];
         }
     }
+
 
     /**
      * Get notification count for school admin
@@ -3529,6 +3484,7 @@ class SchoolAdmin extends BaseController
             ];
         }
     }
+
 
 
 }

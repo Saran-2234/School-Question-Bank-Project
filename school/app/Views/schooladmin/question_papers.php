@@ -543,6 +543,927 @@
             updateProgress();
         }
 
+        function updateQuestionMarks(sectionIndex, questionIndex, newMarks) {
+            // Validate input
+            const marks = parseInt(newMarks);
+            if (isNaN(marks) || marks < 1 || marks > 20) {
+                showNotification('Marks must be between 1 and 20', 'error');
+                return;
+            }
+
+            // Mark the input as changed
+            const input = event.target;
+            input.classList.add('border-green-400', 'bg-green-50', 'text-green-800');
+            input.classList.remove('border-orange-300', 'bg-orange-50', 'text-orange-800');
+
+            // Get all marks inputs in this section to recalculate
+            const sectionInputs = document.querySelectorAll(`[data-section-index="${sectionIndex}"] input[type="number"]`);
+            let sectionMarks = 0;
+
+            sectionInputs.forEach(input => {
+                sectionMarks += parseInt(input.value) || 0;
+            });
+
+            // Update section marks display with highlight
+            const sectionMarksSpan = document.getElementById(`section-marks-${sectionIndex}`);
+            if (sectionMarksSpan) {
+                sectionMarksSpan.textContent = sectionMarks + ' Marks';
+                sectionMarksSpan.classList.add('bg-yellow-100', 'text-yellow-800');
+                sectionMarksSpan.classList.remove('bg-green-100', 'text-green-800');
+            }
+
+            // Recalculate total marks from all sections
+            let totalMarks = 0;
+            const allSections = document.querySelectorAll('[data-section-index]');
+            allSections.forEach(section => {
+                const inputs = section.querySelectorAll('input[type="number"]');
+                inputs.forEach(input => {
+                    totalMarks += parseInt(input.value) || 0;
+                });
+            });
+
+            // Update total marks display with highlight
+            const totalMarksSpan = document.getElementById('preview-total-marks');
+            if (totalMarksSpan) {
+                totalMarksSpan.textContent = totalMarks;
+                totalMarksSpan.classList.add('bg-yellow-200', 'px-2', 'py-1', 'rounded', 'font-bold');
+            }
+
+            showNotification('Marks updated successfully', 'success');
+        }
+
+        function saveMarksChanges() {
+            // Get all marks inputs and update the form data
+            const allInputs = document.querySelectorAll('#previewModal input[type="number"]');
+            let updatedQuestions = [];
+
+            allInputs.forEach(input => {
+                const sectionIndex = input.getAttribute('data-section-index');
+                const questionIndex = input.getAttribute('data-question-index');
+                const marks = parseInt(input.value);
+
+                updatedQuestions.push({
+                    sectionIndex: sectionIndex,
+                    questionIndex: questionIndex,
+                    marks: marks
+                });
+            });
+
+            // Store updated marks in a global variable for later use
+            window.updatedMarks = updatedQuestions;
+
+            showNotification('Marks changes saved! These will be applied when you create the paper.', 'success');
+        }
+
+        function downloadPDF() {
+            const formData = collectFormData();
+
+            // Apply updated marks if they exist
+            if (window.updatedMarks && window.updatedMarks.length > 0) {
+                const template = window.selectedTemplate.template;
+
+                window.updatedMarks.forEach(update => {
+                    const sectionName = template.sections[update.sectionIndex].name;
+                    const questionInSection = formData.selectedQuestions.filter(q => q.section_name === sectionName)[update.questionIndex];
+
+                    if (questionInSection) {
+                        questionInSection.marks = update.marks;
+                    }
+                });
+
+                // Recalculate total marks
+                formData.totalMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            }
+
+            if (!validateFormData(formData, true)) {
+                return;
+            }
+
+            // Additional validation for PDF export
+            const actualMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            if (actualMarks !== formData.totalMarks) {
+                showValidationError(
+                    `Cannot export PDF: Question marks total (${actualMarks}) does not match the specified total marks (${formData.totalMarks}). Please ensure all questions are added and marks are correctly distributed.`,
+                    {
+                        expected_marks: formData.totalMarks,
+                        actual_marks: actualMarks,
+                        questions_count: formData.selectedQuestions.length,
+                        missing_marks: formData.totalMarks - actualMarks
+                    }
+                );
+                return;
+            }
+
+            // Show loading state
+            const downloadBtn = event.target;
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating PDF...';
+            downloadBtn.disabled = true;
+
+            // Send data to server for PDF generation
+            fetch('<?= base_url() ?>schooladmin/downloadQuestionPaperPDF', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                // Try to get error message from response
+                return response.text().then(text => {
+                    let errorMessage = 'Failed to generate PDF';
+                    try {
+                        const jsonError = JSON.parse(text);
+                        errorMessage = jsonError.message || errorMessage;
+                    } catch (e) {
+                        // If it's HTML error page, extract message
+                        if (text.includes('<p>')) {
+                            const match = text.match(/<p>(.*?)<\/p>/);
+                            if (match) {
+                                errorMessage = match[1];
+                            }
+                        }
+                    }
+                    throw new Error(errorMessage);
+                });
+            })
+            .then(blob => {
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `question_paper_${formData.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification('PDF downloaded successfully!', 'success');
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download PDF. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            });
+        }
+
+        function finalizeQuestionPaper() {
+            const formData = collectFormData();
+
+            // Apply updated marks if they exist
+            if (window.updatedMarks && window.updatedMarks.length > 0) {
+                const template = window.selectedTemplate.template;
+
+                window.updatedMarks.forEach(update => {
+                    const sectionName = template.sections[update.sectionIndex].name;
+                    const questionInSection = formData.selectedQuestions.filter(q => q.section_name === sectionName)[update.questionIndex];
+
+                    if (questionInSection) {
+                        questionInSection.marks = update.marks;
+                    }
+                });
+
+                // Recalculate total marks
+                formData.totalMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+
+                showNotification('Applied updated marks to question paper', 'success');
+            }
+
+            handleQuestionPaperSubmission(null, formData);
+            closePreviewModal();
+        }
+
+        function handleQuestionPaperSubmission(event, previewData = null) {
+            if (event) {
+                event.preventDefault();
+            }
+
+            const formData = previewData || collectFormData();
+
+            if (!validateFormData(formData)) {
+                return;
+            }
+
+            // Check if we're editing or creating
+            const isEditing = window.editingPaperId;
+            const actionText = isEditing ? 'Updating' : 'Creating';
+            const successText = isEditing ? 'updated' : 'created';
+
+            // Show loading state
+            showNotification(`${actionText} question paper...`, 'info');
+
+            // Prepare data for API
+            const apiData = {
+                title: formData.title,
+                standard: formData.standard,
+                subject: formData.subject,
+                duration: formData.duration,
+                totalMarks: formData.totalMarks,
+                academicYear: formData.academicYear,
+                examType: formData.examType,
+                examDate: formData.examDate,
+                instructions: formData.instructions,
+                status: formData.status || 'draft',
+                selectedQuestions: formData.selectedQuestions
+            };
+
+            // Determine API endpoint and method
+            const apiUrl = isEditing
+                ? `<?= base_url() ?>schooladmin/updateQuestionPaper/${window.editingPaperId}`
+                : '<?= base_url() ?>schooladmin/createQuestionPaper';
+
+            const method = isEditing ? 'PUT' : 'POST';
+
+            // For PUT requests, we need to send JSON
+            const requestOptions = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(apiData)
+            };
+
+            // For POST requests (create), use FormData
+            if (!isEditing) {
+                const formDataObj = new FormData();
+                Object.keys(apiData).forEach(key => {
+                    if (key === 'selectedQuestions') {
+                        formDataObj.append(key, JSON.stringify(apiData[key]));
+                    } else {
+                        formDataObj.append(key, apiData[key]);
+                    }
+                });
+                requestOptions.body = formDataObj;
+                delete requestOptions.headers['Content-Type']; // Let browser set it for FormData
+            }
+
+            // Send data to server
+            fetch(apiUrl, requestOptions)
+            .then(response => response.json())
+            .then(data => {
+                console.log(`Question Paper ${actionText} Response:`, data);
+
+                if (data.success) {
+                    showNotification(`Question paper ${successText} successfully!`, 'success');
+                    closeQuestionPaperForm();
+
+                    // Clear editing mode
+                    if (isEditing) {
+                        window.editingPaperId = null;
+                    }
+
+                    // Refresh the question papers list
+                    loadQuestionPapersList();
+
+                    // Show the paper details
+                    setTimeout(() => {
+                        showQuestionPaperDetails(data.paper_id);
+                    }, 1000);
+                } else {
+                    showNotification('Error: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error(`Error ${actionText.toLowerCase()} question paper:`, error);
+                showNotification(`Failed to ${actionText.toLowerCase()} question paper. Please try again.`, 'error');
+            });
+        }
+
+        // Load and display question papers list
+        function loadQuestionPapersList(status = null) {
+            const container = document.querySelector('.bg-white.rounded-xl.shadow-sm.border.border-gray-200:last-child .p-6');
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-spinner fa-spin text-indigo-500 text-3xl mb-3"></i>
+                    <p class="text-gray-600">Loading question papers...</p>
+                </div>
+            `;
+
+            // Build API URL
+            let apiUrl = '<?= base_url() ?>schooladmin/getQuestionPapers';
+            if (status) {
+                apiUrl += `?status=${status}`;
+            }
+
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayQuestionPapersList(data.data);
+                    } else {
+                        showNoQuestionPapersMessage();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading question papers:', error);
+                    showNoQuestionPapersMessage();
+                });
+        }
+
+        function displayQuestionPapersList(papers) {
+            const container = document.querySelector('.bg-white.rounded-xl.shadow-sm.border.border-gray-200:last-child .p-6');
+
+            if (papers.length === 0) {
+                showNoQuestionPapersMessage();
+                return;
+            }
+
+            let papersHTML = `
+                <div class="space-y-4">
+            `;
+
+            papers.forEach(paper => {
+                const statusColor = {
+                    'draft': 'bg-yellow-100 text-yellow-800',
+                    'published': 'bg-green-100 text-green-800',
+                    'archived': 'bg-gray-100 text-gray-800'
+                };
+
+                papersHTML += `
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3">
+                                    <h4 class="text-lg font-semibold text-gray-800">${paper.title}</h4>
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full ${statusColor[paper.status] || 'bg-gray-100 text-gray-800'}">
+                                        ${paper.status ? (paper.status.charAt(0).toUpperCase() + paper.status.slice(1)) : 'Unknown'}
+                                    </span>
+                                </div>
+                                <div class="mt-2 flex items-center space-x-6 text-sm text-gray-600">
+                                    <span><i class="fas fa-book mr-1"></i>${paper.subject}</span>
+                                    <span><i class="fas fa-graduation-cap mr-1"></i>Standard ${paper.standard}</span>
+                                    <span><i class="fas fa-clock mr-1"></i>${paper.duration} Hours</span>
+                                    <span><i class="fas fa-star mr-1"></i>${paper.total_marks} Marks</span>
+                                    <span><i class="fas fa-question-circle mr-1"></i>${paper.questions_count} Questions</span>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500">
+                                    Created by ${paper.created_by_name || 'Unknown'} on ${new Date(paper.created_at).toLocaleDateString()}
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="showQuestionPaperDetails(${paper.id})"
+                                        class="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
+                                    <i class="fas fa-eye mr-1"></i>View
+                                </button>
+                                <button onclick="downloadQuestionPaper(${paper.id})" id="download-btn-${paper.id}"
+                                        class="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700">
+                                    <i class="fas fa-download mr-1"></i>PDF
+                                </button>
+                                <button onclick="downloadAnswerKey(${paper.id})" id="answer-key-btn-${paper.id}"
+                                        class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
+                                    <i class="fas fa-key mr-1"></i>Answer Key
+                                </button>
+                                ${paper.status === 'draft' ? `
+                                    <button onclick="editQuestionPaper(${paper.id})"
+                                            class="px-3 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700">
+                                        <i class="fas fa-edit mr-1"></i>Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                <div class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-green-800">Section Complete</p>
+                                        <p class="text-xs text-green-600">${section.questions} questions automatically selected from approved question bank</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+        }
+
+        function closePaperDetailsModal() {
+            const modal = document.getElementById('paperDetailsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function downloadQuestionPaper(paperId) {
+            // Show loading notification
+            showNotification('Validating question paper...', 'info');
+
+            // First validate the question paper completeness via AJAX
+            fetch(`<?= base_url() ?>schooladmin/downloadQuestionPaperPDF/${paperId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json, application/pdf'
+                }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
+
+                if (contentType && contentType.includes('application/json')) {
+                    // This is an error response
+                    return response.json().then(data => {
+                        if (data.validation_error) {
+                            showValidationError(data.message, data.details);
+                        } else {
+                            showNotification(data.message || 'Failed to download question paper', 'error');
+                        }
+                    });
+                } else if (contentType && contentType.includes('application/pdf')) {
+                    // This is a PDF response, trigger download
+                    showNotification('Generating PDF...', 'info');
+                    const downloadUrl = `<?= base_url() ?>schooladmin/downloadQuestionPaperPDF/${paperId}`;
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `question_paper_${paperId}.pdf`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showNotification('PDF download started!', 'success');
+                } else {
+                    showNotification('Unexpected response format', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download question paper', 'error');
+            });
+        }
+
+        function downloadAnswerKey(paperId) {
+            // Show loading notification
+            showNotification('Validating question paper...', 'info');
+
+            // First validate the question paper completeness via AJAX
+            fetch(`<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json, application/pdf'
+                }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
+
+                if (contentType && contentType.includes('application/json')) {
+                    // This is an error response
+                    return response.json().then(data => {
+                        if (data.validation_error) {
+                            showValidationError(data.message, data.details);
+                        } else {
+                            showNotification(data.message || 'Failed to download answer key', 'error');
+                        }
+                    });
+                } else if (contentType && contentType.includes('application/pdf')) {
+                    // This is a PDF response, trigger download
+                    showNotification('Generating Answer Key PDF...', 'info');
+                    const downloadUrl = `<?= base_url() ?>schooladmin/downloadAnswerKeyPDF/${paperId}`;
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `answer_key_${paperId}.pdf`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showNotification('Answer Key PDF download started!', 'success');
+                } else {
+                    showNotification('Unexpected response format', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download answer key', 'error');
+            });
+        }
+
+        function downloadAnswerKeyFromPreview() {
+            const formData = collectFormData();
+
+            // Apply updated marks if they exist
+            if (window.updatedMarks && window.updatedMarks.length > 0) {
+                const template = window.selectedTemplate.template;
+
+                window.updatedMarks.forEach(update => {
+                    const sectionName = template.sections[update.sectionIndex].name;
+                    const questionInSection = formData.selectedQuestions.filter(q => q.section_name === sectionName)[update.questionIndex];
+
+                    if (questionInSection) {
+                        questionInSection.marks = update.marks;
+                    }
+                });
+
+                // Recalculate total marks
+                formData.totalMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            }
+
+            if (!validateFormData(formData, true)) {
+                return;
+            }
+
+            // Additional validation for answer key export
+            const actualMarks = formData.selectedQuestions.reduce((sum, q) => sum + parseInt(q.marks), 0);
+            if (actualMarks !== formData.totalMarks) {
+                showValidationError(
+                    `Cannot export Answer Key: Question marks total (${actualMarks}) does not match the specified total marks (${formData.totalMarks}). Please ensure all questions are added and marks are correctly distributed.`,
+                    {
+                        expected_marks: formData.totalMarks,
+                        actual_marks: actualMarks,
+                        questions_count: formData.selectedQuestions.length,
+                        missing_marks: formData.totalMarks - actualMarks
+                    }
+                );
+                return;
+            }
+
+            // Show loading state
+            const downloadBtn = event.target;
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating Answer Key...';
+            downloadBtn.disabled = true;
+
+            // Send data to server for answer key PDF generation
+            fetch('<?= base_url() ?>schooladmin/downloadAnswerKeyPDF', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('Failed to generate answer key PDF');
+            })
+            .then(blob => {
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `answer_key_${formData.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification('Answer Key PDF downloaded successfully!', 'success');
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showNotification('Failed to download Answer Key PDF. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            });
+        }
+
+        function editQuestionPaper(paperId) {
+            // Clear any existing error notifications first
+            clearErrorNotifications();
+
+            // Show loading notification
+            showNotification('Loading question paper for editing...', 'info');
+
+            const editUrl = `<?= base_url() ?>schooladmin/getQuestionPaperForEdit/${paperId}`;
+            console.log('Edit URL:', editUrl); // Debug logging
+
+            // Fetch paper data for editing
+            fetch(editUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+                .then(response => {
+                    console.log('Edit response status:', response.status); // Debug logging
+                    console.log('Edit response headers:', response.headers); // Debug logging
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Edit response:', data); // Debug logging
+                    console.log('Paper data:', data.data?.paper); // Debug paper data specifically
+                    console.log('Paper subject:', data.data?.paper?.subject); // Debug subject specifically
+                    if (data.success) {
+                        // Close the details modal first
+                        closePaperDetailsModal();
+
+                        // Load the paper data into the form
+                        loadPaperForEditing(data.data);
+
+                        showNotification('Question paper loaded for editing', 'success');
+                    } else {
+                        console.error('Edit error:', data.message); // Debug logging
+                        showNotification('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading paper for edit:', error);
+                    showNotification('Failed to load question paper for editing: ' + error.message, 'error');
+                });
+        }
+
+        function clearErrorNotifications() {
+            // Remove any existing error notifications
+            const errorNotifications = document.querySelectorAll('.notification.error, .alert-danger, .bg-red-100');
+            errorNotifications.forEach(notification => {
+                if (notification.textContent.includes('Failed to load question paper for editing')) {
+                    notification.remove();
+                }
+            });
+        }
+
+        function loadPaperForEditing(paperData) {
+            console.log('Loading paper for editing:', paperData); // Debug logging
+            console.log('paperData.paper:', paperData.paper); // Debug paper object
+            console.log('paperData.questions:', paperData.questions); // Debug questions array
+
+            const paper = paperData.paper;
+            const questions = paperData.questions;
+
+            // Validate that we have the expected data structure
+            if (!paper) {
+                console.error('Paper data is missing from response:', paperData);
+                showNotification('Error: Invalid response structure - paper data missing.', 'error');
+                return;
+            }
+
+            // Set editing mode
+            window.editingPaperId = paper.id;
+
+            // Validate required paper data
+            if (!paper.subject || paper.subject.trim() === '') {
+                console.error('Paper subject is missing:', paper);
+                showNotification('Error: Question paper subject is missing. Cannot load for editing.', 'error');
+                return;
+            }
+
+            if (!paper.standard) {
+                console.error('Paper standard is missing:', paper);
+                showNotification('Error: Question paper standard is missing. Cannot load for editing.', 'error');
+                return;
+            }
+
+            // Determine template based on subject and standard
+            // Handle subject key mapping more robustly
+            let subjectKey = (paper.subject || '').toLowerCase().replace(/\s+/g, '');
+
+            // If subject key is empty, use a default
+            if (!subjectKey) {
+                console.warn('Empty subject key, using default mathematics');
+                subjectKey = 'mathematics';
+            }
+
+            // Handle special cases for subject mapping
+            const subjectKeyMappings = {
+                'computerscience': 'computerScience',
+                'businessmathematics': 'businessMaths',
+                'communicativeenglish': 'communicativeEnglish',
+                'politicalscience': 'politicalScience',
+                'advancedtamil': 'advancedTamil',
+                'homescience': 'homeScience',
+                'basicmechanicalengineering': 'basicMechanicalEngineering',
+                'computertechnology': 'computerTechnology',
+                'textileanddressdesigning': 'textileAndDressDesigning',
+                'officemanagementandsecretaryship': 'officeManagementAndSecretaryship'
+            };
+
+            // Apply mapping if exists
+            if (subjectKeyMappings[subjectKey]) {
+                subjectKey = subjectKeyMappings[subjectKey];
+            }
+
+            console.log('Subject mapping:', paper.subject, '->', subjectKey); // Debug logging
+
+            let template;
+            let templateType;
+
+            // Determine template type based on standard and ensure templates are loaded
+            if (paper.standard == 10) {
+                templateType = 'sslc';
+                // Load SSLC templates if not already loaded
+                if (!window.sslcTemplates) {
+                    loadSSLCTemplate(true);
+                }
+                console.log('Available SSLC templates:', Object.keys(window.sslcTemplates || {}));
+                template = window.sslcTemplates && window.sslcTemplates[subjectKey] ?
+                          window.sslcTemplates[subjectKey] :
+                          (window.sslcTemplates && window.sslcTemplates.mathematics ? window.sslcTemplates.mathematics : null);
+            } else if (paper.standard == 11) {
+                templateType = 'hsc1';
+                // Load HSC1 templates if not already loaded
+                if (!window.hsc1Templates) {
+                    loadHSC1Template(true);
+                }
+                console.log('Available HSC1 templates:', Object.keys(window.hsc1Templates || {}));
+                template = window.hsc1Templates && window.hsc1Templates[subjectKey] ?
+                          window.hsc1Templates[subjectKey] :
+                          (window.hsc1Templates && window.hsc1Templates.mathematics ? window.hsc1Templates.mathematics : null);
+            } else if (paper.standard == 12) {
+                templateType = 'hsc2';
+                // Load HSC2 templates if not already loaded
+                if (!window.hsc2Templates) {
+                    loadHSC2Template(true);
+                }
+                console.log('Available HSC2 templates:', Object.keys(window.hsc2Templates || {}));
+                template = window.hsc2Templates && window.hsc2Templates[subjectKey] ?
+                          window.hsc2Templates[subjectKey] :
+                          (window.hsc2Templates && window.hsc2Templates.mathematics ? window.hsc2Templates.mathematics : null);
+            } else {
+                // Default to SSLC for other standards
+                templateType = 'sslc';
+                // Load SSLC templates if not already loaded
+                if (!window.sslcTemplates) {
+                    loadSSLCTemplate(true);
+                }
+                console.log('Available SSLC templates (default):', Object.keys(window.sslcTemplates || {}));
+                template = window.sslcTemplates && window.sslcTemplates[subjectKey] ?
+                          window.sslcTemplates[subjectKey] :
+                          (window.sslcTemplates && window.sslcTemplates.mathematics ? window.sslcTemplates.mathematics : null);
+            }
+
+            console.log('Selected template:', template); // Debug logging
+
+            // Check if template is valid
+            if (!template || !template.sections) {
+                console.error('Invalid template selected:', template);
+                showNotification('Error: Could not load template for this subject and standard', 'error');
+                return;
+            }
+
+            // Set selected template
+            window.selectedTemplate = {
+                subject: paper.subject,
+                type: templateType,
+                template: template
+            };
+
+            // Show the form
+            showQuestionPaperForm();
+
+            // Wait for form to be fully rendered before setting values
+            setTimeout(() => {
+                // Fill form fields with error checking
+                const setFieldValue = (id, value) => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.value = value || '';
+                    } else {
+                        console.warn(`Form field with ID '${id}' not found`);
+                    }
+                };
+
+                setFieldValue('paperTitle', paper.title);
+                setFieldValue('academicYear', paper.academic_year);
+                setFieldValue('examType', paper.exam_type);
+                setFieldValue('examDate', paper.exam_date);
+                setFieldValue('examDuration', paper.duration); // Use examDuration instead of duration
+                setFieldValue('instructions', paper.instructions);
+
+                // Load questions into sections
+                loadQuestionsForEditing(questions, template);
+            }, 100);
+
+            // Update form title to indicate editing
+            const formTitle = document.querySelector('#questionPaperForm h2');
+            if (formTitle) {
+                formTitle.innerHTML = '<i class="fas fa-edit mr-2"></i>Edit Question Paper';
+                formTitle.classList.add('text-orange-600');
+            }
+
+            // Add editing indicator
+            const formContainer = document.getElementById('questionPaperForm');
+            if (formContainer) {
+                const editingBadge = document.createElement('div');
+                editingBadge.className = 'mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg';
+                editingBadge.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-info-circle text-orange-600 mr-2"></i>
+                        <p class="text-sm text-orange-800">
+                            <strong>Editing Mode:</strong> You are editing an existing question paper.
+                            Changes will update the current paper.
+                        </p>
+                    </div>
+                `;
+                editingBadge.id = 'editing-indicator';
+
+                const firstChild = formContainer.firstElementChild;
+                if (firstChild) {
+                    formContainer.insertBefore(editingBadge, firstChild.nextSibling);
+                }
+            }
+
+            // Change submit button text
+            const submitBtn = document.querySelector('#questionPaperForm button[onclick="handleQuestionPaperSubmission(event)"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Update Question Paper';
+                submitBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                submitBtn.classList.add('bg-orange-600', 'hover:bg-orange-700');
+            }
+        }
+
+        function loadQuestionsForEditing(questions, template) {
+            console.log('Loading questions for editing:', questions, template); // Debug logging
+
+            // Validate inputs
+            if (!template || !template.sections) {
+                console.error('Invalid template provided to loadQuestionsForEditing:', template);
+                return;
+            }
+
+            if (!Array.isArray(questions)) {
+                console.error('Invalid questions array provided to loadQuestionsForEditing:', questions);
+                return;
+            }
+
+            // Group questions by section
+            const questionsBySection = {};
+            questions.forEach(question => {
+                const sectionName = question.section_name;
+                if (!questionsBySection[sectionName]) {
+                    questionsBySection[sectionName] = [];
+                }
+                questionsBySection[sectionName].push(question);
+            });
+
+            console.log('Questions grouped by section:', questionsBySection); // Debug logging
+
+            // Load questions for each section
+            template.sections.forEach((section, sectionIndex) => {
+                const sectionQuestions = questionsBySection[section.name] || [];
+
+                if (sectionQuestions.length > 0) {
+                    // Simulate loading questions for this section
+                    displayQuestionsInSection(sectionQuestions, sectionIndex, section.name, '', section);
+
+                    // Pre-select the questions
+                    setTimeout(() => {
+                        sectionQuestions.forEach((question, qIndex) => {
+                            const checkbox = document.querySelector(`#questions-section-${sectionIndex} input[value="${question.id}"]`);
+                            if (checkbox) {
+                                checkbox.checked = true;
+
+                                // Set custom marks if different from default
+                                if (question.marks !== section.marksEach) {
+                                    checkbox.setAttribute('data-custom-marks', question.marks);
+                                }
+
+                                // Trigger change event to update counters
+                                checkbox.dispatchEvent(new Event('change'));
+                            }
+                        });
+                    }, 500);
+                }
+            });
+        }
+
+        function deleteQuestionPaper(paperId) {
+            if (!confirm('Are you sure you want to delete this question paper? This action cannot be undone.')) {
+                return;
+            }
+
+            // Show loading notification
+            showNotification('Deleting question paper...', 'info');
+
+            fetch(`<?= base_url() ?>schooladmin/deleteQuestionPaper/${paperId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    // Reload the question papers list
+                    loadQuestionPapersList();
+                } else {
+                    showNotification(data.message || 'Failed to delete question paper', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Delete error:', error);
+                showNotification('Error deleting question paper', 'error');
+            });
+        }
+
         // Update progress bar and enable/disable buttons
         function updateProgress() {
             const progressPercent = (currentMarks / totalMarks) * 100;
@@ -655,14 +1576,69 @@
             }, 5000);
         }
 
-        // Create final question paper
-        function createQuestionPaper() {
-            showNotification('Question paper creation functionality has been removed', 'info');
+        // Function to show detailed validation error
+        function showValidationError(message, details) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 transform transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Validation Error</h3>
+                    </div>
+
+                    <div class="mb-6">
+                        <p class="text-gray-700 mb-4">${message}</p>
+
+                        ${details ? `
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-2">
+                                <h4 class="font-medium text-gray-800 mb-2">Details:</h4>
+                                <div class="text-sm text-gray-600 space-y-1">
+                                    <div class="flex justify-between">
+                                        <span>Expected Total Marks:</span>
+                                        <span class="font-medium">${details.expected_marks}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Current Total Marks:</span>
+                                        <span class="font-medium">${details.actual_marks}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Questions Count:</span>
+                                        <span class="font-medium">${details.questions_count}</span>
+                                    </div>
+                                    ${details.missing_marks ? `
+                                        <div class="flex justify-between text-red-600">
+                                            <span>Missing Marks:</span>
+                                            <span class="font-medium">${details.missing_marks}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="this.closest('.fixed').remove()"
+                                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Add click outside to close
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
         }
 
-
-
-        // Initialize page
+        // Handle navigation to dashboard sections
         document.addEventListener('DOMContentLoaded', function() {
             console.log('Question Papers page initialized');
 

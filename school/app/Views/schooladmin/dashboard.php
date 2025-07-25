@@ -427,7 +427,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <?php if (!empty($subject_performance)): ?>
                             <?php foreach ($subject_performance as $subject): ?>
-                                <div class="p-4 bg-gradient-to-r from-<?= $subject['color'] ?>-50 to-<?= $subject['color'] ?>-100 rounded-lg">
+                                <div class="p-4 bg-gradient-to-r from-<?= $subject['color'] ?>-50 to-<?= $subject['color'] ?>-100 rounded-lg cursor-pointer hover:from-<?= $subject['color'] ?>-100 hover:to-<?= $subject['color'] ?>-200 transition-all duration-200 transform hover:scale-105 hover:shadow-md"
+                                     onclick="navigateToSubjectQuestions('<?= esc($subject['name']) ?>')"
+                                     title="Click to view <?= esc($subject['name']) ?> questions">
                                     <div class="flex items-center justify-between">
                                         <div>
                                             <p class="text-sm font-medium text-<?= $subject['color'] ?>-700"><?= esc($subject['name']) ?></p>
@@ -4334,6 +4336,27 @@ function navigateToApprovalStats() {
             statsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }, 300);
+}
+
+function navigateToSubjectQuestions(subjectName) {
+    // Show the questions section
+    showSection('questions');
+    // Wait for section to load, then set the subject filter
+    setTimeout(() => {
+        const subjectFilter = document.getElementById('subject-filter');
+        if (subjectFilter) {
+            // Clear other filters first
+            document.getElementById('question-search').value = '';
+            document.getElementById('standard-filter').value = '';
+            document.getElementById('type-filter').value = '';
+            document.getElementById('staff-filter').value = '';
+            document.getElementById('review-status-filter').value = 'all';
+
+            // Set the subject filter
+            subjectFilter.value = subjectName;
+            loadQuestionsForReview(1); // Reload with subject filter
+        }
+    }, 200);
 }
 
 

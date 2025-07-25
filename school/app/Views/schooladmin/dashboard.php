@@ -1154,31 +1154,33 @@
                                 <h2 class="text-xl font-bold text-gray-800">Question Paper Review</h2>
                                 <p class="text-gray-600 text-sm mt-1">Review and manage created question papers</p>
                             </div>
-                            <div class="flex items-center space-x-2">
-                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">Coming Soon</span>
+                            <div class="flex items-center space-x-3">
+                                <select id="paper-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadQuestionPapersForReview(1)">
+                                    <option value="all">All Papers</option>
+                                    <option value="pending_review" selected>Pending Review</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="draft">Drafts</option>
+                                </select>
+                                <button onclick="loadQuestionPapersForReview(1)" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                    <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                </button>
                             </div>
                         </div>
                     </div>
 
                     <div class="p-6">
-                        <div class="text-center py-12">
-                            <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <i class="fas fa-clipboard-check text-teal-600 text-2xl"></i>
+                        <!-- Question Papers List -->
+                        <div id="question-papers-list">
+                            <div class="text-center py-8">
+                                <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-500">Loading question papers...</p>
                             </div>
-                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Question Paper Review System</h3>
-                            <p class="text-gray-600 mb-4 max-w-md mx-auto">
-                                This section will contain tools to review, approve, and manage question papers created by staff members.
-                            </p>
-                            <div class="bg-gray-50 rounded-lg p-4 max-w-md mx-auto">
-                                <p class="text-sm text-gray-700 font-medium mb-2">Planned Features:</p>
-                                <ul class="text-sm text-gray-600 space-y-1 text-left">
-                                    <li>• Review submitted question papers</li>
-                                    <li>• Approve or reject papers with feedback</li>
-                                    <li>• Track paper creation workflow</li>
-                                    <li>• Quality assurance tools</li>
-                                    <li>• Version control and history</li>
-                                </ul>
-                            </div>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div id="papers-pagination" class="mt-6 flex justify-center">
+                            <!-- Pagination will be loaded here -->
                         </div>
                     </div>
                 </div>
@@ -1608,6 +1610,82 @@
 
 
         </main>
+    </div>
+
+    <!-- Question Paper Review Modal -->
+    <div id="questionPaperModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Question Paper Review</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideQuestionPaperModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Paper Details -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title</label>
+                        <p id="paper-modal-title" class="text-gray-800 bg-gray-50 p-3 rounded-lg font-semibold">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                        <p id="paper-modal-subject" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
+                        <p id="paper-modal-standard" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Created By</label>
+                        <p id="paper-modal-created-by" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                        <p id="paper-modal-duration" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                        <p id="paper-modal-total-marks" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                    <div id="paper-modal-instructions" class="text-gray-800 bg-gray-50 p-4 rounded-lg min-h-[60px]">-</div>
+                </div>
+
+                <!-- Questions Section -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Questions</label>
+                    <div id="paper-modal-questions" class="bg-gray-50 p-4 rounded-lg max-h-96 overflow-y-auto">
+                        <div class="text-center text-gray-500">Loading questions...</div>
+                    </div>
+                </div>
+
+                <!-- Admin Feedback -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Admin Feedback</label>
+                    <textarea id="paper-admin-feedback" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Add feedback for the staff member..."></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-3">
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50" onclick="hideQuestionPaperModal()">
+                        Close
+                    </button>
+                    <button id="paper-reject-btn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700" onclick="rejectQuestionPaperFromModal()">
+                        <i class="fas fa-times mr-2"></i>Reject
+                    </button>
+                    <button id="paper-approve-btn" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" onclick="approveQuestionPaperFromModal()">
+                        <i class="fas fa-check mr-2"></i>Approve
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Question Review Modal -->
@@ -4966,6 +5044,477 @@ function showPasswordMessage(message, type) {
         </div>
     </div>
 </div>
+
+<script>
+// Question Paper Review Functions
+function loadQuestionPapersForReview(page = 1) {
+    const statusFilter = document.getElementById('paper-status-filter').value;
+    const listContainer = document.getElementById('question-papers-list');
+
+    // Show loading
+    listContainer.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-4"></i>
+            <p class="text-gray-500">Loading question papers...</p>
+        </div>
+    `;
+
+    fetch(`<?= site_url('schooladmin/getQuestionPapersForReview') ?>?page=${page}&status=${statusFilter}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayQuestionPapers(data.papers);
+            displayPapersPagination(data.pagination, page);
+        } else {
+            listContainer.innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-400 mb-4"></i>
+                    <p class="text-red-500">${data.message || 'Error loading question papers'}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading question papers:', error);
+        listContainer.innerHTML = `
+            <div class="text-center py-8">
+                <i class="fas fa-exclamation-triangle text-3xl text-red-400 mb-4"></i>
+                <p class="text-red-500">Error loading question papers</p>
+            </div>
+        `;
+    });
+}
+
+function displayQuestionPapers(papers) {
+    const listContainer = document.getElementById('question-papers-list');
+
+    if (!papers || papers.length === 0) {
+        listContainer.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-clipboard-list text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">No Question Papers Found</h3>
+                <p class="text-gray-500">No question papers match the current filter criteria.</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '<div class="space-y-4">';
+
+    papers.forEach(paper => {
+        const statusColor = getStatusColor(paper.status);
+        const statusText = getStatusText(paper.status);
+
+        html += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h3 class="text-lg font-semibold text-gray-800">${paper.title}</h3>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full ${statusColor}">${statusText}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm text-gray-600">
+                            <div>
+                                <span class="font-medium">Standard:</span> ${paper.standard}
+                            </div>
+                            <div>
+                                <span class="font-medium">Subject:</span> ${paper.subject}
+                            </div>
+                            <div>
+                                <span class="font-medium">Duration:</span> ${paper.duration} hours
+                            </div>
+                            <div>
+                                <span class="font-medium">Total Marks:</span> ${paper.total_marks}
+                            </div>
+                        </div>
+
+                        <div class="text-sm text-gray-500 mb-3">
+                            <span>Created by: ${paper.staff_name || 'Unknown'}</span> •
+                            <span>Created: ${formatDate(paper.created_at)}</span>
+                            ${paper.reviewed_at ? ` • <span>Reviewed: ${formatDate(paper.reviewed_at)}</span>` : ''}
+                        </div>
+
+                        ${paper.admin_feedback ? `
+                            <div class="bg-gray-50 border-l-4 border-gray-400 p-3 mb-3">
+                                <p class="text-sm text-gray-700"><strong>Admin Feedback:</strong> ${paper.admin_feedback}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex flex-col space-y-2 ml-4">
+                        <button onclick="viewQuestionPaper(${paper.id})" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                            <i class="fas fa-eye mr-2"></i>View
+                        </button>
+
+                        ${paper.status === 'pending_review' ? `
+                            <button onclick="approveQuestionPaper(${paper.id})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                <i class="fas fa-check mr-2"></i>Approve
+                            </button>
+                            <button onclick="rejectQuestionPaper(${paper.id})" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm">
+                                <i class="fas fa-times mr-2"></i>Reject
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    listContainer.innerHTML = html;
+}
+
+function getStatusColor(status) {
+    const colors = {
+        'draft': 'bg-gray-100 text-gray-800',
+        'pending_review': 'bg-yellow-100 text-yellow-800',
+        'approved': 'bg-green-100 text-green-800',
+        'rejected': 'bg-red-100 text-red-800',
+        'published': 'bg-blue-100 text-blue-800',
+        'archived': 'bg-gray-100 text-gray-600'
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+}
+
+function getStatusText(status) {
+    const texts = {
+        'draft': 'Draft',
+        'pending_review': 'Pending Review',
+        'approved': 'Approved',
+        'rejected': 'Rejected',
+        'published': 'Published',
+        'archived': 'Archived'
+    };
+    return texts[status] || status;
+}
+
+function displayPapersPagination(pagination, currentPage) {
+    const paginationContainer = document.getElementById('papers-pagination');
+
+    if (!pagination || pagination.totalPages <= 1) {
+        paginationContainer.innerHTML = '';
+        return;
+    }
+
+    let html = '<div class="flex items-center space-x-2">';
+
+    // Previous button
+    if (currentPage > 1) {
+        html += `<button onclick="loadQuestionPapersForReview(${currentPage - 1})" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Previous</button>`;
+    }
+
+    // Page numbers
+    for (let i = Math.max(1, currentPage - 2); i <= Math.min(pagination.totalPages, currentPage + 2); i++) {
+        const isActive = i === currentPage;
+        html += `<button onclick="loadQuestionPapersForReview(${i})" class="px-3 py-2 border ${isActive ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-300 hover:bg-gray-50'} rounded-lg">${i}</button>`;
+    }
+
+    // Next button
+    if (currentPage < pagination.totalPages) {
+        html += `<button onclick="loadQuestionPapersForReview(${currentPage + 1})" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Next</button>`;
+    }
+
+    html += '</div>';
+    paginationContainer.innerHTML = html;
+}
+
+function viewQuestionPaper(paperId) {
+    currentQuestionPaperId = paperId;
+
+    fetch(`<?= site_url('schooladmin/viewQuestionPaper') ?>/${paperId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const paper = data.data;
+
+            // Populate modal fields
+            document.getElementById('paper-modal-title').textContent = paper.title || 'Untitled Paper';
+            document.getElementById('paper-modal-subject').textContent = paper.subject || '-';
+            document.getElementById('paper-modal-standard').textContent = paper.standard || '-';
+            document.getElementById('paper-modal-created-by').textContent = paper.created_by_name || 'Unknown';
+            document.getElementById('paper-modal-duration').textContent = paper.duration ? `${paper.duration} minutes` : '-';
+            document.getElementById('paper-modal-total-marks').textContent = paper.total_marks || '-';
+            document.getElementById('paper-modal-instructions').textContent = paper.instructions || 'No instructions provided';
+
+            // Display questions
+            displayQuestionsInModal(paper.questions || []);
+
+            // Set existing feedback
+            document.getElementById('paper-admin-feedback').value = paper.admin_feedback || '';
+
+            // Show/hide action buttons based on status
+            const approveBtn = document.getElementById('paper-approve-btn');
+            const rejectBtn = document.getElementById('paper-reject-btn');
+
+            if (paper.status === 'pending_review') {
+                approveBtn.style.display = 'inline-block';
+                rejectBtn.style.display = 'inline-block';
+            } else {
+                approveBtn.style.display = 'none';
+                rejectBtn.style.display = 'none';
+            }
+
+            // Show modal
+            document.getElementById('questionPaperModal').classList.remove('hidden');
+        } else {
+            showErrorModal('Error', 'Error loading question paper: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorModal('Error', 'Error loading question paper details');
+    });
+}
+
+// Global variable to track current question paper ID
+let currentQuestionPaperId = null;
+
+// Hide question paper modal
+function hideQuestionPaperModal() {
+    document.getElementById('questionPaperModal').classList.add('hidden');
+    currentQuestionPaperId = null;
+}
+
+// Display questions in the modal
+function displayQuestionsInModal(questions) {
+    const container = document.getElementById('paper-modal-questions');
+
+    if (!questions || questions.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">No questions found</div>';
+        return;
+    }
+
+    let html = '';
+    let currentSection = '';
+    let questionNumber = 1;
+
+    questions.forEach((question, index) => {
+        // Add section header if section changes
+        if (question.section_name && question.section_name !== currentSection) {
+            currentSection = question.section_name;
+            html += `
+                <div class="mb-4 mt-6 first:mt-0">
+                    <h4 class="text-lg font-semibold text-gray-800 border-b-2 border-blue-500 pb-2">${currentSection}</h4>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="mb-4 p-4 border border-gray-200 rounded-lg bg-white">
+                <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="font-semibold text-gray-800">${questionNumber}.</span>
+                        <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                            ${question.chapter || 'No Chapter'}
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">
+                            ${question.marks} mark${question.marks > 1 ? 's' : ''}
+                        </span>
+                        <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                            ${question.difficulty || 'Medium'}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-gray-700 mb-2">${question.question_text || 'No question text'}</div>
+
+                ${question.question_type === 'mcq' && (question.option_a || question.option_b || question.option_c || question.option_d) ? `
+                    <div class="mt-3 space-y-1">
+                        <div class="text-sm text-gray-600">Options:</div>
+                        ${question.option_a ? `<div class="text-sm ml-4">A) ${question.option_a}</div>` : ''}
+                        ${question.option_b ? `<div class="text-sm ml-4">B) ${question.option_b}</div>` : ''}
+                        ${question.option_c ? `<div class="text-sm ml-4">C) ${question.option_c}</div>` : ''}
+                        ${question.option_d ? `<div class="text-sm ml-4">D) ${question.option_d}</div>` : ''}
+                        ${question.correct_answer ? `<div class="text-sm ml-4 font-semibold text-green-600">Correct: ${question.correct_answer}</div>` : ''}
+                    </div>
+                ` : ''}
+
+                <div class="text-xs text-gray-500 mt-2">
+                    Topic: ${question.topic_name || 'Not specified'} | Type: ${question.question_type ? question.question_type.replace('_', ' ') : 'Not specified'}
+                </div>
+            </div>
+        `;
+        questionNumber++;
+    });
+
+    container.innerHTML = html;
+}
+
+// Approve question paper from modal
+function approveQuestionPaperFromModal() {
+    if (!currentQuestionPaperId) return;
+
+    const feedback = document.getElementById('paper-admin-feedback').value;
+
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question paper?', function() {
+        const formData = new FormData();
+        formData.append('feedback', feedback);
+
+        fetch(`<?= site_url('schooladmin/approveQuestionPaper') ?>/${currentQuestionPaperId}`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessModal('Success!', 'Question paper approved successfully!');
+                hideQuestionPaperModal();
+                loadQuestionPapersForReview(currentPage);
+            } else {
+                showErrorModal('Error', 'Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorModal('Error', 'Error approving question paper');
+        });
+    });
+}
+
+// Reject question paper from modal
+function rejectQuestionPaperFromModal() {
+    if (!currentQuestionPaperId) return;
+
+    const feedback = document.getElementById('paper-admin-feedback').value;
+
+    if (!feedback.trim()) {
+        showErrorModal('Validation Error', 'Please provide feedback for rejection');
+        return;
+    }
+
+    showConfirmModal('Confirm Rejection', 'Are you sure you want to reject this question paper?', function() {
+        const formData = new FormData();
+        formData.append('feedback', feedback);
+
+        fetch(`<?= site_url('schooladmin/rejectQuestionPaper') ?>/${currentQuestionPaperId}`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessModal('Success!', 'Question paper rejected successfully!');
+                hideQuestionPaperModal();
+                loadQuestionPapersForReview(currentPage);
+            } else {
+                showErrorModal('Error', 'Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorModal('Error', 'Error rejecting question paper');
+        });
+    });
+}
+
+function approveQuestionPaper(paperId) {
+    const feedback = prompt('Enter approval feedback (optional):');
+
+    if (feedback === null) return; // User cancelled
+
+    fetch(`<?= site_url('schooladmin/approveQuestionPaper') ?>`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            paper_id: paperId,
+            feedback: feedback
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper approved successfully!', 'success');
+            loadQuestionPapersForReview(); // Reload the list
+        } else {
+            showNotification(data.message || 'Error approving question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error approving question paper:', error);
+        showNotification('Error approving question paper', 'error');
+    });
+}
+
+function rejectQuestionPaper(paperId) {
+    const feedback = prompt('Enter rejection reason (required):');
+
+    if (!feedback || feedback.trim() === '') {
+        showNotification('Rejection reason is required', 'error');
+        return;
+    }
+
+    fetch(`<?= site_url('schooladmin/rejectQuestionPaper') ?>`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            paper_id: paperId,
+            feedback: feedback
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper rejected', 'success');
+            loadQuestionPapersForReview(); // Reload the list
+        } else {
+            showNotification(data.message || 'Error rejecting question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error rejecting question paper:', error);
+        showNotification('Error rejecting question paper', 'error');
+    });
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}
+
+// Load question papers when the section is shown
+document.addEventListener('DOMContentLoaded', function() {
+    // Add event listener for when question-paper-review section is shown
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                const target = mutation.target;
+                if (target.id === 'question-paper-review-section' && !target.classList.contains('hidden')) {
+                    loadQuestionPapersForReview(1);
+                }
+            }
+        });
+    });
+
+    const reviewSection = document.getElementById('question-paper-review-section');
+    if (reviewSection) {
+        observer.observe(reviewSection, { attributes: true });
+    }
+});
+</script>
 
 </body>
 </html>

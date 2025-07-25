@@ -169,6 +169,13 @@ $routes->get('schooladmin/downloadAnswerKeyPDF/(:num)', 'SchoolAdmin::downloadAn
 $routes->get('schooladmin/getQuestionPaperForEdit/(:num)', 'SchoolAdmin::getQuestionPaperForEdit/$1');
 $routes->put('schooladmin/updateQuestionPaper/(:num)', 'SchoolAdmin::updateQuestionPaper/$1');
 
+// ✅ SchoolAdmin Question Paper Review Routes
+$routes->get('schooladmin/getQuestionPapersForReview', 'SchoolAdmin::getQuestionPapersForReview');
+$routes->post('schooladmin/approveQuestionPaper/(:num)', 'SchoolAdmin::approveQuestionPaper/$1');
+$routes->post('schooladmin/rejectQuestionPaper/(:num)', 'SchoolAdmin::rejectQuestionPaper/$1');
+$routes->get('schooladmin/getQuestionPaperForReview/(:num)', 'SchoolAdmin::getQuestionPaperForReview/$1');
+$routes->get('schooladmin/viewQuestionPaper/(:num)', 'SchoolAdmin::viewQuestionPaper/$1');
+
 // ✅ SchoolAdmin Notification Routes
 $routes->get('schooladmin/getNotifications', 'SchoolAdmin::getNotifications');
 $routes->get('schooladmin/getNotificationCount', 'SchoolAdmin::getNotificationCount');
@@ -206,6 +213,8 @@ $routes->get('staff/testUpdate/(:num)', 'Staff::testUpdate/$1');
 // Staff Question Paper Management Routes
 $routes->get('staff/getQuestionPapers', 'Staff::getQuestionPapers');
 $routes->post('staff/createQuestionPaper', 'Staff::createQuestionPaper');
+$routes->post('staff/saveQuestionPaperDraft', 'Staff::saveQuestionPaperDraft');
+$routes->post('staff/submitQuestionPaperForReview', 'Staff::submitQuestionPaperForReview');
 $routes->get('staff/getQuestionPaper/(:num)', 'Staff::getQuestionPaper/$1');
 $routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1');
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');

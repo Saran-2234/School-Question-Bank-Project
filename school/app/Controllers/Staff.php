@@ -1224,7 +1224,7 @@ class Staff extends BaseController
                 foreach ($request['questions'] as $index => $questionData) {
                     $paperQuestionData = [
                         'paper_id' => $paperId,
-                        'question_id' => $questionData['question_id'],
+                        'question_id' => $questionData['id'] ?? $questionData['question_id'],
                         'question_order' => $index + 1,
                         'marks' => $questionData['marks'] ?? 1,
                         'section_name' => $questionData['section_name'] ?? '',
@@ -1421,7 +1421,7 @@ class Staff extends BaseController
                         'question_id' => $question['id'],
                         'question_order' => $index + 1,
                         'marks' => $question['marks'],
-                        'created_at' => date('Y-m-d H:i:s')
+                        'section_name' => $question['section_name'] ?? 'Section ' . ($question['sectionIndex'] + 1)
                     ]);
                 }
             }
@@ -1472,7 +1472,7 @@ class Staff extends BaseController
                 'total_marks' => (int)$data['totalMarks'],
                 'exam_date' => $data['examDate'],
                 'instructions' => $data['instructions'],
-                'status' => 'published', // Using published as review status
+                'status' => 'pending_review', // Submit for admin review
                 'academic_year' => date('Y') . '-' . (date('Y') + 1),
                 'exam_type' => 'Regular',
                 'created_at' => date('Y-m-d H:i:s'),
@@ -1488,7 +1488,7 @@ class Staff extends BaseController
                         'question_id' => $question['id'],
                         'question_order' => $index + 1,
                         'marks' => $question['marks'],
-                        'created_at' => date('Y-m-d H:i:s')
+                        'section_name' => $question['section_name'] ?? 'Section ' . ($question['sectionIndex'] + 1)
                     ]);
                 }
             }

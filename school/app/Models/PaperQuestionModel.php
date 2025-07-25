@@ -20,7 +20,7 @@ class PaperQuestionModel extends Model
     protected $useTimestamps = true;
     protected $dateFormat = 'datetime';
     protected $createdField = 'created_at';
-    protected $updatedField = null; // No updated_at field
+    protected $updatedField = 'updated_at';
 
     // Validation
     protected $validationRules = [

@@ -778,7 +778,7 @@
                 <div id="subscriptions-content" class="hidden">
                     <!-- Statistics Cards -->
                     <div class="grid lg:grid-cols-4 gap-6 mb-6">
-                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('active')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-check-circle text-white text-xl"></i>
@@ -790,7 +790,7 @@
                             <p class="text-sm text-green-700 mt-2">Currently paying customers</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('trial')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-clock text-white text-xl"></i>
@@ -802,7 +802,7 @@
                             <p class="text-sm text-yellow-700 mt-2">Free trial period</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('expired')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-exclamation-triangle text-white text-xl"></i>
@@ -814,7 +814,7 @@
                             <p class="text-sm text-red-700 mt-2">Requires attention</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="showRevenueDetails()">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-rupee-sign text-white text-xl"></i>
@@ -1786,6 +1786,34 @@
         searchInput?.addEventListener('input', applyFilters);
         statusFilter?.addEventListener('change', applyFilters);
         planFilter?.addEventListener('change', applyFilters);
+    }
+
+    // Functions for clickable subscription cards
+    function filterSubscriptionsByStatus(status) {
+        // Switch to subscriptions section first
+        showSection('subscriptions');
+
+        // Wait for the section to load, then apply filter
+        setTimeout(() => {
+            const statusFilter = document.getElementById('status-filter');
+            if (statusFilter) {
+                statusFilter.value = status;
+                statusFilter.dispatchEvent(new Event('change'));
+            }
+        }, 100);
+    }
+
+    function showRevenueDetails() {
+        // Switch to analytics section to show revenue details
+        showSection('analytics');
+
+        // Optionally scroll to revenue chart or highlight revenue metrics
+        setTimeout(() => {
+            const revenueSection = document.querySelector('#analytics-content');
+            if (revenueSection) {
+                revenueSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }, 100);
     }
 
     document.addEventListener('DOMContentLoaded', function() {

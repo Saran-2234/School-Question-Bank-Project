@@ -406,10 +406,10 @@
                 type: 'hsc1',
                 standard: 11,
                 sections: [
-                    { name: 'Part I - Multiple Choice', type: 'multiple_choice', questionType: 'multiple_choice', questions: 20, marksEach: 1, totalMarks: 20 },
-                    { name: 'Part II - Short Answer', type: 'short_answer', questionType: 'short_answer', questions: 16, marksEach: 2, totalMarks: 32 },
-                    { name: 'Part III - Long Answer', type: 'long_answer', questionType: 'long_answer', questions: 8, marksEach: 3, totalMarks: 24 },
-                    { name: 'Part IV - Essay Type', type: 'essay', questionType: 'essay', questions: 3, marksEach: 8, totalMarks: 24 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', questionType: 'multiple_choice', questions: 15, marksEach: 1, totalMarks: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', questionType: 'short_answer', questions: 10, marksEach: 2, totalMarks: 20 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', questionType: 'long_answer', questions: 8, marksEach: 5, totalMarks: 40 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', questionType: 'essay', questions: 5, marksEach: 5, totalMarks: 25 }
                 ]
             },
             hsc2: {
@@ -417,10 +417,10 @@
                 type: 'hsc2',
                 standard: 12,
                 sections: [
-                    { name: 'Part I - Multiple Choice', type: 'multiple_choice', questionType: 'multiple_choice', questions: 20, marksEach: 1, totalMarks: 20 },
-                    { name: 'Part II - Short Answer', type: 'short_answer', questionType: 'short_answer', questions: 16, marksEach: 2, totalMarks: 32 },
-                    { name: 'Part III - Long Answer', type: 'long_answer', questionType: 'long_answer', questions: 8, marksEach: 3, totalMarks: 24 },
-                    { name: 'Part IV - Essay Type', type: 'essay', questionType: 'essay', questions: 3, marksEach: 8, totalMarks: 24 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', questionType: 'multiple_choice', questions: 15, marksEach: 1, totalMarks: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', questionType: 'short_answer', questions: 10, marksEach: 2, totalMarks: 20 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', questionType: 'long_answer', questions: 8, marksEach: 5, totalMarks: 40 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', questionType: 'essay', questions: 5, marksEach: 5, totalMarks: 25 }
                 ]
             }
         };

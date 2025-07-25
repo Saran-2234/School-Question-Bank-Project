@@ -3061,7 +3061,15 @@ function displayQuestionPapers(papers) {
 }
 
 function showCreateQuestionPaperModal() {
-    document.getElementById('templateSelectionModal').classList.remove('hidden');
+    console.log('showCreateQuestionPaperModal called');
+    const modal = document.getElementById('templateSelectionModal');
+    console.log('Modal element:', modal);
+    if (modal) {
+        modal.classList.remove('hidden');
+        console.log('Modal should now be visible');
+    } else {
+        console.error('Template selection modal not found!');
+    }
 }
 
 function hideTemplateSelectionModal() {
@@ -3069,31 +3077,7 @@ function hideTemplateSelectionModal() {
 }
 
 // Template Selection and Question Paper Creation
-function selectTemplate(templateType) {
-    hideTemplateSelectionModal();
 
-    // Show notification based on template type
-    switch(templateType) {
-        case 'tn-sslc':
-            showNotification('Tamil Nadu SSLC template selected! Ready for question paper creation.', 'success');
-            loadSSLCTemplate();
-            break;
-        case 'tn-hsc1':
-            showNotification('Tamil Nadu HSC 1 (Plus One) template selected! Ready for question paper creation.', 'success');
-            loadHSC1Template();
-            break;
-        case 'tn-hsc2':
-            showNotification('Tamil Nadu HSC 2 (Plus Two) template selected! Ready for question paper creation.', 'success');
-            loadHSC2Template();
-            break;
-        case 'custom':
-            showNotification('Custom template selected! You can design your own format.', 'info');
-            loadCustomTemplate();
-            break;
-        default:
-            showNotification('Please select a valid template.', 'error');
-    }
-}
 
 function loadSSLCTemplate() {
     showSubjectModal('sslc');
@@ -3314,8 +3298,8 @@ function getTemplateData(templateType, subject) {
                 duration: '2.5 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+                    { name: 'Section A', type: 'multiple_choice', totalMarks: 24, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 24 },
+                    { name: 'Section B', type: 'short_answer', totalMarks: 36, marksEach: 2, instructions: 'Answer briefly', questionCount: 18 },
                     { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
                 ]
             }
@@ -3327,9 +3311,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'english': {
@@ -3337,9 +3322,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3349,9 +3335,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'physics': {
@@ -3359,9 +3346,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'chemistry': {
@@ -3369,9 +3357,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'biology': {
@@ -3379,9 +3368,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'computerScience': {
@@ -3389,9 +3379,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3401,9 +3392,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'commerce': {
@@ -3411,9 +3403,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'economics': {
@@ -3421,9 +3414,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'businessMaths': {
@@ -3431,9 +3425,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3443,9 +3438,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'geography': {
@@ -3453,9 +3449,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'politicalScience': {
@@ -3463,9 +3460,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'sociology': {
@@ -3473,9 +3471,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'psychology': {
@@ -3483,9 +3482,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'philosophy': {
@@ -3493,9 +3493,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             }
         },
@@ -3506,9 +3507,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'english': {
@@ -3516,9 +3518,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3528,9 +3531,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'physics': {
@@ -3538,9 +3542,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'chemistry': {
@@ -3548,9 +3553,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'biology': {
@@ -3558,9 +3564,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'computerScience': {
@@ -3568,9 +3575,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25, questions: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17, questions: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8, questions: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3580,9 +3588,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'commerce': {
@@ -3590,9 +3599,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'economics': {
@@ -3600,9 +3610,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'businessMaths': {
@@ -3610,9 +3621,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3622,9 +3634,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'geography': {
@@ -3632,9 +3645,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'politicalScience': {
@@ -3642,9 +3656,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'sociology': {
@@ -3652,9 +3667,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'psychology': {
@@ -3662,9 +3678,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'philosophy': {
@@ -3672,9 +3689,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
 
@@ -3684,9 +3702,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'publicAdministration': {
@@ -3694,9 +3713,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'anthropology': {
@@ -3704,9 +3724,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             },
             'communicativeEnglish': {
@@ -3714,9 +3735,10 @@ function getTemplateData(templateType, subject) {
                 duration: '3 Hours',
                 totalMarks: 100,
                 sections: [
-                    { name: 'Section A', type: 'multiple_choice', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
-                    { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
-                    { name: 'Section C', type: 'long_answer', totalMarks: 50, marksEach: 5, instructions: 'Answer in detail', questionCount: 10 }
+                    { name: 'Section 1 - Multiple Choice', type: 'multiple_choice', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                    { name: 'Section 2 - Short Answer', type: 'short_answer', totalMarks: 20, marksEach: 2, instructions: 'Answer briefly', questionCount: 10 },
+                    { name: 'Section 3 - Long Answer', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 },
+                    { name: 'Section 4 - Additional Questions', type: 'essay', totalMarks: 25, marksEach: 5, instructions: 'Answer comprehensively', questionCount: 5 }
                 ]
             }
         }
@@ -3727,8 +3749,8 @@ function getTemplateData(templateType, subject) {
         duration: '3 Hours',
         totalMarks: 100,
         sections: [
-            { name: 'Section A', type: 'multiple_choice', totalMarks: 25, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 25 },
-            { name: 'Section B', type: 'short_answer', totalMarks: 35, marksEach: 2, instructions: 'Answer briefly', questionCount: 17 },
+            { name: 'Section A', type: 'multiple_choice', totalMarks: 24, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 24 },
+            { name: 'Section B', type: 'short_answer', totalMarks: 36, marksEach: 2, instructions: 'Answer briefly', questionCount: 18 },
             { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
         ]
     };
@@ -3888,12 +3910,12 @@ function loadQuestionSections(template) {
                         <p class="text-sm text-gray-600">${section.instructions}</p>
                         <p class="text-xs text-blue-600 mt-1">
                             <i class="fas fa-info-circle mr-1"></i>
-                            Need ${section.questions || section.questionCount} questions × ${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} = ${section.totalMarks} marks
+                            Need ${section.questionCount || section.questions} questions × ${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} = ${section.totalMarks} marks
                         </p>
                     </div>
                     <div class="text-right">
                         <div class="text-sm text-gray-600">
-                            Selected: <span id="selected-count-${index}" class="font-semibold text-blue-600">0</span> / ${section.questions || section.questionCount}
+                            Selected: <span id="selected-count-${index}" class="font-semibold text-blue-600">0</span> / ${section.questionCount || section.questions}
                         </div>
                         <div class="text-sm text-gray-600">
                             Marks: <span id="selected-marks-${index}" class="font-semibold text-green-600">0</span> / ${section.totalMarks}
@@ -3993,47 +4015,7 @@ function loadQuestionSections(template) {
     }
 }
 
-function loadQuestionsForSection(sectionIndex, questionType) {
-    const container = document.getElementById(`questions-section-${sectionIndex}`);
-    const subject = window.selectedTemplate.subject;
 
-    // Show loading state
-    container.innerHTML = `
-        <div class="text-center py-8 text-gray-500">
-            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
-            <p>Loading ${questionType} questions...</p>
-        </div>
-    `;
-
-    // Fetch questions from the staff's approved questions
-    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success && data.questions) {
-            // Filter questions by type
-            const filteredQuestions = data.questions.filter(q => {
-                if (questionType === 'multiple_choice') return q.question_type === 'mcq';
-                if (questionType === 'short_answer') return q.question_type === 'short_answer';
-                if (questionType === 'long_answer') return q.question_type === 'long_answer';
-                return true;
-            });
-
-            displayQuestionsForSection(sectionIndex, filteredQuestions, questionType);
-        } else {
-            displayNoQuestionsMessage(sectionIndex, questionType, subject, 'No approved questions found for this section.');
-        }
-    })
-    .catch(error => {
-        console.error('Error loading questions:', error);
-        displayNoQuestionsMessage(sectionIndex, questionType, subject, 'Error loading questions. Please try again.');
-    });
-}
 
 function displayQuestionsForSection(sectionIndex, questions, questionType) {
     const container = document.getElementById(`questions-section-${sectionIndex}`);
@@ -4097,13 +4079,7 @@ function displayNoQuestionsMessage(sectionIndex, questionType, subject, message)
     `;
 }
 
-function selectAllQuestions(sectionIndex) {
-    const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]`);
-    checkboxes.forEach(checkbox => {
-        checkbox.checked = true;
-    });
-    updateSelectedQuestions(sectionIndex);
-}
+
 
 
 
@@ -4170,218 +4146,43 @@ function closePreviewModal() {
     }
 }
 
-function saveQuestionPaper() {
-    const formData = collectFormData();
 
-    if (!validateFormData(formData, false)) { // false = not preview
-        return;
-    }
 
-    // Show loading state
-    showNotification('Creating question paper...', 'info');
+// Removed duplicate function - using the correct one below
 
-    // Prepare data for API
-    const apiData = {
-        title: formData.title,
-        standard: formData.standard,
-        subject: formData.subject,
-        duration: formData.duration,
-        totalMarks: formData.totalMarks,
-        academicYear: formData.academicYear,
-        examType: formData.examType,
-        examDate: formData.examDate,
-        instructions: formData.instructions,
-        status: 'draft',
-        selectedQuestions: formData.selectedQuestions
-    };
 
-    fetch('/staff/createQuestionPaper', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-        },
-        body: JSON.stringify(apiData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Question paper created successfully!', 'success');
-            closeQuestionPaperForm();
 
-            // Reload question papers if we're on that section
-            if (document.getElementById('question-papers-section') && !document.getElementById('question-papers-section').classList.contains('hidden')) {
-                loadQuestionPapers();
-            }
-        } else {
-            showNotification(data.message || 'Failed to create question paper', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error creating question paper:', error);
-        showNotification('Error creating question paper', 'error');
-    });
-}
-
-function collectFormData() {
-    const template = window.selectedTemplate.template;
-    const selectedQuestions = [];
-
-    // Collect selected questions from all sections
-    template.sections.forEach((section, sectionIndex) => {
-        const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
-
-        checkboxes.forEach(checkbox => {
-            const questionId = checkbox.getAttribute('data-question-id');
-            const questionText = checkbox.getAttribute('data-question-text');
-            const difficulty = checkbox.getAttribute('data-difficulty');
-            const marks = checkbox.getAttribute('data-marks') || section.marksEach;
-            const chapter = checkbox.getAttribute('data-chapter');
-
-            if (questionId) {
-                selectedQuestions.push({
-                    question_id: parseInt(questionId),
-                    text: questionText,
-                    difficulty: difficulty,
-                    marks: parseInt(marks),
-                    chapter: chapter,
-                    section_name: section.name,
-                    section_type: section.type
-                });
-            }
-        });
-    });
-
-    // Get total marks from selected questions
-    const totalMarks = selectedQuestions.reduce((sum, q) => sum + q.marks, 0);
-
-    return {
-        title: document.getElementById('paperTitle').value,
-        standard: document.getElementById('paperStandard').value,
-        subject: document.getElementById('paperSubject').value,
-        duration: parseFloat(document.getElementById('examDuration').value.replace(' Hours', '')) || 3.0,
-        totalMarks: totalMarks,
-        selectedQuestions: selectedQuestions,
-        academicYear: document.getElementById('academicYear').value,
-        examType: document.getElementById('examType').value,
-        examDate: document.getElementById('examDate').value,
-        instructions: document.getElementById('instructions').value,
-        template: template
-    };
-}
-
-function validateFormData(formData, isPreview) {
-    if (!formData.title.trim()) {
-        showNotification('Please enter a paper title', 'error');
-        return false;
-    }
-
-    if (formData.selectedQuestions.length === 0) {
-        showNotification('Please select at least one question', 'error');
-        return false;
-    }
-
-    if (!isPreview && formData.totalMarks === 0) {
-        showNotification('Total marks cannot be zero', 'error');
-        return false;
-    }
-
-    return true;
-}
-
-function generatePreviewHTML(formData) {
-    let html = `
-        <div class="max-w-4xl mx-auto bg-white">
-            <div class="text-center mb-6 pb-4 border-b-2 border-gray-300">
-                <h1 class="text-2xl font-bold mb-2">${formData.title}</h1>
-                <div class="text-sm text-gray-600 space-x-4">
-                    <span>Subject: ${formData.subject}</span>
-                    <span>Standard: ${formData.standard}</span>
-                    <span>Duration: ${formData.duration} Hours</span>
-                    <span>Total Marks: ${formData.totalMarks}</span>
-                </div>
-            </div>
-
-            <div class="mb-6">
-                <h3 class="font-semibold mb-2">Instructions:</h3>
-                <div class="text-sm text-gray-700 whitespace-pre-line">${formData.instructions}</div>
-            </div>
-
-            <div class="space-y-6">
-    `;
-
-    // Group questions by section
-    const questionsBySection = {};
-    formData.selectedQuestions.forEach(q => {
-        if (!questionsBySection[q.section_name]) {
-            questionsBySection[q.section_name] = [];
-        }
-        questionsBySection[q.section_name].push(q);
-    });
-
-    // Display questions by section
-    Object.keys(questionsBySection).forEach(sectionName => {
-        const questions = questionsBySection[sectionName];
-        const sectionMarks = questions.reduce((sum, q) => sum + q.marks, 0);
-
-        html += `
-            <div class="mb-6">
-                <h3 class="text-lg font-semibold mb-3 pb-2 border-b border-gray-200">
-                    ${sectionName} (${sectionMarks} marks)
-                </h3>
-                <div class="space-y-4">
-        `;
-
-        questions.forEach((question, index) => {
-            html += `
-                <div class="flex">
-                    <div class="w-8 text-right mr-3 font-medium">${index + 1}.</div>
-                    <div class="flex-1">
-                        <div class="mb-1">${question.text} <span class="text-sm text-gray-500">(${question.marks} mark${question.marks > 1 ? 's' : ''})</span></div>
-                        <div class="text-xs text-gray-500">Chapter: ${question.chapter} | Difficulty: ${question.difficulty}</div>
-                    </div>
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
-            </div>
-        `;
-    });
-
-    html += `
-            </div>
-        </div>
-    `;
-
-    return html;
-}
+// Removed duplicate function - using the correct one below
 
 // Template selection function
 function selectTemplate(templateType) {
+    console.log('selectTemplate called with:', templateType);
     hideTemplateSelectionModal();
 
     // Show notification based on template type
     switch(templateType) {
         case 'tn-sslc':
+            console.log('Loading SSLC template');
             showNotification('Tamil Nadu SSLC template selected! Ready for question paper creation.', 'success');
             loadSSLCTemplate();
             break;
         case 'tn-hsc1':
+            console.log('Loading HSC1 template');
             showNotification('Tamil Nadu HSC 1 (Plus One) template selected! Ready for question paper creation.', 'success');
             loadHSC1Template();
             break;
         case 'tn-hsc2':
+            console.log('Loading HSC2 template');
             showNotification('Tamil Nadu HSC 2 (Plus Two) template selected! Ready for question paper creation.', 'success');
             loadHSC2Template();
             break;
         case 'custom':
+            console.log('Loading custom template');
             showNotification('Custom template selected! You can design your own format.', 'info');
             loadCustomTemplate();
             break;
         default:
+            console.error('Invalid template type:', templateType);
             showNotification('Please select a valid template.', 'error');
     }
 }
@@ -4671,7 +4472,7 @@ function loadQuestionsForSection(sectionIndex, subject, questionType) {
     container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
 
     // Use the existing getQuestionsBySubject endpoint
-    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
+    fetch(`<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}`, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -4784,7 +4585,7 @@ function displayQuestionsForSelection(sectionIndex, questions, questionType = 'a
     }
 
     // Get section requirements
-    const requiredQuestions = section?.questions || 0;
+    const requiredQuestions = section?.questionCount || section?.questions || 0;
     const marksEach = section?.marksEach || 0;
     const sectionName = section?.name || `Section ${sectionIndex + 1}`;
 
@@ -4805,7 +4606,7 @@ function displayQuestionsForSelection(sectionIndex, questions, questionType = 'a
                     <span id="selected-count-${sectionIndex}">0</span> / ${requiredQuestions} selected
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="selectAllQuestions(${sectionIndex})"
+                    <button onclick="selectRequiredQuestions(${sectionIndex})"
                             class="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
                         <i class="fas fa-check-double mr-1"></i>Select Required (${requiredQuestions})
                     </button>
@@ -4932,7 +4733,7 @@ function redirectToQuestionCreation(subject, questionType) {
 function handleQuestionSelection(checkbox, sectionIndex) {
     const template = window.selectedTemplate?.template;
     const section = template?.sections[sectionIndex];
-    const maxQuestions = section?.questions || 0;
+    const maxQuestions = section?.questionCount || section?.questions || 0;
 
     const selectedCheckboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
     const currentCount = selectedCheckboxes.length;
@@ -5001,7 +4802,23 @@ function hideSelectionWarning(sectionIndex) {
 function selectAllQuestions(sectionIndex) {
     const template = window.selectedTemplate?.template;
     const section = template?.sections[sectionIndex];
-    const maxQuestions = section?.questions || 0;
+    const maxQuestions = section?.questionCount || section?.questions || 0;
+
+    const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox`);
+
+    // Select all available checkboxes (not limited)
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = true;
+    });
+
+    // Update the counter
+    updateSelectedQuestions(sectionIndex);
+}
+
+function selectRequiredQuestions(sectionIndex) {
+    const template = window.selectedTemplate?.template;
+    const section = template?.sections[sectionIndex];
+    const maxQuestions = section?.questionCount || section?.questions || 0;
 
     const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox`);
 
@@ -5010,7 +4827,7 @@ function selectAllQuestions(sectionIndex) {
         checkbox.checked = false;
     });
 
-    // Then select only up to the limit
+    // Then select only up to the required limit
     let selectedCount = 0;
     for (let i = 0; i < checkboxes.length && selectedCount < maxQuestions; i++) {
         checkboxes[i].checked = true;
@@ -5018,26 +4835,27 @@ function selectAllQuestions(sectionIndex) {
     }
 
     // Update counter and hide warnings
-    updateSelectionCounter(sectionIndex, selectedCount, maxQuestions);
+    updateSelectedQuestions(sectionIndex);
     hideSelectionWarning(sectionIndex);
 
-    // Show success message
-    showNotification(`Selected ${selectedCount} questions for ${section?.name || 'section'}`, 'success');
-
-    updateSelectedQuestions(sectionIndex);
+    // Show success message only if questions were selected
+    if (selectedCount > 0) {
+        showNotification(`Selected ${selectedCount} questions`, 'success');
+    }
 }
 
 function clearAllQuestions(sectionIndex) {
     const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox`);
+
     checkboxes.forEach(checkbox => {
         checkbox.checked = false;
     });
 
     const template = window.selectedTemplate?.template;
     const section = template?.sections[sectionIndex];
-    const maxQuestions = section?.questions || 0;
+    const maxQuestions = section?.questionCount || section?.questions || 0;
 
-    updateSelectionCounter(sectionIndex, 0, maxQuestions);
+    updateSelectedQuestions(sectionIndex);
     hideSelectionWarning(sectionIndex);
 
     showNotification(`Cleared all selections for ${section?.name || 'section'}`, 'info');
@@ -5055,7 +4873,9 @@ function updateSelectedQuestions(sectionIndex) {
     const template = window.selectedTemplate?.template;
     const section = template?.sections[sectionIndex];
 
-    if (!section) return;
+    if (!section) {
+        return;
+    }
 
     // Calculate total marks for this section
     let sectionMarks = 0;
@@ -5068,7 +4888,7 @@ function updateSelectedQuestions(sectionIndex) {
     if (countElement) {
         countElement.textContent = checkboxes.length;
 
-        const maxQuestions = section.questions || section.questionCount || 0;
+        const maxQuestions = section.questionCount || section.questions || 0;
         if (checkboxes.length === maxQuestions) {
             countElement.className = 'text-green-600 font-semibold';
         } else if (checkboxes.length > maxQuestions) {
@@ -5114,7 +4934,7 @@ function updatePaperCompletionStatus() {
         totalCurrentMarks += sectionMarks;
 
         // Check if section is complete
-        const requiredQuestions = section.questions || section.questionCount || 0;
+        const requiredQuestions = section.questionCount || section.questions || 0;
         if (sectionQuestions === requiredQuestions) {
             completedSections++;
         }
@@ -5285,13 +5105,45 @@ function redirectToQuestionCreation(subject, questionType) {
 }
 
 function previewQuestionPaper() {
-    const formData = collectFormData();
+    // Use the main preview function
+    previewPaper();
+}
 
-    if (!validateFormData(formData, true)) {
-        return;
+// Helper functions for template data extraction
+function getStandardFromTemplate() {
+    if (!window.selectedTemplate || !window.selectedTemplate.template) {
+        return 'HSC';
     }
 
-    showNotification('Preview functionality will be implemented soon!', 'info');
+    const templateName = window.selectedTemplate.template.name || '';
+    if (templateName.includes('SSLC')) {
+        return 'SSLC';
+    } else if (templateName.includes('HSC')) {
+        return 'HSC';
+    }
+    return 'HSC'; // Default
+}
+
+function getSubjectFromTemplate() {
+    if (!window.selectedTemplate || !window.selectedTemplate.template) {
+        return window.selectedSubject || 'General';
+    }
+
+    const templateName = window.selectedTemplate.template.name || '';
+    // Extract subject from template name (e.g., "HSC 1 Mathematics" -> "Mathematics")
+    const parts = templateName.split(' ');
+    if (parts.length >= 3) {
+        return parts.slice(2).join(' '); // Join remaining parts for compound subjects
+    }
+
+    return window.selectedSubject || 'General';
+}
+
+function getTemplateType() {
+    if (!window.selectedTemplate) {
+        return 'hsc1';
+    }
+    return window.selectedTemplate.type || 'hsc1';
 }
 
 function saveQuestionPaper() {
@@ -5316,15 +5168,14 @@ function saveQuestionPaper() {
         examDate: formData.examDate,
         instructions: formData.instructions,
         status: 'draft',
-        selectedQuestions: formData.selectedQuestions
+        questions: formData.selectedQuestions
     };
 
-    fetch('/staff/createQuestionPaper', {
+    fetch('<?= site_url('staff/createQuestionPaper') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            'X-Requested-With': 'XMLHttpRequest'
         },
         body: JSON.stringify(apiData)
     })
@@ -5350,57 +5201,63 @@ function saveQuestionPaper() {
     });
 }
 
-function collectFormData() {
-    const template = window.selectedTemplate.template;
-    const selectedQuestions = [];
-
-    // Collect selected questions from all sections
-    template.sections.forEach((section, sectionIndex) => {
-        const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
-
-        checkboxes.forEach(checkbox => {
-            const questionId = checkbox.getAttribute('data-question-id');
-            const questionText = checkbox.getAttribute('data-question-text');
-            const difficulty = checkbox.getAttribute('data-difficulty');
-            const marks = checkbox.getAttribute('data-marks') || section.marksEach;
-            const chapter = checkbox.getAttribute('data-chapter');
-
-            if (questionId) {
-                selectedQuestions.push({
-                    question_id: parseInt(questionId),
-                    text: questionText,
-                    difficulty: difficulty,
-                    marks: parseInt(marks),
-                    chapter: chapter,
-                    section_name: section.name,
-                    section_type: section.type
-                });
-            }
-        });
-    });
-
-    return {
-        title: document.getElementById('paperTitle').value,
-        duration: document.getElementById('examDuration').value,
-        totalMarks: parseInt(document.getElementById('totalMarks').value),
-        selectedQuestions: selectedQuestions,
-        academicYear: document.getElementById('academicYear').value,
-        examType: document.getElementById('examType').value,
-        examDate: document.getElementById('examDate').value,
-        instructions: document.getElementById('instructions').value,
-        template: template
-    };
-}
+// Removed duplicate function
 
 function validateFormData(formData, isPreview = false) {
-    if (!formData.title.trim()) {
+    // Validate title
+    if (!formData.title || !formData.title.trim()) {
         showNotification('Please enter a paper title', 'error');
         return false;
     }
 
-    if (formData.selectedQuestions.length === 0) {
+    // Validate academic year
+    if (!formData.academicYear || !formData.academicYear.trim()) {
+        showNotification('Please enter academic year', 'error');
+        return false;
+    }
+
+    // Validate exam type
+    if (!formData.examType || !formData.examType.trim()) {
+        showNotification('Please select exam type', 'error');
+        return false;
+    }
+
+    // Validate exam date
+    if (!formData.examDate) {
+        showNotification('Please select exam date', 'error');
+        return false;
+    }
+
+    // Validate questions selection
+    if (!formData.selectedQuestions || formData.selectedQuestions.length === 0) {
         showNotification('Please select at least one question', 'error');
         return false;
+    }
+
+    // Validate total marks for non-preview
+    if (!isPreview && (!formData.totalMarks || formData.totalMarks === 0)) {
+        showNotification('Total marks cannot be zero', 'error');
+        return false;
+    }
+
+    // Validate template selection
+    if (!window.selectedTemplate || !window.selectedTemplate.template) {
+        showNotification('Please select a template first', 'error');
+        return false;
+    }
+
+    // Validate section-wise question count
+    const template = window.selectedTemplate.template;
+    if (template.sections) {
+        for (let i = 0; i < template.sections.length; i++) {
+            const section = template.sections[i];
+            const sectionQuestions = formData.selectedQuestions.filter(q => q.sectionIndex === i);
+
+            if (sectionQuestions.length < section.questionCount) {
+                showNotification(`Section ${i + 1} requires ${section.questionCount} questions, but only ${sectionQuestions.length} selected`, 'error');
+                return false;
+            }
+        }
     }
 
     return true;
@@ -5658,20 +5515,9 @@ function updateCompletionStatus() {
     }
 }
 
-function collectFormData() {
-    return {
-        title: document.getElementById('paperTitle')?.value || '',
-        duration: document.getElementById('paperDuration')?.value || '',
-        totalMarks: document.getElementById('paperTotalMarks')?.value || '',
-        examDate: document.getElementById('paperExamDate')?.value || '',
-        instructions: document.getElementById('paperInstructions')?.value || '',
-        selectedQuestions: window.selectedQuestions || [],
-        creationMode: selectedCreationMode,
-        template: window.selectedTemplate
-    };
-}
+// Removed duplicate function
 
-function saveDraftPaper() {
+function saveDraftPaperOld() {
     if (!selectedCreationMode) {
         showNotification('Please select a creation mode first', 'error');
         return;
@@ -5699,7 +5545,7 @@ function saveDraftPaper() {
         standard: window.selectedTemplate.template.standard || 12
     };
 
-    fetch('/staff/saveQuestionPaperDraft', {
+    fetch('<?= site_url('staff/saveQuestionPaperDraft') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -5727,7 +5573,7 @@ function saveDraftPaper() {
     });
 }
 
-function submitForReview() {
+function submitForReviewOld() {
     if (!selectedCreationMode) {
         showNotification('Please select a creation mode first', 'error');
         return;
@@ -5849,16 +5695,16 @@ function showError(message) {
 // Helper Functions
 function collectFormData() {
     const titleInput = document.getElementById('paperTitle');
-    const durationInput = document.getElementById('paperDuration');
+    const durationInput = document.getElementById('examDuration');
     const examDateInput = document.getElementById('examDate');
-    const instructionsInput = document.getElementById('paperInstructions');
+    const instructionsInput = document.getElementById('instructions');
 
     if (!titleInput || !durationInput || !examDateInput || !instructionsInput) {
         return null;
     }
 
     const title = titleInput.value.trim();
-    const duration = parseFloat(durationInput.value);
+    const duration = parseFloat(durationInput.value.replace(' Hours', '')) || 3.0;
     const examDate = examDateInput.value;
     const instructions = instructionsInput.value.trim();
 
@@ -5872,19 +5718,22 @@ function collectFormData() {
 
     if (template) {
         template.sections.forEach((section, sectionIndex) => {
-            const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
+            const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
 
             checkboxes.forEach((checkbox, questionIndex) => {
                 selectedQuestions.push({
-                    id: checkbox.getAttribute('data-question-id'),
+                    id: parseInt(checkbox.getAttribute('data-question-id')),
+                    question_id: parseInt(checkbox.getAttribute('data-question-id')),
                     sectionIndex: sectionIndex,
                     questionIndex: questionIndex,
                     question_text: checkbox.getAttribute('data-question-text'),
-                    marks: parseInt(checkbox.getAttribute('data-marks')),
+                    marks: parseInt(checkbox.getAttribute('data-marks')) || section.marksEach,
                     difficulty: checkbox.getAttribute('data-difficulty'),
                     chapter: checkbox.getAttribute('data-chapter'),
                     topic: checkbox.getAttribute('data-topic'),
-                    question_type: checkbox.getAttribute('data-question-type')
+                    question_type: checkbox.getAttribute('data-question-type'),
+                    section_name: section.name,
+                    section_type: section.type
                 });
             });
         });
@@ -5895,7 +5744,7 @@ function collectFormData() {
     return {
         title: title,
         subject: window.selectedSubject || window.selectedTemplate?.dbSubject,
-        standard: '12',
+        standard: document.getElementById('paperStandard')?.value || '12',
         duration: duration,
         totalMarks: state?.targetMarks || template?.totalMarks || 100,
         examDate: examDate,
@@ -6213,7 +6062,7 @@ function validatePaper() {
     if (template) {
         template.sections.forEach((section, index) => {
             const checkboxes = document.querySelectorAll(`.section-${index}-checkbox:checked`);
-            const requiredQuestions = section.questions || section.questionCount || 0;
+            const requiredQuestions = section.questionCount || section.questions || 0;
 
             if (checkboxes.length < requiredQuestions) {
                 warnings.push(`${section.name}: Need ${requiredQuestions - checkboxes.length} more questions`);
@@ -6257,19 +6106,19 @@ function previewPaper() {
 
     if (template) {
         template.sections.forEach((section, sectionIndex) => {
-            const checkboxes = document.querySelectorAll(`.section-${sectionIndex}-checkbox:checked`);
+            const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
 
             checkboxes.forEach(checkbox => {
                 selectedQuestions.push({
                     sectionIndex: sectionIndex,
                     sectionName: section.name,
                     questionId: checkbox.getAttribute('data-question-id'),
-                    questionText: checkbox.getAttribute('data-question-text'),
+                    question_text: checkbox.getAttribute('data-question-text'),
                     marks: checkbox.getAttribute('data-marks'),
                     difficulty: checkbox.getAttribute('data-difficulty'),
                     chapter: checkbox.getAttribute('data-chapter'),
                     topic: checkbox.getAttribute('data-topic'),
-                    questionType: checkbox.getAttribute('data-question-type')
+                    question_type: checkbox.getAttribute('data-question-type')
                 });
             });
         });
@@ -6302,12 +6151,11 @@ function saveDraft() {
     showNotification('Saving draft...', 'info');
 
     // Send to server
-    fetch('/staff/saveQuestionPaperDraft', {
+    fetch('<?= site_url('staff/saveQuestionPaperDraft') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            'X-Requested-With': 'XMLHttpRequest'
         },
         body: JSON.stringify(formData)
     })
@@ -6352,7 +6200,7 @@ function submitForReview() {
     showNotification('Submitting for review...', 'info');
 
     // Send to server
-    fetch('/staff/submitQuestionPaperForReview', {
+    fetch('<?= site_url('staff/submitQuestionPaperForReview') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -6423,7 +6271,7 @@ function displayQuestionsGroupedByChapter(sectionIndex, questions) {
     const container = document.getElementById(`questions-section-${sectionIndex}`);
     const template = window.selectedTemplate?.template;
     const section = template?.sections[sectionIndex];
-    const requiredQuestions = section?.questions || 0;
+    const requiredQuestions = section?.questionCount || section?.questions || 0;
     const marksEach = section?.marksEach || 0;
     const sectionName = section?.name || `Section ${sectionIndex + 1}`;
 
@@ -6444,7 +6292,7 @@ function displayQuestionsGroupedByChapter(sectionIndex, questions) {
                     <span id="selected-count-${sectionIndex}">0</span> / ${requiredQuestions} selected
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="selectAllQuestions(${sectionIndex})"
+                    <button onclick="selectRequiredQuestions(${sectionIndex})"
                             class="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
                         <i class="fas fa-check-double mr-1"></i>Select Required (${requiredQuestions})
                     </button>

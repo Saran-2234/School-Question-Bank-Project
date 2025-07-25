@@ -14,7 +14,8 @@ class QuestionPaperModel extends Model
     protected $protectFields = true;
     protected $allowedFields = [
         'school_id', 'title', 'standard', 'subject', 'duration', 'total_marks',
-        'status', 'academic_year', 'exam_type', 'exam_date', 'instructions', 'created_by'
+        'status', 'academic_year', 'exam_type', 'exam_date', 'instructions',
+        'admin_feedback', 'reviewed_by', 'reviewed_at', 'created_by'
     ];
 
     // Dates
@@ -31,7 +32,7 @@ class QuestionPaperModel extends Model
         'subject' => 'required|max_length[100]',
         'duration' => 'permit_empty|decimal',
         'total_marks' => 'permit_empty|integer',
-        'status' => 'in_list[draft,published,archived]',
+        'status' => 'in_list[draft,pending_review,approved,rejected,published,archived]',
         'created_by' => 'required|integer'
     ];
 

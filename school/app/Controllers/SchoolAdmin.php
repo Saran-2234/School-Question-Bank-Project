@@ -3485,6 +3485,306 @@ class SchoolAdmin extends BaseController
         }
     }
 
+    /**
+     * Get question papers for review
+     */
+    public function getQuestionPapersForReview()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
 
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $schoolId = session()->get('school_id');
+        $page = (int)($this->request->getGet('page') ?? 1);
+        $status = $this->request->getGet('status') ?? 'all';
+        $perPage = 10;
+
+        try {
+            $questionPaperModel = new \App\Models\QuestionPaperModel();
+
+            // Build query
+            $builder = $questionPaperModel->builder();
+            $builder->select('question_papers.*, users.name as staff_name')
+                    ->join('users', 'users.id = question_papers.created_by', 'left')
+                    ->where('question_papers.school_id', $schoolId);
+
+            // Apply status filter
+            if ($status !== 'all') {
+                $builder->where('question_papers.status', $status);
+            }
+
+            // Get total count for pagination
+            $totalCount = $builder->countAllResults(false);
+
+            // Apply pagination
+            $offset = ($page - 1) * $perPage;
+            $papers = $builder->orderBy('question_papers.created_at', 'DESC')
+                             ->limit($perPage, $offset)
+                             ->get()
+                             ->getResultArray();
+
+            // Calculate pagination info
+            $totalPages = ceil($totalCount / $perPage);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'papers' => $papers,
+                'pagination' => [
+                    'currentPage' => $page,
+                    'totalPages' => $totalPages,
+                    'totalCount' => $totalCount,
+                    'perPage' => $perPage
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error loading question papers for review: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error loading question papers'
+            ]);
+        }
+    }
+
+    /**
+     * Approve a question paper
+     */
+    public function approveQuestionPaper($paperId = null)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $schoolId = session()->get('school_id');
+        $adminId = session()->get('user_id');
+
+        try {
+            // Get feedback from POST data
+            $feedback = $this->request->getPost('feedback') ?? '';
+
+            if (!$paperId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Paper ID is required'
+                ]);
+            }
+
+            $questionPaperModel = new \App\Models\QuestionPaperModel();
+
+            // Verify paper belongs to this school
+            $paper = $questionPaperModel->where('id', $paperId)
+                                       ->where('school_id', $schoolId)
+                                       ->first();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Update paper status
+            $updateData = [
+                'status' => 'approved',
+                'admin_feedback' => $feedback,
+                'reviewed_by' => $adminId,
+                'reviewed_at' => date('Y-m-d H:i:s')
+            ];
+
+            if ($questionPaperModel->update($paperId, $updateData)) {
+                // Log the approval
+                $auditLogger = new AuditLogger();
+                $auditLogger->logApproval(
+                    'question_paper',
+                    $paperId,
+                    $paper['title'],
+                    $adminId,
+                    $schoolId,
+                    'Question paper approved by school admin'
+                );
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Question paper approved successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Error updating question paper status'
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error approving question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error approving question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Reject a question paper
+     */
+    public function rejectQuestionPaper($paperId = null)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'schooladmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $schoolId = session()->get('school_id');
+        $adminId = session()->get('user_id');
+
+        try {
+            // Get feedback from POST data
+            $feedback = $this->request->getPost('feedback') ?? '';
+
+            if (!$paperId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Paper ID is required'
+                ]);
+            }
+
+            if (empty($feedback)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Rejection reason is required'
+                ]);
+            }
+
+            $questionPaperModel = new \App\Models\QuestionPaperModel();
+
+            // Verify paper belongs to this school
+            $paper = $questionPaperModel->where('id', $paperId)
+                                       ->where('school_id', $schoolId)
+                                       ->first();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Update paper status
+            $updateData = [
+                'status' => 'rejected',
+                'admin_feedback' => $feedback,
+                'reviewed_by' => $adminId,
+                'reviewed_at' => date('Y-m-d H:i:s')
+            ];
+
+            if ($questionPaperModel->update($paperId, $updateData)) {
+                // Log the rejection
+                $auditLogger = new AuditLogger();
+                $auditLogger->logRejection(
+                    'question_paper',
+                    $paperId,
+                    $paper['title'],
+                    $feedback,
+                    $adminId,
+                    $schoolId
+                );
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Question paper rejected'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Error updating question paper status'
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error rejecting question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error rejecting question paper'
+            ]);
+        }
+    }
+
+    /**
+     * View question paper details (for review)
+     */
+    public function viewQuestionPaper($paperId)
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper details
+            $paper = $db->table('question_papers qp')
+                       ->select('qp.*, u.name as created_by_name')
+                       ->join('users u', 'u.id = qp.created_by', 'left')
+                       ->where('qp.id', $paperId)
+                       ->where('qp.school_id', $schoolId)
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found'
+                ]);
+            }
+
+            // Get questions for this paper
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.answer, q.question_type, q.difficulty, q.chapter, q.chapter_name, q.topic_name')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
+                           ->where('pq.paper_id', $paperId)
+                           ->orderBy('pq.question_order', 'ASC')
+                           ->get()
+                           ->getResultArray();
+
+            $paper['questions'] = $questions;
+            $paper['questions_count'] = count($questions);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $paper
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error viewing question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error viewing question paper: ' . $e->getMessage()
+            ]);
+        }
+    }
 
 }

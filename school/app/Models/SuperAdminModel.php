@@ -77,10 +77,12 @@ class SuperAdminModel extends Model
         $totalSchools = $schoolModel->countAllResults();
         $totalUsers = $userModel->countAllResults();
 
-        // Get last login from audit logs
+        // Get detailed login statistics
         try {
+            // Get last login from audit logs (excluding current session)
             $lastLogin = $auditLogModel->where('admin_user_id', $userId)
                                       ->where('action', 'login')
+                                      ->where('created_at <', date('Y-m-d H:i:s', strtotime('-1 minute')))
                                       ->orderBy('created_at', 'DESC')
                                       ->first();
 
@@ -88,10 +90,37 @@ class SuperAdminModel extends Model
             $totalSessions = $auditLogModel->where('admin_user_id', $userId)
                                           ->where('action', 'login')
                                           ->countAllResults();
+
+            // Get today's login count
+            $todayLogins = $auditLogModel->where('admin_user_id', $userId)
+                                        ->where('action', 'login')
+                                        ->where('DATE(created_at)', date('Y-m-d'))
+                                        ->countAllResults();
+
+            // Get this week's activity
+            $weekStart = date('Y-m-d', strtotime('monday this week'));
+            $weekActivity = $auditLogModel->where('admin_user_id', $userId)
+                                         ->where('created_at >=', $weekStart)
+                                         ->countAllResults();
+
+            // Get recent actions (last 24 hours)
+            $recentActions = $auditLogModel->where('admin_user_id', $userId)
+                                          ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-24 hours')))
+                                          ->countAllResults();
+
         } catch (\Exception $e) {
             $lastLogin = null;
             $totalSessions = 0;
+            $todayLogins = 0;
+            $weekActivity = 0;
+            $recentActions = 0;
         }
+
+        // Get active schools count
+        $activeSchools = $schoolModel->where('status', 'active')->countAllResults();
+
+        // Get pending schools count
+        $pendingSchools = $schoolModel->where('status', 'inactive')->countAllResults();
 
         return [
             'id' => $admin['id'],
@@ -102,9 +131,15 @@ class SuperAdminModel extends Model
             'last_login_at' => $admin['last_login_at'],
             'statistics' => [
                 'total_schools' => $totalSchools,
+                'active_schools' => $activeSchools,
+                'pending_schools' => $pendingSchools,
                 'total_users' => $totalUsers,
                 'total_sessions' => $totalSessions,
-                'last_login' => $lastLogin ? $lastLogin['created_at'] : null
+                'today_logins' => $todayLogins,
+                'week_activity' => $weekActivity,
+                'recent_actions' => $recentActions,
+                'last_login' => $lastLogin ? $lastLogin['created_at'] : null,
+                'last_login_raw' => $lastLogin
             ]
         ];
     }
@@ -204,6 +239,73 @@ class SuperAdminModel extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Update last login time for superadmin
+     */
+    public function updateLastLogin($userId = 1)
+    {
+        try {
+            // Try to update in database if table exists
+            $admin = $this->find($userId);
+            if ($admin) {
+                $this->update($userId, ['last_login_at' => date('Y-m-d H:i:s')]);
+            }
+
+            // Also log the login activity
+            $auditLogModel = new \App\Models\SuperAdminLogModel();
+            $auditLogModel->logActivity($userId, 'login', 'Superadmin logged in', [
+                'ip_address' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
+                'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown'
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            // If database operations fail, just continue
+            log_message('info', 'Could not update last login: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get activity summary for dashboard
+     */
+    public function getActivitySummary($userId = 1)
+    {
+        try {
+            $auditLogModel = new \App\Models\SuperAdminLogModel();
+
+            // Get today's activity
+            $todayStart = date('Y-m-d 00:00:00');
+            $todayActivity = $auditLogModel->where('admin_user_id', $userId)
+                                          ->where('created_at >=', $todayStart)
+                                          ->countAllResults();
+
+            // Get this week's activity
+            $weekStart = date('Y-m-d 00:00:00', strtotime('monday this week'));
+            $weekActivity = $auditLogModel->where('admin_user_id', $userId)
+                                         ->where('created_at >=', $weekStart)
+                                         ->countAllResults();
+
+            // Get recent critical actions
+            $criticalActions = $auditLogModel->where('admin_user_id', $userId)
+                                            ->where('severity', 'critical')
+                                            ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
+                                            ->countAllResults();
+
+            return [
+                'today_activity' => $todayActivity,
+                'week_activity' => $weekActivity,
+                'critical_actions' => $criticalActions
+            ];
+        } catch (\Exception $e) {
+            return [
+                'today_activity' => 0,
+                'week_activity' => 0,
+                'critical_actions' => 0
+            ];
+        }
     }
 
     /**

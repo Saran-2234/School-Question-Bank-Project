@@ -50,22 +50,41 @@
                     <!-- Account Statistics -->
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800 mb-3">Account Statistics</h3>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="bg-gray-50 p-3 rounded-lg">
-                                <div class="text-sm text-gray-500">Last Login</div>
-                                <div id="profile-last-login" class="font-medium">Loading...</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg border border-blue-200">
+                                <div class="text-xs text-blue-600 font-medium uppercase tracking-wide">Last Login</div>
+                                <div id="profile-last-login" class="font-semibold text-blue-900 mt-1">Loading...</div>
                             </div>
-                            <div class="bg-gray-50 p-3 rounded-lg">
-                                <div class="text-sm text-gray-500">Account Created</div>
-                                <div id="profile-created" class="font-medium">Loading...</div>
+                            <div class="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg border border-green-200">
+                                <div class="text-xs text-green-600 font-medium uppercase tracking-wide">Account Created</div>
+                                <div id="profile-created" class="font-semibold text-green-900 mt-1">Loading...</div>
                             </div>
-                            <div class="bg-gray-50 p-3 rounded-lg">
-                                <div class="text-sm text-gray-500">Schools Managed</div>
-                                <div id="profile-schools" class="font-medium">Loading...</div>
+                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg border border-purple-200">
+                                <div class="text-xs text-purple-600 font-medium uppercase tracking-wide">Schools Managed</div>
+                                <div id="profile-schools" class="font-semibold text-purple-900 mt-1">Loading...</div>
                             </div>
-                            <div class="bg-gray-50 p-3 rounded-lg">
-                                <div class="text-sm text-gray-500">Total Sessions</div>
-                                <div id="profile-sessions" class="font-medium">Loading...</div>
+                            <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-3 rounded-lg border border-orange-200">
+                                <div class="text-xs text-orange-600 font-medium uppercase tracking-wide">Total Sessions</div>
+                                <div id="profile-sessions" class="font-semibold text-orange-900 mt-1">Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Activity Stats -->
+                        <div class="mt-4">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">Recent Activity</h4>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="bg-gray-50 p-2 rounded text-center">
+                                    <div class="text-xs text-gray-500">Today</div>
+                                    <div id="profile-today-activity" class="font-medium text-gray-900">0</div>
+                                </div>
+                                <div class="bg-gray-50 p-2 rounded text-center">
+                                    <div class="text-xs text-gray-500">This Week</div>
+                                    <div id="profile-week-activity" class="font-medium text-gray-900">0</div>
+                                </div>
+                                <div class="bg-gray-50 p-2 rounded text-center">
+                                    <div class="text-xs text-gray-500">Recent Actions</div>
+                                    <div id="profile-recent-actions" class="font-medium text-gray-900">0</div>
+                                </div>
                             </div>
                         </div>
                     </div>

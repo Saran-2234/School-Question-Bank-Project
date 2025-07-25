@@ -28,7 +28,7 @@ class SubscriptionModel extends Model
     protected $validationRules = [
         'school_id' => 'required|integer',
         'plan_id' => 'required|integer',
-        'status' => 'required|in_list[active,expired,cancelled,suspended,trial]',
+        'status' => 'required|in_list[active,expired,cancelled,suspended,trial,pending]',
         'billing_cycle' => 'required|in_list[monthly,yearly,lifetime]',
         'amount' => 'required|decimal',
         'currency' => 'required|max_length[3]'

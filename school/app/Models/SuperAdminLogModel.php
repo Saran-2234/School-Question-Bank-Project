@@ -237,4 +237,30 @@ class SuperAdminLogModel extends Model
                    ->orderBy('action', 'ASC')
                    ->findColumn('action');
     }
+
+    /**
+     * Log activity with simplified interface
+     */
+    public function logActivity($adminUserId, $action, $description, $additionalData = [])
+    {
+        $logData = [
+            'admin_user_id' => $adminUserId,
+            'action' => $action,
+            'description' => $description,
+            'severity' => $additionalData['severity'] ?? 'low',
+            'ip_address' => $additionalData['ip_address'] ?? ($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
+            'user_agent' => $additionalData['user_agent'] ?? ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown'),
+            'target_school_id' => $additionalData['target_school_id'] ?? null,
+            'target_user_id' => $additionalData['target_user_id'] ?? null,
+            'data_before' => isset($additionalData['data_before']) ? json_encode($additionalData['data_before']) : null,
+            'data_after' => isset($additionalData['data_after']) ? json_encode($additionalData['data_after']) : null
+        ];
+
+        try {
+            return $this->insert($logData);
+        } catch (\Exception $e) {
+            log_message('error', 'Failed to log superadmin activity: ' . $e->getMessage());
+            return false;
+        }
+    }
 }

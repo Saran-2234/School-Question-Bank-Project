@@ -317,6 +317,11 @@ function loadProfileData() {
             document.getElementById('profile-created').textContent = profile.account_created;
             document.getElementById('profile-schools').textContent = profile.schools_managed;
             document.getElementById('profile-sessions').textContent = profile.total_sessions;
+
+            // Update additional activity stats
+            document.getElementById('profile-today-activity').textContent = profile.today_activity || 0;
+            document.getElementById('profile-week-activity').textContent = profile.week_activity || 0;
+            document.getElementById('profile-recent-actions').textContent = profile.recent_actions || 0;
         } else {
             console.error('Failed to load profile:', data.message);
             // Show error in UI
@@ -328,6 +333,25 @@ function loadProfileData() {
         // Show fallback data
         showFallbackProfileData();
     });
+}
+
+// Show fallback profile data when API fails
+function showFallbackProfileData() {
+    document.getElementById('profile-name').textContent = 'Super Administrator';
+    document.getElementById('profile-email').textContent = 'superadmin@gmail.com';
+    document.getElementById('profile-role-detail').textContent = 'Super Administrator';
+    document.getElementById('profile-status-text').textContent = 'Active';
+
+    // Fallback statistics
+    document.getElementById('profile-last-login').textContent = 'Recently';
+    document.getElementById('profile-created').textContent = 'Jan 15, 2024';
+    document.getElementById('profile-schools').textContent = 'Loading...';
+    document.getElementById('profile-sessions').textContent = 'Loading...';
+
+    // Fallback activity stats
+    document.getElementById('profile-today-activity').textContent = '-';
+    document.getElementById('profile-week-activity').textContent = '-';
+    document.getElementById('profile-recent-actions').textContent = '-';
 }
 
 // Initialize when DOM is loaded

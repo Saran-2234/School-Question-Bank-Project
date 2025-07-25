@@ -1647,9 +1647,15 @@ private function getMetricValue($metric, $startDate, $endDate)
                 'role' => 'Super Administrator',
                 'status' => ucfirst($profile['status'] ?? 'active'),
                 'account_created' => isset($profile['created_at']) ? date('M j, Y', strtotime($profile['created_at'])) : 'Jan 15, 2024',
-                'last_login' => 'Today, ' . date('g:i A'),
-                'schools_managed' => $profile['statistics']['total_schools'] ?? 0,
-                'total_sessions' => $profile['statistics']['total_sessions'] ?? 0
+                'last_login' => $this->formatLastLogin($profile['statistics']['last_login'] ?? null),
+                'schools_managed' => $this->formatSchoolsManaged($profile['statistics']),
+                'total_sessions' => $this->formatTotalSessions($profile['statistics']),
+                // Additional dynamic data
+                'today_activity' => $profile['statistics']['today_logins'] ?? 0,
+                'week_activity' => $profile['statistics']['week_activity'] ?? 0,
+                'recent_actions' => $profile['statistics']['recent_actions'] ?? 0,
+                'active_schools' => $profile['statistics']['active_schools'] ?? 0,
+                'pending_schools' => $profile['statistics']['pending_schools'] ?? 0
             ];
 
             return $this->response->setJSON([
@@ -1778,6 +1784,536 @@ private function getMetricValue($metric, $startDate, $endDate)
                 'valid' => false,
                 'message' => 'Password must contain: ' . implode(', ', $errors)
             ];
+        }
+    }
+
+    /**
+     * Update subscription status
+     */
+    public function updateSubscriptionStatus($subscriptionId)
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $subscriptionModel = new SubscriptionModel();
+        $newStatus = $this->request->getPost('status');
+
+        // Validate status
+        $validStatuses = ['active', 'trial', 'pending', 'expired', 'cancelled', 'suspended'];
+        if (!in_array($newStatus, $validStatuses)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid status provided'
+            ]);
+        }
+
+        // Get subscription details
+        $subscription = $subscriptionModel->find($subscriptionId);
+        if (!$subscription) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Subscription not found'
+            ]);
+        }
+
+        // Update subscription status
+        $updateData = ['status' => $newStatus];
+
+        // If activating, ensure expires_at is set
+        if ($newStatus === 'active' && !$subscription['expires_at']) {
+            $billingCycle = $subscription['billing_cycle'] ?? 'monthly';
+            switch ($billingCycle) {
+                case 'yearly':
+                    $updateData['expires_at'] = date('Y-m-d H:i:s', strtotime('+1 year'));
+                    break;
+                case 'lifetime':
+                    $updateData['expires_at'] = null;
+                    break;
+                default:
+                    $updateData['expires_at'] = date('Y-m-d H:i:s', strtotime('+1 month'));
+                    break;
+            }
+        }
+
+        // If cancelling, set cancelled_at
+        if ($newStatus === 'cancelled') {
+            $updateData['cancelled_at'] = date('Y-m-d H:i:s');
+        }
+
+        $result = $subscriptionModel->update($subscriptionId, $updateData);
+
+        if ($result) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Subscription status updated successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update subscription status'
+            ]);
+        }
+    }
+
+    /**
+     * Extend subscription expiry date
+     */
+    public function extendSubscription($subscriptionId)
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $subscriptionModel = new SubscriptionModel();
+        $extensionDays = (int)$this->request->getPost('days');
+        $extensionType = $this->request->getPost('extension_type'); // 'days', 'months', 'years'
+
+        if ($extensionDays <= 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Extension period must be greater than 0'
+            ]);
+        }
+
+        // Get subscription details
+        $subscription = $subscriptionModel->find($subscriptionId);
+        if (!$subscription) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Subscription not found'
+            ]);
+        }
+
+        // Calculate new expiry date
+        $currentExpiry = $subscription['expires_at'] ? strtotime($subscription['expires_at']) : time();
+
+        switch ($extensionType) {
+            case 'years':
+                $newExpiry = date('Y-m-d H:i:s', strtotime("+{$extensionDays} years", $currentExpiry));
+                break;
+            case 'months':
+                $newExpiry = date('Y-m-d H:i:s', strtotime("+{$extensionDays} months", $currentExpiry));
+                break;
+            case 'days':
+            default:
+                $newExpiry = date('Y-m-d H:i:s', strtotime("+{$extensionDays} days", $currentExpiry));
+                break;
+        }
+
+        $result = $subscriptionModel->update($subscriptionId, [
+            'expires_at' => $newExpiry,
+            'status' => 'active' // Activate if extending
+        ]);
+
+        if ($result) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => "Subscription extended by {$extensionDays} {$extensionType} successfully",
+                'new_expiry' => $newExpiry
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to extend subscription'
+            ]);
+        }
+    }
+
+    /**
+     * Change subscription plan
+     */
+    public function changeSubscriptionPlan($subscriptionId)
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $subscriptionModel = new SubscriptionModel();
+        $planModel = new PlanModel();
+
+        $newPlanId = $this->request->getPost('plan_id');
+        $billingCycle = $this->request->getPost('billing_cycle') ?? 'monthly';
+
+        // Validate plan
+        $newPlan = $planModel->find($newPlanId);
+        if (!$newPlan) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid plan selected'
+            ]);
+        }
+
+        // Get subscription details
+        $subscription = $subscriptionModel->find($subscriptionId);
+        if (!$subscription) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Subscription not found'
+            ]);
+        }
+
+        // Calculate new amount
+        $amount = ($billingCycle === 'yearly') ? $newPlan['price_yearly'] : $newPlan['price_monthly'];
+
+        // Update subscription
+        $updateData = [
+            'plan_id' => $newPlanId,
+            'billing_cycle' => $billingCycle,
+            'amount' => $amount,
+            'status' => 'active'
+        ];
+
+        $result = $subscriptionModel->update($subscriptionId, $updateData);
+
+        if ($result) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Subscription plan changed successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to change subscription plan'
+            ]);
+        }
+    }
+
+    /**
+     * Cancel subscription
+     */
+    public function cancelSubscription($subscriptionId)
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $subscriptionModel = new SubscriptionModel();
+        $reason = $this->request->getPost('reason') ?? 'Cancelled by super admin';
+
+        // Get subscription details
+        $subscription = $subscriptionModel->find($subscriptionId);
+        if (!$subscription) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Subscription not found'
+            ]);
+        }
+
+        $result = $subscriptionModel->update($subscriptionId, [
+            'status' => 'cancelled',
+            'cancelled_at' => date('Y-m-d H:i:s')
+        ]);
+
+        if ($result) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Subscription cancelled successfully'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to cancel subscription'
+            ]);
+        }
+    }
+
+    /**
+     * Get available plans for subscription management
+     */
+    public function getAvailablePlans()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $planModel = new PlanModel();
+        $plans = $planModel->where('is_active', 1)->findAll();
+
+        return $this->response->setJSON([
+            'success' => true,
+            'plans' => $plans
+        ]);
+    }
+
+    /**
+     * Export subscription data to CSV
+     */
+    public function exportSubscriptionData()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return redirect()->to('/login/superadmin')->with('error', 'Access denied');
+        }
+
+        try {
+            $subscriptionModel = new SubscriptionModel();
+
+            // Get all subscriptions with related data
+            $subscriptions = $subscriptionModel
+                ->select('subscriptions.*, schools.name as school_name, schools.email as school_email,
+                         schools.phone as school_phone, schools.address as school_address,
+                         plans.name as plan_name, plans.display_name as plan_display_name')
+                ->join('schools', 'schools.id = subscriptions.school_id')
+                ->join('plans', 'plans.id = subscriptions.plan_id')
+                ->orderBy('subscriptions.created_at', 'DESC')
+                ->findAll();
+
+            // Process subscriptions to determine actual status
+            foreach ($subscriptions as &$subscription) {
+                $now = new \DateTime();
+                $expiresAt = $subscription['expires_at'] ? new \DateTime($subscription['expires_at']) : null;
+                $trialEndsAt = $subscription['trial_ends_at'] ? new \DateTime($subscription['trial_ends_at']) : null;
+
+                // Determine actual status
+                if ($subscription['status'] === 'cancelled') {
+                    $subscription['actual_status'] = 'cancelled';
+                } elseif ($subscription['status'] === 'suspended') {
+                    $subscription['actual_status'] = 'suspended';
+                } elseif ($subscription['status'] === 'pending') {
+                    $subscription['actual_status'] = 'pending';
+                } elseif ($subscription['status'] === 'trial') {
+                    if ($trialEndsAt && $now > $trialEndsAt) {
+                        $subscription['actual_status'] = 'expired';
+                    } else {
+                        $subscription['actual_status'] = 'trial';
+                    }
+                } elseif ($subscription['status'] === 'active') {
+                    if ($expiresAt && $now > $expiresAt) {
+                        $subscription['actual_status'] = 'expired';
+                    } else {
+                        $subscription['actual_status'] = 'active';
+                    }
+                } else {
+                    $subscription['actual_status'] = $subscription['status'];
+                }
+            }
+
+            // Set headers for CSV download
+            $filename = 'subscription_data_' . date('Y-m-d_H-i-s') . '.csv';
+            header('Content-Type: text/csv');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+            // Create file pointer
+            $output = fopen('php://output', 'w');
+
+            // Add CSV headers
+            fputcsv($output, [
+                'ID', 'School Name', 'School Email', 'School Phone', 'School Address',
+                'Plan Name', 'Plan Display Name', 'Status', 'Actual Status', 'Billing Cycle',
+                'Amount', 'Currency', 'Started At', 'Expires At', 'Trial Ends At',
+                'Cancelled At', 'Payment Method', 'Payment Gateway', 'Gateway Subscription ID',
+                'Created At', 'Updated At'
+            ]);
+
+            // Add data rows
+            foreach ($subscriptions as $subscription) {
+                fputcsv($output, [
+                    $subscription['id'],
+                    $subscription['school_name'],
+                    $subscription['school_email'],
+                    $subscription['school_phone'] ?? 'N/A',
+                    $subscription['school_address'] ?? 'N/A',
+                    $subscription['plan_name'],
+                    $subscription['plan_display_name'],
+                    $subscription['status'],
+                    $subscription['actual_status'],
+                    $subscription['billing_cycle'],
+                    $subscription['amount'],
+                    $subscription['currency'],
+                    $subscription['started_at'] ?? 'N/A',
+                    $subscription['expires_at'] ?? 'N/A',
+                    $subscription['trial_ends_at'] ?? 'N/A',
+                    $subscription['cancelled_at'] ?? 'N/A',
+                    $subscription['payment_method'] ?? 'N/A',
+                    $subscription['payment_gateway'] ?? 'N/A',
+                    $subscription['gateway_subscription_id'] ?? 'N/A',
+                    $subscription['created_at'],
+                    $subscription['updated_at']
+                ]);
+            }
+
+            fclose($output);
+            exit;
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to export subscription data: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Format last login time with relative time display
+     */
+    private function formatLastLogin($lastLogin)
+    {
+        if (!$lastLogin) {
+            return 'Just now';
+        }
+
+        try {
+            $lastLoginTime = new \DateTime($lastLogin);
+            $now = new \DateTime();
+            $diff = $now->diff($lastLoginTime);
+
+            if ($diff->days > 0) {
+                if ($diff->days == 1) {
+                    return 'Yesterday, ' . $lastLoginTime->format('g:i A');
+                } elseif ($diff->days < 7) {
+                    return $diff->days . ' days ago';
+                } else {
+                    return $lastLoginTime->format('M j, Y');
+                }
+            } elseif ($diff->h > 0) {
+                return $diff->h . ' hour' . ($diff->h > 1 ? 's' : '') . ' ago';
+            } elseif ($diff->i > 0) {
+                return $diff->i . ' minute' . ($diff->i > 1 ? 's' : '') . ' ago';
+            } else {
+                return 'Just now';
+            }
+        } catch (\Exception $e) {
+            return 'Recently';
+        }
+    }
+
+    /**
+     * Format schools managed with additional context
+     */
+    private function formatSchoolsManaged($statistics)
+    {
+        $total = $statistics['total_schools'] ?? 0;
+        $active = $statistics['active_schools'] ?? 0;
+        $pending = $statistics['pending_schools'] ?? 0;
+
+        if ($total == 0) {
+            return 'No schools';
+        }
+
+        $text = $total . ' school' . ($total > 1 ? 's' : '');
+
+        if ($pending > 0) {
+            $text .= ' (' . $pending . ' pending)';
+        }
+
+        return $text;
+    }
+
+    /**
+     * Format total sessions with activity context
+     */
+    private function formatTotalSessions($statistics)
+    {
+        $total = $statistics['total_sessions'] ?? 0;
+        $today = $statistics['today_logins'] ?? 0;
+
+        if ($total == 0) {
+            return 'No sessions';
+        }
+
+        $text = $total . ' session' . ($total > 1 ? 's' : '');
+
+        if ($today > 0) {
+            $text .= ' (' . $today . ' today)';
+        }
+
+        return $text;
+    }
+
+    /**
+     * Test method to populate sample login data for demonstration
+     * This should be removed in production
+     */
+    public function populateSampleData()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        try {
+            $auditLogModel = new \App\Models\SuperAdminLogModel();
+            $userId = 1; // Superadmin user ID
+
+            // Add some sample login entries for the past few days
+            $sampleLogins = [
+                ['time' => '-2 hours', 'action' => 'login'],
+                ['time' => '-1 day', 'action' => 'login'],
+                ['time' => '-1 day', 'action' => 'school_created'],
+                ['time' => '-2 days', 'action' => 'login'],
+                ['time' => '-2 days', 'action' => 'user_suspended'],
+                ['time' => '-3 days', 'action' => 'login'],
+                ['time' => '-4 days', 'action' => 'login'],
+                ['time' => '-5 days', 'action' => 'system_settings_updated'],
+                ['time' => '-6 days', 'action' => 'login'],
+                ['time' => '-1 week', 'action' => 'login']
+            ];
+
+            $inserted = 0;
+            foreach ($sampleLogins as $login) {
+                $result = $auditLogModel->logActivity(
+                    $userId,
+                    $login['action'],
+                    'Sample ' . $login['action'] . ' activity',
+                    [
+                        'severity' => $login['action'] === 'login' ? 'low' : 'medium',
+                        'ip_address' => '127.0.0.1',
+                        'user_agent' => 'Sample Browser'
+                    ]
+                );
+
+                if ($result) {
+                    // Update the created_at timestamp to simulate past activity
+                    $auditLogModel->where('id', $result)
+                                 ->set('created_at', date('Y-m-d H:i:s', strtotime($login['time'])))
+                                 ->update();
+                    $inserted++;
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => "Inserted {$inserted} sample log entries"
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ]);
         }
     }
 }

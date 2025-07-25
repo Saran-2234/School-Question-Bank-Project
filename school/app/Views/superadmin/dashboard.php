@@ -778,7 +778,7 @@
                 <div id="subscriptions-content" class="hidden">
                     <!-- Statistics Cards -->
                     <div class="grid lg:grid-cols-4 gap-6 mb-6">
-                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('active')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-check-circle text-white text-xl"></i>
@@ -790,7 +790,7 @@
                             <p class="text-sm text-green-700 mt-2">Currently paying customers</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl shadow-md border border-yellow-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('trial')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-clock text-white text-xl"></i>
@@ -802,7 +802,7 @@
                             <p class="text-sm text-yellow-700 mt-2">Free trial period</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl shadow-md border border-red-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="filterSubscriptionsByStatus('expired')">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-exclamation-triangle text-white text-xl"></i>
@@ -814,7 +814,7 @@
                             <p class="text-sm text-red-700 mt-2">Requires attention</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-shadow duration-200">
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl shadow-md border border-indigo-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" onclick="clearSubscriptionFilters()">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
                                     <i class="fas fa-rupee-sign text-white text-xl"></i>
@@ -985,88 +985,112 @@
 
                     <!-- Analytics Stats Cards -->
                     <div class="grid lg:grid-cols-4 gap-6 mb-6">
-                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-md border border-blue-200 hover:shadow-lg transition-shadow duration-200">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-                                    <i class="fas fa-users text-white text-xl"></i>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-blue-600 text-sm font-medium">Total</span>
-                                    <div id="users-trend" class="flex items-center mt-1">
-                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
-                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-md border border-blue-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105 relative group" onclick="showUserAnalyticsDetails()" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') showUserAnalyticsDetails()" title="Click to view detailed user analytics">
+                            <div class="absolute inset-0 bg-blue-600 bg-opacity-0 group-hover:bg-opacity-5 rounded-xl transition-all duration-200"></div>
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors duration-200">
+                                        <i class="fas fa-users text-white text-xl"></i>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-blue-600 text-sm font-medium">Total</span>
+                                        <div id="users-trend" class="flex items-center mt-1">
+                                            <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                            <span class="text-xs text-green-600 font-medium">+0%</span>
+                                        </div>
                                     </div>
                                 </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Total Users</h4>
+                                <div class="flex items-baseline space-x-2">
+                                    <p id="analytics-total-users" class="text-3xl font-bold text-blue-600">-</p>
+                                    <span id="users-change" class="text-sm text-gray-500">vs last period</span>
+                                </div>
+                                <p class="text-sm text-blue-700 mt-2">Across all schools</p>
+                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i class="fas fa-external-link-alt text-blue-500 text-xs"></i>
+                                </div>
                             </div>
-                            <h4 class="font-semibold text-gray-800 mb-2">Total Users</h4>
-                            <div class="flex items-baseline space-x-2">
-                                <p id="analytics-total-users" class="text-3xl font-bold text-blue-600">-</p>
-                                <span id="users-change" class="text-sm text-gray-500">vs last period</span>
-                            </div>
-                            <p class="text-sm text-blue-700 mt-2">Across all schools</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-shadow duration-200">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
-                                    <i class="fas fa-school text-white text-xl"></i>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-green-600 text-sm font-medium">Active</span>
-                                    <div id="schools-trend" class="flex items-center mt-1">
-                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
-                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-md border border-green-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105 relative group" onclick="showSchoolAnalyticsDetails()" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') showSchoolAnalyticsDetails()" title="Click to view detailed school analytics">
+                            <div class="absolute inset-0 bg-green-600 bg-opacity-0 group-hover:bg-opacity-5 rounded-xl transition-all duration-200"></div>
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center group-hover:bg-green-600 transition-colors duration-200">
+                                        <i class="fas fa-school text-white text-xl"></i>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-green-600 text-sm font-medium">Active</span>
+                                        <div id="schools-trend" class="flex items-center mt-1">
+                                            <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                            <span class="text-xs text-green-600 font-medium">+0%</span>
+                                        </div>
                                     </div>
                                 </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Active Schools</h4>
+                                <div class="flex items-baseline space-x-2">
+                                    <p id="analytics-active-schools" class="text-3xl font-bold text-green-600">-</p>
+                                    <span id="schools-change" class="text-sm text-gray-500">vs last period</span>
+                                </div>
+                                <p class="text-sm text-green-700 mt-2">Currently operational</p>
+                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i class="fas fa-external-link-alt text-green-500 text-xs"></i>
+                                </div>
                             </div>
-                            <h4 class="font-semibold text-gray-800 mb-2">Active Schools</h4>
-                            <div class="flex items-baseline space-x-2">
-                                <p id="analytics-active-schools" class="text-3xl font-bold text-green-600">-</p>
-                                <span id="schools-change" class="text-sm text-gray-500">vs last period</span>
-                            </div>
-                            <p class="text-sm text-green-700 mt-2">Currently operational</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl shadow-md border border-purple-200 hover:shadow-lg transition-shadow duration-200">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
-                                    <i class="fas fa-question-circle text-white text-xl"></i>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-purple-600 text-sm font-medium">Total</span>
-                                    <div id="questions-trend" class="flex items-center mt-1">
-                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
-                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl shadow-md border border-purple-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105 relative group" onclick="showQuestionAnalyticsDetails()" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') showQuestionAnalyticsDetails()" title="Click to view detailed question analytics">
+                            <div class="absolute inset-0 bg-purple-600 bg-opacity-0 group-hover:bg-opacity-5 rounded-xl transition-all duration-200"></div>
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center group-hover:bg-purple-600 transition-colors duration-200">
+                                        <i class="fas fa-question-circle text-white text-xl"></i>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-purple-600 text-sm font-medium">Total</span>
+                                        <div id="questions-trend" class="flex items-center mt-1">
+                                            <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                            <span class="text-xs text-green-600 font-medium">+0%</span>
+                                        </div>
                                     </div>
                                 </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Questions Created</h4>
+                                <div class="flex items-baseline space-x-2">
+                                    <p id="analytics-total-questions" class="text-3xl font-bold text-purple-600">-</p>
+                                    <span id="questions-change" class="text-sm text-gray-500">vs last period</span>
+                                </div>
+                                <p class="text-sm text-purple-700 mt-2">Platform-wide</p>
+                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i class="fas fa-external-link-alt text-purple-500 text-xs"></i>
+                                </div>
                             </div>
-                            <h4 class="font-semibold text-gray-800 mb-2">Questions Created</h4>
-                            <div class="flex items-baseline space-x-2">
-                                <p id="analytics-total-questions" class="text-3xl font-bold text-purple-600">-</p>
-                                <span id="questions-change" class="text-sm text-gray-500">vs last period</span>
-                            </div>
-                            <p class="text-sm text-purple-700 mt-2">Platform-wide</p>
                         </div>
 
-                        <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-md border border-orange-200 hover:shadow-lg transition-shadow duration-200">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center">
-                                    <i class="fas fa-dollar-sign text-white text-xl"></i>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-orange-600 text-sm font-medium">Monthly</span>
-                                    <div id="revenue-trend" class="flex items-center mt-1">
-                                        <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
-                                        <span class="text-xs text-green-600 font-medium">+0%</span>
+                        <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-md border border-orange-200 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105 relative group" onclick="showRevenueAnalyticsDetails()" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') showRevenueAnalyticsDetails()" title="Click to view detailed revenue analytics">
+                            <div class="absolute inset-0 bg-orange-600 bg-opacity-0 group-hover:bg-opacity-5 rounded-xl transition-all duration-200"></div>
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center group-hover:bg-orange-600 transition-colors duration-200">
+                                        <i class="fas fa-dollar-sign text-white text-xl"></i>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-orange-600 text-sm font-medium">Monthly</span>
+                                        <div id="revenue-trend" class="flex items-center mt-1">
+                                            <i class="fas fa-arrow-up text-green-500 text-xs mr-1"></i>
+                                            <span class="text-xs text-green-600 font-medium">+0%</span>
+                                        </div>
                                     </div>
                                 </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Revenue</h4>
+                                <div class="flex items-baseline space-x-2">
+                                    <p id="analytics-monthly-revenue" class="text-3xl font-bold text-orange-600">-</p>
+                                    <span id="revenue-change" class="text-sm text-gray-500">vs last period</span>
+                                </div>
+                                <p class="text-sm text-orange-700 mt-2">Current period</p>
+                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i class="fas fa-external-link-alt text-orange-500 text-xs"></i>
+                                </div>
                             </div>
-                            <h4 class="font-semibold text-gray-800 mb-2">Revenue</h4>
-                            <div class="flex items-baseline space-x-2">
-                                <p id="analytics-monthly-revenue" class="text-3xl font-bold text-orange-600">-</p>
-                                <span id="revenue-change" class="text-sm text-gray-500">vs last period</span>
-                            </div>
-                            <p class="text-sm text-orange-700 mt-2">Current period</p>
                         </div>
                     </div>
 
@@ -1588,11 +1612,12 @@
         document.getElementById('subscriptions-loading').classList.remove('hidden');
         document.getElementById('subscriptions-content').classList.add('hidden');
 
-        fetch('/superadmin/getSubscriptionData', {
+        fetch('<?= base_url() ?>/superadmin/getSubscriptionData?t=' + Date.now(), {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         })
         .then(response => {
@@ -1613,7 +1638,7 @@
                 document.getElementById('subscriptions-loading').classList.add('hidden');
                 document.getElementById('subscriptions-content').classList.remove('hidden');
 
-                console.log('Subscription data loaded successfully');
+                console.log('Subscription data loaded successfully. Total subscriptions:', subscriptionData.length);
             } else {
                 console.error('API Error:', data.message);
                 showSubscriptionError();
@@ -1735,18 +1760,513 @@
     }
 
     function exportSubscriptionData() {
-        // Implement export functionality
-        alert('Export functionality will be implemented soon!');
+        // Show loading state
+        const exportBtn = document.querySelector('button[onclick="exportSubscriptionData()"]');
+        const originalText = exportBtn.innerHTML;
+        exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Exporting...';
+        exportBtn.disabled = true;
+
+        try {
+            // Create a temporary link to trigger download
+            const link = document.createElement('a');
+            link.href = '<?= base_url() ?>/superadmin/exportSubscriptionData';
+            link.download = 'subscription_data.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Show success message
+            showManageNotification('success', 'Export Started', 'Your subscription data export has been initiated. The download should start shortly.');
+        } catch (error) {
+            console.error('Export error:', error);
+            showManageNotification('error', 'Export Failed', 'Failed to export subscription data. Please try again.');
+        }
+
+        // Reset button state after a short delay
+        setTimeout(() => {
+            exportBtn.innerHTML = originalText;
+            exportBtn.disabled = false;
+        }, 2000);
     }
 
     function viewSubscriptionDetails(subscriptionId) {
-        // Implement view details functionality
-        alert(`View details for subscription ID: ${subscriptionId}`);
+        // Find the subscription data
+        const subscription = subscriptionData.find(sub => sub.id == subscriptionId);
+        if (!subscription) {
+            console.error('Subscription not found:', subscriptionId);
+            return;
+        }
+
+        // Show the modal
+        const modal = document.getElementById('subscription-details-modal');
+        const content = document.getElementById('subscription-details-content');
+
+        // Set the content
+        content.innerHTML = generateSubscriptionDetailsHTML(subscription);
+
+        // Store current subscription ID for manage button
+        modal.setAttribute('data-subscription-id', subscriptionId);
+
+        // Show modal
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
     }
 
     function manageSubscription(subscriptionId) {
-        // Implement manage subscription functionality
-        alert(`Manage subscription ID: ${subscriptionId}`);
+        // Find the subscription data
+        const subscription = subscriptionData.find(sub => sub.id == subscriptionId);
+        if (!subscription) {
+            console.error('Subscription not found:', subscriptionId);
+            return;
+        }
+
+        // Show the manage modal
+        const modal = document.getElementById('manage-subscription-modal');
+        const content = document.getElementById('manage-subscription-content');
+
+        // Set the content
+        content.innerHTML = generateManageSubscriptionHTML(subscription);
+
+        // Store current subscription ID
+        modal.setAttribute('data-subscription-id', subscriptionId);
+
+        // Show modal
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // Load available plans
+        loadAvailablePlans();
+    }
+
+    function manageSubscriptionFromModal() {
+        // Get subscription ID from modal
+        const modal = document.getElementById('subscription-details-modal');
+        const subscriptionId = modal.getAttribute('data-subscription-id');
+
+        if (subscriptionId) {
+            manageSubscription(subscriptionId);
+        }
+    }
+
+    function closeSubscriptionModal() {
+        const modal = document.getElementById('subscription-details-modal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+
+    function closeManageModal() {
+        const modal = document.getElementById('manage-subscription-modal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Restore scrolling
+        hideManageNotification(); // Hide any notifications when closing
+    }
+
+    // Notification functions for manage modal
+    function showManageNotification(type, title, message) {
+        const notification = document.getElementById('manage-notification');
+        const icon = document.getElementById('manage-notification-icon');
+        const titleEl = document.getElementById('manage-notification-title');
+        const messageEl = document.getElementById('manage-notification-message');
+
+        // Set content
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+
+        // Reset classes
+        notification.className = 'mb-4 p-4 rounded-lg border';
+        icon.className = 'mr-3 text-lg';
+
+        // Apply type-specific styling
+        if (type === 'success') {
+            notification.classList.add('bg-green-50', 'border-green-200', 'text-green-800');
+            icon.classList.add('fas', 'fa-check-circle', 'text-green-600');
+        } else if (type === 'error') {
+            notification.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+            icon.classList.add('fas', 'fa-exclamation-circle', 'text-red-600');
+        } else if (type === 'warning') {
+            notification.classList.add('bg-yellow-50', 'border-yellow-200', 'text-yellow-800');
+            icon.classList.add('fas', 'fa-exclamation-triangle', 'text-yellow-600');
+        } else if (type === 'info') {
+            notification.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+            icon.classList.add('fas', 'fa-info-circle', 'text-blue-600');
+        }
+
+        // Show notification
+        notification.classList.remove('hidden');
+
+        // Auto-hide success notifications after 5 seconds
+        if (type === 'success') {
+            setTimeout(() => {
+                hideManageNotification();
+            }, 5000);
+        }
+    }
+
+    function hideManageNotification() {
+        const notification = document.getElementById('manage-notification');
+        notification.classList.add('hidden');
+    }
+
+    // Confirmation Modal Functions
+    let confirmCallback = null;
+
+    function showConfirmation(title, message, callback, options = {}) {
+        const modal = document.getElementById('confirmation-modal');
+        const titleEl = document.getElementById('confirm-title');
+        const messageEl = document.getElementById('confirm-message');
+        const iconEl = document.getElementById('confirm-icon');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        confirmCallback = callback;
+
+        // Set button styles based on action type
+        if (options.type === 'danger') {
+            okBtn.className = 'px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-lg hover:bg-red-700 transition-colors';
+            okBtn.textContent = options.confirmText || 'Delete';
+            iconEl.className = 'mr-2 text-red-600 fas fa-exclamation-triangle';
+        } else {
+            okBtn.className = 'px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 transition-colors';
+            okBtn.textContent = options.confirmText || 'Confirm';
+            iconEl.className = 'mr-2 text-yellow-600 fas fa-exclamation-triangle';
+        }
+
+        cancelBtn.textContent = options.cancelText || 'Cancel';
+        modal.classList.remove('hidden');
+    }
+
+    function hideConfirmation() {
+        const modal = document.getElementById('confirmation-modal');
+        modal.classList.add('hidden');
+        confirmCallback = null;
+    }
+
+    function confirmAction() {
+        if (confirmCallback) {
+            confirmCallback();
+        }
+        hideConfirmation();
+    }
+
+    // Input Modal Functions
+    let inputCallback = null;
+
+    function showInputModal(title, message, callback, placeholder = 'Enter your input here...') {
+        const modal = document.getElementById('input-modal');
+        const titleEl = document.getElementById('input-title');
+        const messageEl = document.getElementById('input-message');
+        const inputField = document.getElementById('input-field');
+
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        inputField.placeholder = placeholder;
+        inputField.value = '';
+        inputCallback = callback;
+
+        // Add keyboard event listener
+        inputField.onkeydown = function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitInput();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                hideInputModal();
+            }
+        };
+
+        modal.classList.remove('hidden');
+        inputField.focus();
+    }
+
+    function hideInputModal() {
+        const modal = document.getElementById('input-modal');
+        modal.classList.add('hidden');
+        inputCallback = null;
+    }
+
+    function submitInput() {
+        const inputField = document.getElementById('input-field');
+        const value = inputField.value.trim();
+
+        if (inputCallback) {
+            inputCallback(value);
+        }
+        hideInputModal();
+    }
+
+    let availablePlans = [];
+
+    function loadAvailablePlans() {
+        fetch('<?= base_url() ?>/superadmin/getAvailablePlans', {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                availablePlans = data.plans;
+                updatePlanDropdown();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading plans:', error);
+        });
+    }
+
+    function updatePlanDropdown() {
+        const planSelect = document.getElementById('manage-plan-select');
+        if (planSelect && availablePlans.length > 0) {
+            planSelect.innerHTML = availablePlans.map(plan =>
+                `<option value="${plan.id}">${plan.display_name || plan.name} - ₹${plan.price_monthly}/month</option>`
+            ).join('');
+        }
+    }
+
+    function generateSubscriptionDetailsHTML(subscription) {
+        const actualStatus = subscription.actual_status || subscription.status;
+        const statusBadge = getSubscriptionStatusBadge(actualStatus);
+        const planBadge = getPlanBadgeClass(subscription.plan_name);
+
+        return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- School Information -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-school mr-2 text-blue-600"></i>School Information
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">School Name:</span>
+                            <span class="font-medium">${escapeHtml(subscription.school_name)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Email:</span>
+                            <span class="font-medium">${escapeHtml(subscription.school_email)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">School ID:</span>
+                            <span class="font-medium">#${subscription.school_id}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Information -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-file-contract mr-2 text-green-600"></i>Subscription Details
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Subscription ID:</span>
+                            <span class="font-medium">#${subscription.id}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Plan:</span>
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full ${planBadge}">
+                                ${escapeHtml(subscription.plan_name)}
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Status:</span>
+                            <div>${statusBadge}</div>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Billing Cycle:</span>
+                            <span class="font-medium capitalize">${subscription.billing_cycle}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Information -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-rupee-sign mr-2 text-indigo-600"></i>Billing Information
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Amount:</span>
+                            <span class="font-bold text-lg text-indigo-600">₹${parseFloat(subscription.amount).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Per:</span>
+                            <span class="font-medium">${subscription.billing_cycle.replace('ly', '')}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Created:</span>
+                            <span class="font-medium">${subscription.created_at ? formatDate(subscription.created_at) : 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dates Information -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-calendar-alt mr-2 text-orange-600"></i>Important Dates
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Expires At:</span>
+                            <span class="font-medium ${subscription.expires_at && new Date(subscription.expires_at) < new Date() ? 'text-red-600' : ''}">${subscription.expires_at ? formatDate(subscription.expires_at) : 'N/A'}</span>
+                        </div>
+                        ${subscription.trial_ends_at ? `
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Trial Ends:</span>
+                            <span class="font-medium text-yellow-600">${formatDate(subscription.trial_ends_at)}</span>
+                        </div>
+                        ` : ''}
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Last Updated:</span>
+                            <span class="font-medium">${subscription.updated_at ? formatDate(subscription.updated_at) : 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            ${actualStatus === 'pending' ? `
+            <div class="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-orange-600 mr-2"></i>
+                    <span class="font-medium text-orange-800">Payment Pending</span>
+                </div>
+                <p class="text-sm text-orange-700 mt-1">This subscription requires payment to become active.</p>
+            </div>
+            ` : ''}
+
+            ${actualStatus === 'expired' ? `
+            <div class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-times-circle text-red-600 mr-2"></i>
+                    <span class="font-medium text-red-800">Subscription Expired</span>
+                </div>
+                <p class="text-sm text-red-700 mt-1">This subscription has expired and needs renewal.</p>
+            </div>
+            ` : ''}
+
+            ${actualStatus === 'trial' ? `
+            <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-clock text-yellow-600 mr-2"></i>
+                    <span class="font-medium text-yellow-800">Trial Period</span>
+                </div>
+                <p class="text-sm text-yellow-700 mt-1">This school is currently in the free trial period.</p>
+            </div>
+            ` : ''}
+        `;
+    }
+
+    function generateManageSubscriptionHTML(subscription) {
+        const actualStatus = subscription.actual_status || subscription.status;
+        const statusBadge = getSubscriptionStatusBadge(actualStatus);
+
+        return `
+            <!-- Current Subscription Info -->
+            <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                <h4 class="font-semibold text-gray-900 mb-3">Current Subscription</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-gray-600">School:</span>
+                        <span class="font-medium ml-2">${escapeHtml(subscription.school_name)}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Plan:</span>
+                        <span class="font-medium ml-2">${escapeHtml(subscription.plan_name)}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Status:</span>
+                        <span class="ml-2">${statusBadge}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Expires:</span>
+                        <span class="font-medium ml-2">${subscription.expires_at ? formatDate(subscription.expires_at) : 'N/A'}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Actions -->
+            <div class="space-y-6">
+                <!-- Status Management -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h5 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-toggle-on mr-2 text-blue-600"></i>
+                        Change Status
+                    </h5>
+                    <div class="flex items-center space-x-3">
+                        <select id="status-select" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="active" ${actualStatus === 'active' ? 'selected' : ''}>Active</option>
+                            <option value="trial" ${actualStatus === 'trial' ? 'selected' : ''}>Trial</option>
+                            <option value="pending" ${actualStatus === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="expired" ${actualStatus === 'expired' ? 'selected' : ''}>Expired</option>
+                            <option value="cancelled" ${actualStatus === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            <option value="suspended" ${actualStatus === 'suspended' ? 'selected' : ''}>Suspended</option>
+                        </select>
+                        <button onclick="updateSubscriptionStatus(${subscription.id})"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            Update Status
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Extend Subscription -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h5 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-calendar-plus mr-2 text-green-600"></i>
+                        Extend Subscription
+                    </h5>
+                    <div class="flex items-center space-x-3">
+                        <input type="number" id="extension-amount" min="1" value="30"
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 w-20">
+                        <select id="extension-type" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="days">Days</option>
+                            <option value="months">Months</option>
+                            <option value="years">Years</option>
+                        </select>
+                        <button onclick="extendSubscription(${subscription.id})"
+                                class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            Extend
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Change Plan -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h5 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-exchange-alt mr-2 text-purple-600"></i>
+                        Change Plan
+                    </h5>
+                    <div class="flex items-center space-x-3">
+                        <select id="manage-plan-select" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 flex-1">
+                            <option value="">Loading plans...</option>
+                        </select>
+                        <select id="billing-cycle-select" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                        <button onclick="changeSubscriptionPlan(${subscription.id})"
+                                class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                            Change Plan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cancel Subscription -->
+                <div class="border border-red-200 rounded-lg p-4 bg-red-50">
+                    <h5 class="font-semibold text-red-900 mb-3 flex items-center">
+                        <i class="fas fa-times-circle mr-2 text-red-600"></i>
+                        Cancel Subscription
+                    </h5>
+                    <p class="text-sm text-red-700 mb-3">This action will immediately cancel the subscription and cannot be undone.</p>
+                    <button onclick="cancelSubscription(${subscription.id})"
+                            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        Cancel Subscription
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     // Search and filter functionality
@@ -1788,9 +2308,301 @@
         planFilter?.addEventListener('change', applyFilters);
     }
 
+    // Filter subscriptions by status when cards are clicked
+    function filterSubscriptionsByStatus(status) {
+        // Set the status filter dropdown to the selected status
+        const statusFilter = document.getElementById('status-filter');
+        if (statusFilter) {
+            statusFilter.value = status;
+        }
+
+        // Apply the filter
+        let filtered = [...subscriptionData];
+
+        // Handle different status mappings
+        if (status === 'expired') {
+            // For expired card, show expired, cancelled, suspended, and pending
+            filtered = filtered.filter(sub => {
+                const actualStatus = sub.actual_status || sub.status;
+                return ['expired', 'cancelled', 'suspended', 'pending'].includes(actualStatus);
+            });
+        } else {
+            // For other statuses, filter by exact match
+            filtered = filtered.filter(sub => (sub.actual_status || sub.status) === status);
+        }
+
+        filteredSubscriptionData = filtered;
+        displaySubscriptions(filteredSubscriptionData);
+
+        // Scroll to the subscription table
+        document.getElementById('subscriptions-content').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    // Clear all subscription filters (for revenue card click)
+    function clearSubscriptionFilters() {
+        // Reset all filter inputs
+        const searchInput = document.getElementById('subscription-search');
+        const statusFilter = document.getElementById('status-filter');
+        const planFilter = document.getElementById('plan-filter');
+
+        if (searchInput) searchInput.value = '';
+        if (statusFilter) statusFilter.value = '';
+        if (planFilter) planFilter.value = '';
+
+        // Show all subscriptions
+        filteredSubscriptionData = [...subscriptionData];
+        displaySubscriptions(filteredSubscriptionData);
+
+        // Scroll to the subscription table
+        document.getElementById('subscriptions-content').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    // Subscription Management Action Functions
+    function updateSubscriptionStatus(subscriptionId) {
+        const statusSelect = document.getElementById('status-select');
+        const newStatus = statusSelect.value;
+
+        if (!newStatus) {
+            showManageNotification('warning', 'Invalid Selection', 'Please select a status');
+            return;
+        }
+
+        showConfirmation(
+            'Confirm Status Change',
+            `Are you sure you want to change the subscription status to "${newStatus}"?`,
+            () => {
+                // Show loading state
+                showManageNotification('info', 'Processing...', 'Updating subscription status...');
+
+                fetch(`<?= base_url() ?>/superadmin/updateSubscriptionStatus/${subscriptionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `status=${encodeURIComponent(newStatus)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showManageNotification('success', 'Status Updated', data.message);
+                        loadSubscriptionData(); // Refresh the subscription list
+
+                        // Close modal after a short delay to show success message
+                        setTimeout(() => {
+                            closeManageModal();
+                        }, 2000);
+                    } else {
+                        showManageNotification('error', 'Update Failed', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showManageNotification('error', 'Network Error', 'An error occurred while updating the subscription status');
+                });
+            },
+            { confirmText: 'Update Status' }
+        );
+    }
+
+    function extendSubscription(subscriptionId) {
+        const extensionAmount = document.getElementById('extension-amount').value;
+        const extensionType = document.getElementById('extension-type').value;
+
+        if (!extensionAmount || extensionAmount <= 0) {
+            showManageNotification('warning', 'Invalid Input', 'Please enter a valid extension amount');
+            return;
+        }
+
+        showConfirmation(
+            'Confirm Subscription Extension',
+            `Are you sure you want to extend the subscription by ${extensionAmount} ${extensionType}?`,
+            () => {
+                // Show loading state
+                showManageNotification('info', 'Processing...', 'Extending subscription...');
+
+                fetch(`<?= base_url() ?>/superadmin/extendSubscription/${subscriptionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `days=${encodeURIComponent(extensionAmount)}&extension_type=${encodeURIComponent(extensionType)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showManageNotification('success', 'Subscription Extended', data.message);
+                        loadSubscriptionData(); // Refresh the subscription list
+
+                        // Close modal after a short delay to show success message
+                        setTimeout(() => {
+                            closeManageModal();
+                        }, 2000);
+                    } else {
+                        showManageNotification('error', 'Extension Failed', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showManageNotification('error', 'Network Error', 'An error occurred while extending the subscription');
+                });
+            },
+            { confirmText: 'Extend Subscription' }
+        );
+    }
+
+    function changeSubscriptionPlan(subscriptionId) {
+        const planSelect = document.getElementById('manage-plan-select');
+        const billingCycleSelect = document.getElementById('billing-cycle-select');
+        const newPlanId = planSelect.value;
+        const billingCycle = billingCycleSelect.value;
+
+        if (!newPlanId) {
+            showManageNotification('warning', 'Invalid Selection', 'Please select a plan');
+            return;
+        }
+
+        const selectedPlan = availablePlans.find(plan => plan.id == newPlanId);
+        const planName = selectedPlan ? selectedPlan.display_name || selectedPlan.name : 'Selected Plan';
+
+        showConfirmation(
+            'Confirm Plan Change',
+            `Are you sure you want to change the subscription to "${planName}" (${billingCycle})?`,
+            () => {
+                // Show loading state
+                showManageNotification('info', 'Processing...', 'Changing subscription plan...');
+
+                fetch(`<?= base_url() ?>/superadmin/changeSubscriptionPlan/${subscriptionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `plan_id=${encodeURIComponent(newPlanId)}&billing_cycle=${encodeURIComponent(billingCycle)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showManageNotification('success', 'Plan Changed', data.message);
+                        loadSubscriptionData(); // Refresh the subscription list
+
+                        // Close modal after a short delay to show success message
+                        setTimeout(() => {
+                            closeManageModal();
+                        }, 2000);
+                    } else {
+                        showManageNotification('error', 'Plan Change Failed', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showManageNotification('error', 'Network Error', 'An error occurred while changing the subscription plan');
+                });
+            },
+            { confirmText: 'Change Plan' }
+        );
+    }
+
+    function cancelSubscription(subscriptionId) {
+        showConfirmation(
+            'Confirm Subscription Cancellation',
+            'Are you sure you want to cancel this subscription? This action cannot be undone.',
+            () => {
+                // After confirmation, ask for cancellation reason
+                showInputModal(
+                    'Cancellation Reason',
+                    'Please provide a reason for cancellation (optional):',
+                    (reason) => {
+                        const cancellationReason = reason || 'Cancelled by super admin';
+
+                        // Show loading state
+                        showManageNotification('info', 'Processing...', 'Cancelling subscription...');
+
+                        fetch(`<?= base_url() ?>/superadmin/cancelSubscription/${subscriptionId}`, {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Content-Type': 'application/x-www-form-urlencoded'
+                            },
+                            body: `reason=${encodeURIComponent(cancellationReason)}`
+                        })
+                        .then(response => {
+                            console.log('Cancel response status:', response.status);
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log('Cancel response data:', data);
+                            if (data.success) {
+                                showManageNotification('success', 'Subscription Cancelled', data.message);
+                                console.log('Refreshing subscription data after cancellation...');
+
+                                // Force refresh with a slight delay to ensure database is updated
+                                setTimeout(() => {
+                                    loadSubscriptionData(); // Refresh the subscription list
+                                }, 500);
+
+                                // Close modal after a longer delay to show success message
+                                setTimeout(() => {
+                                    closeManageModal();
+                                }, 3000);
+                            } else {
+                                showManageNotification('error', 'Cancellation Failed', data.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Cancel subscription error:', error);
+                            showManageNotification('error', 'Network Error', 'An error occurred while cancelling the subscription');
+                        });
+                    },
+                    'Enter cancellation reason...'
+                );
+            },
+            {
+                type: 'danger',
+                confirmText: 'Cancel Subscription',
+                cancelText: 'Keep Subscription'
+            }
+        );
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         showSection('dashboard');
         setupSubscriptionFilters();
+
+        // Add modal event listeners
+        const modal = document.getElementById('subscription-details-modal');
+        const manageModal = document.getElementById('manage-subscription-modal');
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeSubscriptionModal();
+            }
+        });
+
+        manageModal.addEventListener('click', function(e) {
+            if (e.target === manageModal) {
+                closeManageModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (!modal.classList.contains('hidden')) {
+                    closeSubscriptionModal();
+                } else if (!manageModal.classList.contains('hidden')) {
+                    closeManageModal();
+                }
+            }
+        });
     });
 
     // Enhanced search functionality
@@ -2246,9 +3058,9 @@
     function toggleUserStatus(userId) {
         showSafePopup({
             type: 'confirm',
-            title: 'Toggle User Status',
+            title: 'Change Status',
             message: 'Are you sure you want to change this user\'s status? This will affect their ability to access the system.',
-            confirmText: 'Toggle Status',
+            confirmText: 'Change Status',
             confirmClass: 'bg-blue-600 hover:bg-blue-700',
             onConfirm: function() {
                 fetch(`<?= site_url('superadmin/toggleUserStatus') ?>/${userId}`, {
@@ -3768,6 +4580,152 @@
         return data;
     }
 
+    // Analytics card click handlers
+    function showUserAnalyticsDetails() {
+        // Show detailed user analytics modal or navigate to users section
+        showAnalyticsModal('User Analytics', {
+            title: 'Total Users Breakdown',
+            data: currentAnalyticsData?.stats?.total_users || 0,
+            description: 'Detailed breakdown of user statistics across all schools',
+            sections: [
+                { label: 'Active Users', value: currentAnalyticsData?.stats?.active_users || 0, color: 'text-green-600' },
+                { label: 'Inactive Users', value: (currentAnalyticsData?.stats?.total_users || 0) - (currentAnalyticsData?.stats?.active_users || 0), color: 'text-gray-600' },
+                { label: 'New Users (This Month)', value: currentAnalyticsData?.stats?.new_users_month || 0, color: 'text-blue-600' },
+                { label: 'Growth Rate', value: (currentAnalyticsData?.trends?.total_users || 0) + '%', color: currentAnalyticsData?.trends?.total_users > 0 ? 'text-green-600' : 'text-red-600' }
+            ]
+        });
+    }
+
+    function showSchoolAnalyticsDetails() {
+        // Show detailed school analytics modal
+        showAnalyticsModal('School Analytics', {
+            title: 'Active Schools Breakdown',
+            data: currentAnalyticsData?.stats?.active_schools || 0,
+            description: 'Detailed breakdown of school statistics and activity',
+            sections: [
+                { label: 'Premium Schools', value: currentAnalyticsData?.stats?.premium_schools || 0, color: 'text-purple-600' },
+                { label: 'Trial Schools', value: currentAnalyticsData?.stats?.trial_schools || 0, color: 'text-yellow-600' },
+                { label: 'Free Schools', value: currentAnalyticsData?.stats?.free_schools || 0, color: 'text-gray-600' },
+                { label: 'Growth Rate', value: (currentAnalyticsData?.trends?.active_schools || 0) + '%', color: currentAnalyticsData?.trends?.active_schools > 0 ? 'text-green-600' : 'text-red-600' }
+            ]
+        });
+    }
+
+    function showQuestionAnalyticsDetails() {
+        // Show detailed question analytics modal
+        showAnalyticsModal('Question Analytics', {
+            title: 'Questions Created Breakdown',
+            data: currentAnalyticsData?.stats?.total_questions || 0,
+            description: 'Detailed breakdown of question creation statistics',
+            sections: [
+                { label: 'Questions This Month', value: currentAnalyticsData?.stats?.questions_month || 0, color: 'text-blue-600' },
+                { label: 'Questions This Week', value: currentAnalyticsData?.stats?.questions_week || 0, color: 'text-green-600' },
+                { label: 'Average per School', value: Math.round((currentAnalyticsData?.stats?.total_questions || 0) / (currentAnalyticsData?.stats?.active_schools || 1)), color: 'text-purple-600' },
+                { label: 'Growth Rate', value: (currentAnalyticsData?.trends?.total_questions || 0) + '%', color: currentAnalyticsData?.trends?.total_questions > 0 ? 'text-green-600' : 'text-red-600' }
+            ]
+        });
+    }
+
+    function showRevenueAnalyticsDetails() {
+        // Show detailed revenue analytics modal or navigate to subscriptions
+        showAnalyticsModal('Revenue Analytics', {
+            title: 'Revenue Breakdown',
+            data: '₹' + (currentAnalyticsData?.stats?.revenue || 0).toLocaleString(),
+            description: 'Detailed breakdown of revenue statistics and trends',
+            sections: [
+                { label: 'Monthly Recurring Revenue', value: '₹' + (currentAnalyticsData?.stats?.mrr || 0).toLocaleString(), color: 'text-green-600' },
+                { label: 'Annual Revenue', value: '₹' + (currentAnalyticsData?.stats?.annual_revenue || 0).toLocaleString(), color: 'text-blue-600' },
+                { label: 'Average Revenue per School', value: '₹' + Math.round((currentAnalyticsData?.stats?.revenue || 0) / (currentAnalyticsData?.stats?.active_schools || 1)).toLocaleString(), color: 'text-purple-600' },
+                { label: 'Growth Rate', value: (currentAnalyticsData?.trends?.revenue || 0) + '%', color: currentAnalyticsData?.trends?.revenue > 0 ? 'text-green-600' : 'text-red-600' }
+            ]
+        });
+    }
+
+    function showAnalyticsModal(title, data) {
+        // Create and show modal with analytics details
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        modal.setAttribute('data-modal', 'analytics');
+        modal.innerHTML = `
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="analytics-modal-content">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold text-gray-800">${title}</h3>
+                        <button onclick="closeAnalyticsModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="text-center mb-6">
+                        <h4 class="text-lg font-medium text-gray-700 mb-2">${data.title}</h4>
+                        <p class="text-4xl font-bold text-indigo-600 mb-2">${data.data}</p>
+                        <p class="text-sm text-gray-600">${data.description}</p>
+                    </div>
+                    <div class="space-y-4">
+                        ${data.sections.map(section => `
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="text-sm font-medium text-gray-700">${section.label}</span>
+                                <span class="text-sm font-semibold ${section.color}">${section.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="closeAnalyticsModal()" class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">
+                            Close
+                        </button>
+                        <button onclick="exportAnalytics()" class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // Animate modal in
+        setTimeout(() => {
+            const content = document.getElementById('analytics-modal-content');
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }, 10);
+
+        // Close on backdrop click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeAnalyticsModal();
+            }
+        });
+
+        // Close on ESC key
+        const handleEscKey = (e) => {
+            if (e.key === 'Escape') {
+                closeAnalyticsModal();
+                document.removeEventListener('keydown', handleEscKey);
+            }
+        };
+        document.addEventListener('keydown', handleEscKey);
+    }
+
+    function closeAnalyticsModal() {
+        const modal = document.querySelector('[data-modal="analytics"]');
+        if (modal) {
+            const content = modal.querySelector('#analytics-modal-content');
+            if (content) {
+                content.classList.add('scale-95', 'opacity-0');
+                content.classList.remove('scale-100', 'opacity-100');
+            }
+
+            // Remove ESC key listener
+            document.removeEventListener('keydown', arguments.callee.escHandler);
+
+            setTimeout(() => {
+                modal.remove();
+            }, 300);
+        }
+    }
+
     // Event listeners for analytics controls
     document.addEventListener('DOMContentLoaded', function() {
         // Date range selector
@@ -4238,6 +5196,158 @@
     });
 
 </script>
+
+<!-- Subscription Details Modal -->
+<div id="subscription-details-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h3 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-file-invoice-dollar mr-2 text-indigo-600"></i>
+                Subscription Details
+            </h3>
+            <button onclick="closeSubscriptionModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <div id="subscription-details-content">
+                <!-- Content will be loaded here -->
+                <div class="flex items-center justify-center py-12">
+                    <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mr-3"></i>
+                    <span class="text-gray-500">Loading subscription details...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
+            <button onclick="closeSubscriptionModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Close
+            </button>
+            <button id="manage-subscription-btn" onclick="manageSubscriptionFromModal()"
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors">
+                <i class="fas fa-cog mr-1"></i>Manage Subscription
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Subscription Modal -->
+<div id="manage-subscription-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h3 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-cog mr-2 text-indigo-600"></i>
+                Manage Subscription
+            </h3>
+            <button onclick="closeManageModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <!-- Notification Area -->
+            <div id="manage-notification" class="hidden mb-4 p-4 rounded-lg border">
+                <div class="flex items-center">
+                    <i id="manage-notification-icon" class="mr-3 text-lg"></i>
+                    <div>
+                        <div id="manage-notification-title" class="font-semibold"></div>
+                        <div id="manage-notification-message" class="text-sm"></div>
+                    </div>
+                    <button onclick="hideManageNotification()" class="ml-auto text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="manage-subscription-content">
+                <!-- Content will be loaded here -->
+                <div class="flex items-center justify-center py-12">
+                    <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mr-3"></i>
+                    <span class="text-gray-500">Loading subscription management options...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
+            <button onclick="closeManageModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">
+                <i id="confirm-icon" class="mr-2 text-yellow-600 fas fa-exclamation-triangle"></i>
+                <span id="confirm-title">Confirm Action</span>
+            </h3>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <p id="confirm-message" class="text-gray-700">Are you sure you want to proceed?</p>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
+            <button id="confirm-cancel-btn" onclick="hideConfirmation()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancel
+            </button>
+            <button id="confirm-ok-btn" onclick="confirmAction()"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 transition-colors">
+                Confirm
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Input Modal for Cancellation Reason -->
+<div id="input-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">
+                <i class="mr-2 text-blue-600 fas fa-edit"></i>
+                <span id="input-title">Input Required</span>
+            </h3>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <p id="input-message" class="text-gray-700 mb-4">Please provide input:</p>
+            <textarea id="input-field"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                      rows="3"
+                      placeholder="Enter your input here..."></textarea>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
+            <button onclick="hideInputModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancel
+            </button>
+            <button onclick="submitInput()"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 transition-colors">
+                Submit
+            </button>
+        </div>
+    </div>
+</div>
 
 <!-- Include Superadmin Profile JavaScript -->
 <script src="<?= base_url('js/superadmin_profile.js') ?>"></script>

@@ -5542,7 +5542,1426 @@ function hideQuestionPaperViewModal() {
     document.getElementById('questionPaperViewModal').classList.add('hidden');
 }
 
-// View functionality is now complete and working
+// Show edit question paper modal (100% identical to create question paper popup)
+function showEditQuestionPaperModal(paperData) {
+    console.log('Showing edit question paper modal with:', paperData);
+
+    // Determine template type and subject from existing paper
+    const subject = paperData.subject ? paperData.subject.toLowerCase() : 'mathematics';
+    const templateType = paperData.standard == '10' ? 'tn-sslc' : 'tn-hsc1';
+
+    // Set up template data (exactly like create)
+    window.selectedTemplate = {
+        subject: subject,
+        templateType: templateType,
+        template: getTemplateData(templateType, subject)
+    };
+
+    const template = window.selectedTemplate.template;
+    const subjectName = subject.charAt(0).toUpperCase() + subject.slice(1);
+    const displayTitle = `Edit Question Paper - ${subjectName}`;
+
+    // Create the modal with EXACT same structure as create question paper modal
+    const formHTML = `
+        <div id="questionPaperFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
+                        <p class="text-sm text-gray-600 mt-1">Make corrections and submit for admin review</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeQuestionPaperForm()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Paper Details Form (EXACT same as create) -->
+                    <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Paper Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
+                                <input type="text" id="paperTitle" required value="${paperData.title || ''}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="e.g., Mid-term Examination - ${subjectName}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
+                                <select id="paperStandard" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="10" ${paperData.standard == '10' ? 'selected' : ''}>10th Standard</option>
+                                    <option value="11" ${paperData.standard == '11' ? 'selected' : ''}>11th Standard</option>
+                                    <option value="12" ${paperData.standard == '12' ? 'selected' : ''}>12th Standard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <input type="text" id="paperSubject" value="${paperData.subject || subjectName}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                                <input type="text" id="examDuration" value="${paperData.duration || template.duration}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                                <input type="number" id="totalMarks" value="${paperData.total_marks || template.totalMarks}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
+                                <input type="text" id="academicYear" value="${new Date().getFullYear()}-${new Date().getFullYear() + 1}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Type</label>
+                                <select id="examType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="Mid-term">Mid-term Examination</option>
+                                    <option value="Final">Final Examination</option>
+                                    <option value="Unit Test">Unit Test</option>
+                                    <option value="Practice">Practice Test</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Date</label>
+                                <input type="date" id="examDate"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                            <textarea id="instructions" rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="Enter exam instructions...">${paperData.instructions || '1. Read all questions carefully before answering.\n2. Answer all questions.\n3. Write clearly and legibly.\n4. Time allowed: ' + (paperData.duration || template.duration) + '.'}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Question Selection Sections (EXACT same as create) -->
+                    <div id="questionSections">
+                        <!-- Sections will be loaded here -->
+                    </div>
+
+                    <!-- Paper Statistics -->
+                    <div id="paper-stats"></div>
+
+                    <!-- Auto-save Indicator -->
+                    <div id="auto-save-indicator" class="hidden text-sm text-green-600 text-center py-2">
+                        <i class="fas fa-check-circle mr-1"></i>Draft saved automatically
+                    </div>
+
+                    <!-- Action Buttons (EXACT same as create) -->
+                    <div class="flex justify-between items-center mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex gap-3">
+                            <button type="button" onclick="saveDraft()"
+                                    class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Save Draft
+                            </button>
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="closeQuestionPaperForm()"
+                                    class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                Cancel
+                            </button>
+                            <button type="button" onclick="previewPaper()"
+                                    class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-eye mr-2"></i>Preview
+                            </button>
+                            <button type="button" onclick="saveEditedQuestionPaper()"
+                                    class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Update Paper
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal if any
+    const existingModal = document.getElementById('questionPaperFormModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', formHTML);
+
+    // Load question sections with existing questions (EXACT same as create)
+    loadQuestionSectionsForEdit(template, paperData);
+
+    showNotification('Question paper loaded for editing. Make corrections and submit for review.', 'success');
+}
+
+// Load question sections for edit (100% identical to create but with existing questions)
+function loadQuestionSectionsForEdit(template, paperData) {
+    console.log('Loading question sections for edit with template:', template);
+    console.log('Paper data:', paperData);
+
+    const container = document.getElementById('questionSections');
+    if (!container) {
+        console.error('Question sections container not found');
+        return;
+    }
+
+    let sectionsHTML = '';
+
+    template.sections.forEach((section, index) => {
+        // Get existing questions for this section
+        const existingQuestions = getExistingQuestionsForSection(paperData, section.name);
+
+        sectionsHTML += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h5 class="text-lg font-semibold text-gray-800">${section.name}</h5>
+                        <p class="text-sm text-gray-600">${section.description}</p>
+                        <div class="text-xs text-gray-500 mt-1">
+                            Questions: ${section.questionCount} | Marks per question: ${section.marksPerQuestion} | Total: ${section.totalMarks} marks
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-700">
+                            Selected: <span id="selected-count-${index}" class="text-green-600">${existingQuestions.length}</span>/${section.questionCount}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            Marks: <span id="selected-marks-${index}" class="text-green-600">${existingQuestions.length * section.marksPerQuestion}</span>/${section.totalMarks}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Type Filter -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Question Type</label>
+                    <select id="question-type-${index}" class="px-3 py-2 border border-gray-300 rounded-lg"
+                            onchange="loadQuestionsForSection(${index}, '${paperData.subject || 'Mathematics'}', this.value)">
+                        <option value="">All Types</option>
+                        <option value="multiple_choice" ${section.questionType === 'multiple_choice' ? 'selected' : ''}>Multiple Choice</option>
+                        <option value="short_answer" ${section.questionType === 'short_answer' ? 'selected' : ''}>Short Answer</option>
+                        <option value="long_answer" ${section.questionType === 'long_answer' ? 'selected' : ''}>Long Answer</option>
+                        <option value="essay" ${section.questionType === 'essay' ? 'selected' : ''}>Essay</option>
+                    </select>
+                    <button type="button" onclick="loadQuestionsForSection(${index}, '${paperData.subject || 'Mathematics'}', document.getElementById('question-type-${index}').value)"
+                            class="ml-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        Load Questions
+                    </button>
+                </div>
+
+                <!-- Questions Container -->
+                <div id="questions-section-${index}" class="min-h-[200px] border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <div class="text-center text-gray-500">
+                        Click "Load Questions" to see available questions for this section
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = sectionsHTML;
+
+    // Pre-load existing questions for each section
+    template.sections.forEach((section, index) => {
+        const existingQuestions = getExistingQuestionsForSection(paperData, section.name);
+        if (existingQuestions.length > 0) {
+            displayExistingQuestionsInSection(index, existingQuestions, section);
+        }
+    });
+}
+
+// Get existing questions for a specific section
+function getExistingQuestionsForSection(paperData, sectionName) {
+    if (!paperData.sections || !paperData.sections[sectionName]) {
+        return [];
+    }
+
+    return paperData.sections[sectionName].map(question => ({
+        id: question.question_id,
+        question_text: question.question_text,
+        question_type: question.question_type,
+        marks: question.marks,
+        difficulty: question.difficulty,
+        option_a: question.option_a,
+        option_b: question.option_b,
+        option_c: question.option_c,
+        option_d: question.option_d,
+        correct_answer: question.correct_answer,
+        selected: true // Mark as already selected
+    }));
+}
+
+// Display existing questions in section (with X marks for removal)
+function displayExistingQuestionsInSection(sectionIndex, questions, section) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    if (!container) return;
+
+    let html = '<div class="space-y-3">';
+
+    questions.forEach((question, qIndex) => {
+        const isSelected = question.selected;
+        html += `
+            <div class="p-4 border rounded-lg ${isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-white'} relative">
+                <!-- Remove Button (Red X) for existing questions -->
+                ${isSelected ? `
+                    <button onclick="removeExistingQuestionFromSection(${sectionIndex}, '${question.id}')"
+                            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 flex items-center justify-center text-xs"
+                            title="Remove this question">
+                        <i class="fas fa-times"></i>
+                    </button>
+                ` : ''}
+
+                <div class="flex items-start ${isSelected ? 'pr-8' : ''}">
+                    ${!isSelected ? `
+                        <input type="checkbox" id="q-${sectionIndex}-${question.id}"
+                               class="mt-1 mr-3 question-checkbox"
+                               data-section="${sectionIndex}"
+                               data-question-id="${question.id}"
+                               data-marks="${section.marksPerQuestion}"
+                               onchange="updateQuestionSelection(${sectionIndex})">
+                    ` : ''}
+
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            ${isSelected ? '<span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded font-semibold">SELECTED</span>' : ''}
+                            <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                                ${question.marks || section.marksPerQuestion} mark${(question.marks || section.marksPerQuestion) > 1 ? 's' : ''}
+                            </span>
+                            <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                                ${question.difficulty || 'medium'}
+                            </span>
+                            <span class="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded">
+                                ${question.question_type || 'unknown'}
+                            </span>
+                        </div>
+
+                        <div class="text-gray-800 mb-2">${question.question_text}</div>
+
+                        ${question.question_type === 'multiple_choice' && (question.option_a || question.option_b || question.option_c || question.option_d) ? `
+                            <div class="mt-2 space-y-1 text-sm text-gray-600">
+                                ${question.option_a ? `<div class="ml-3">A) ${question.option_a}</div>` : ''}
+                                ${question.option_b ? `<div class="ml-3">B) ${question.option_b}</div>` : ''}
+                                ${question.option_c ? `<div class="ml-3">C) ${question.option_c}</div>` : ''}
+                                ${question.option_d ? `<div class="ml-3">D) ${question.option_d}</div>` : ''}
+                                ${question.correct_answer ? `<div class="ml-3 font-semibold text-green-600">Correct: ${question.correct_answer}</div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// Remove existing question from section (Red X functionality)
+let removedQuestionsFromSections = [];
+
+function removeExistingQuestionFromSection(sectionIndex, questionId) {
+    // Add to removed list
+    removedQuestionsFromSections.push(questionId);
+
+    // Find and remove the question element
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    const questionElements = container.querySelectorAll('.border-green-500');
+
+    questionElements.forEach(element => {
+        const removeButton = element.querySelector(`button[onclick*="${questionId}"]`);
+        if (removeButton) {
+            // Animate removal
+            element.style.opacity = '0.5';
+            element.style.transform = 'scale(0.95)';
+            element.style.transition = 'all 0.2s ease';
+
+            setTimeout(() => {
+                element.remove();
+
+                // Update counters
+                updateSectionCounters(sectionIndex);
+
+                showNotification('Question removed from section. Save changes to apply.', 'info');
+            }, 200);
+        }
+    });
+}
+
+// Update section counters after question removal/addition
+function updateSectionCounters(sectionIndex) {
+    const container = document.getElementById(`questions-section-${sectionIndex}`);
+    const selectedQuestions = container.querySelectorAll('.border-green-500').length;
+
+    const countElement = document.getElementById(`selected-count-${sectionIndex}`);
+    const marksElement = document.getElementById(`selected-marks-${sectionIndex}`);
+
+    if (countElement) {
+        countElement.textContent = selectedQuestions;
+    }
+
+    // Calculate marks (assuming each question has same marks in section)
+    const template = window.selectedTemplate?.template;
+    if (template && template.sections[sectionIndex] && marksElement) {
+        const marksPerQuestion = template.sections[sectionIndex].marksPerQuestion;
+        marksElement.textContent = selectedQuestions * marksPerQuestion;
+    }
+}
+
+// Update the saveEditedQuestionPaper function to use the same structure as create
+function saveEditedQuestionPaper() {
+    // Collect form data (EXACT same as create question paper)
+    const title = document.getElementById('paperTitle').value.trim();
+    const subject = document.getElementById('paperSubject').value.trim();
+    const standard = document.getElementById('paperStandard').value;
+    const duration = document.getElementById('examDuration').value;
+    const totalMarks = document.getElementById('totalMarks').value;
+    const instructions = document.getElementById('instructions').value.trim();
+    const examType = document.getElementById('examType').value;
+    const examDate = document.getElementById('examDate').value;
+    const academicYear = document.getElementById('academicYear').value;
+
+    // Validation
+    if (!title || !subject || !standard) {
+        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
+        return;
+    }
+
+    // Collect selected questions from all sections (EXACT same as create)
+    const selectedQuestions = [];
+    const template = window.selectedTemplate?.template;
+
+    if (template) {
+        template.sections.forEach((section, sectionIndex) => {
+            const container = document.getElementById(`questions-section-${sectionIndex}`);
+            if (container) {
+                // Get existing selected questions (green bordered ones)
+                const existingQuestions = container.querySelectorAll('.border-green-500');
+                existingQuestions.forEach(questionElement => {
+                    const questionText = questionElement.querySelector('.text-gray-800').textContent;
+                    const marksSpan = questionElement.querySelector('.bg-blue-100');
+                    const marks = marksSpan ? parseInt(marksSpan.textContent.match(/\d+/)[0]) : section.marksPerQuestion;
+
+                    // Extract question ID from remove button
+                    const removeButton = questionElement.querySelector('button[onclick*="removeExistingQuestionFromSection"]');
+                    if (removeButton) {
+                        const onclickAttr = removeButton.getAttribute('onclick');
+                        const questionId = onclickAttr.match(/'([^']+)'/)[1];
+
+                        selectedQuestions.push({
+                            id: questionId,
+                            section_name: section.name,
+                            marks: marks,
+                            question_order: selectedQuestions.length + 1
+                        });
+                    }
+                });
+
+                // Get newly selected questions (checkboxes)
+                const checkboxes = container.querySelectorAll('.question-checkbox:checked');
+                checkboxes.forEach(checkbox => {
+                    selectedQuestions.push({
+                        id: checkbox.dataset.questionId,
+                        section_name: section.name,
+                        marks: parseInt(checkbox.dataset.marks),
+                        question_order: selectedQuestions.length + 1
+                    });
+                });
+            }
+        });
+    }
+
+    // Prepare update data (EXACT same structure as create)
+    const updateData = {
+        title: title,
+        subject: subject,
+        standard: standard,
+        duration: duration,
+        total_marks: totalMarks,
+        instructions: instructions,
+        exam_type: examType,
+        exam_date: examDate,
+        academic_year: academicYear,
+        questions: selectedQuestions,
+        removed_questions: removedQuestionsFromSections
+    };
+
+    showNotification('Saving changes and submitting for review...', 'info');
+
+    // Send update request
+    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(updateData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
+
+            // Reset edit mode and close modal
+            setTimeout(() => {
+                closeQuestionPaperForm();
+                resetEditMode();
+                loadQuestionPapers(); // Reload the list
+            }, 1500);
+        } else {
+            showNotification(data.message || 'Error updating question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating question paper:', error);
+        showNotification('Error updating question paper', 'error');
+    });
+}
+
+// Update question paper from form (called by preview button in edit mode)
+function updateQuestionPaperFromForm() {
+    console.log('Updating question paper from form in edit mode');
+
+    // Use the same logic as saveEditedQuestionPaper but with form data collection
+    const formData = collectFormData();
+
+    if (!formData) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+    }
+
+    // Collect form data (EXACT same as create question paper)
+    const title = document.getElementById('paperTitle').value.trim();
+    const subject = document.getElementById('paperSubject').value.trim();
+    const standard = document.getElementById('paperStandard').value;
+    const duration = document.getElementById('examDuration').value;
+    const totalMarks = document.getElementById('totalMarks').value;
+    const instructions = document.getElementById('instructions').value.trim();
+    const examType = document.getElementById('examType').value;
+    const examDate = document.getElementById('examDate').value;
+    const academicYear = document.getElementById('academicYear').value;
+
+    // Validation
+    if (!title || !subject || !standard) {
+        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
+        return;
+    }
+
+    // Collect selected questions from all sections (including existing ones)
+    const selectedQuestions = [];
+    const template = window.selectedTemplate?.template;
+
+    if (template) {
+        template.sections.forEach((section, sectionIndex) => {
+            const container = document.getElementById(`questions-section-${sectionIndex}`);
+            if (container) {
+                // Get existing selected questions (green bordered ones that weren't removed)
+                const existingQuestions = container.querySelectorAll('.border-green-500');
+                existingQuestions.forEach(questionElement => {
+                    const questionText = questionElement.querySelector('.text-gray-800').textContent;
+                    const marksSpan = questionElement.querySelector('.bg-blue-100');
+                    const marks = marksSpan ? parseInt(marksSpan.textContent.match(/\d+/)[0]) : section.marksPerQuestion;
+
+                    // Extract question ID from remove button
+                    const removeButton = questionElement.querySelector('button[onclick*="removeExistingQuestionFromSection"]');
+                    if (removeButton) {
+                        const onclickAttr = removeButton.getAttribute('onclick');
+                        const questionId = onclickAttr.match(/'([^']+)'/)[1];
+
+                        selectedQuestions.push({
+                            id: questionId,
+                            section_name: section.name,
+                            marks: marks,
+                            question_order: selectedQuestions.length + 1
+                        });
+                    }
+                });
+
+                // Get newly selected questions (checkboxes)
+                const checkboxes = container.querySelectorAll('.question-checkbox:checked');
+                checkboxes.forEach(checkbox => {
+                    selectedQuestions.push({
+                        id: checkbox.dataset.questionId,
+                        section_name: section.name,
+                        marks: parseInt(checkbox.dataset.marks),
+                        question_order: selectedQuestions.length + 1
+                    });
+                });
+            }
+        });
+    }
+
+    if (selectedQuestions.length === 0) {
+        showNotification('Please select at least one question', 'error');
+        return;
+    }
+
+    // Prepare update data (EXACT same structure as create)
+    const updateData = {
+        title: title,
+        subject: subject,
+        standard: standard,
+        duration: duration,
+        total_marks: totalMarks,
+        instructions: instructions,
+        exam_type: examType,
+        exam_date: examDate,
+        academic_year: academicYear,
+        questions: selectedQuestions,
+        removed_questions: removedQuestionsFromSections || []
+    };
+
+    showNotification('Updating question paper...', 'info');
+
+    // Send update request
+    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(updateData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
+
+            // Reset edit mode and close modal
+            setTimeout(() => {
+                closeQuestionPaperForm();
+                resetEditMode();
+                loadQuestionPapers(); // Reload the list
+            }, 1500);
+        } else {
+            showNotification(data.message || 'Error updating question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating question paper:', error);
+        showNotification('Error updating question paper', 'error');
+    });
+}
+
+// Load existing questions in edit modal with X marks for removal
+function loadExistingQuestionsForEditModal(paperData) {
+    const container = document.getElementById('existing-questions-list');
+
+    if (!paperData.sections || Object.keys(paperData.sections).length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500 py-4">No existing questions found</div>';
+        return;
+    }
+
+    let html = '';
+    let questionIndex = 0;
+
+    Object.keys(paperData.sections).forEach(sectionName => {
+        const questions = paperData.sections[sectionName];
+
+        // Section header
+        html += `
+            <div class="mb-3">
+                <h6 class="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">${sectionName}</h6>
+            </div>
+        `;
+
+        questions.forEach(question => {
+            html += `
+                <div class="p-3 border border-gray-200 rounded-lg bg-gray-50 relative" id="edit-existing-question-${questionIndex}">
+                    <!-- Remove Button (Red X) -->
+                    <button onclick="removeExistingQuestionFromEdit(${questionIndex}, '${question.question_id}')"
+                            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 flex items-center justify-center text-xs"
+                            title="Remove this question">
+                        <i class="fas fa-times"></i>
+                    </button>
+
+                    <div class="pr-8">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                                ${question.marks || 1} mark${(question.marks || 1) > 1 ? 's' : ''}
+                            </span>
+                            <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                                ${question.difficulty || 'medium'}
+                            </span>
+                            <span class="px-2 py-1 text-xs bg-gray-100 text-gray-800 rounded">
+                                ${question.question_type || 'unknown'}
+                            </span>
+                        </div>
+
+                        <div class="text-gray-700 text-sm mb-2">${question.question_text || 'No question text'}</div>
+
+                        ${question.question_type === 'mcq' && (question.option_a || question.option_b || question.option_c || question.option_d) ? `
+                            <div class="mt-2 space-y-1 text-xs text-gray-600">
+                                ${question.option_a ? `<div class="ml-3">A) ${question.option_a}</div>` : ''}
+                                ${question.option_b ? `<div class="ml-3">B) ${question.option_b}</div>` : ''}
+                                ${question.option_c ? `<div class="ml-3">C) ${question.option_c}</div>` : ''}
+                                ${question.option_d ? `<div class="ml-3">D) ${question.option_d}</div>` : ''}
+                                ${question.correct_answer ? `<div class="ml-3 font-semibold text-green-600">Correct: ${question.correct_answer}</div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            questionIndex++;
+        });
+    });
+
+    container.innerHTML = html;
+}
+
+// Remove existing question from edit modal (Red X functionality)
+let removedQuestionIdsFromEdit = [];
+
+function removeExistingQuestionFromEdit(questionIndex, questionId) {
+    const questionElement = document.getElementById(`edit-existing-question-${questionIndex}`);
+    if (questionElement) {
+        // Add to removed list
+        removedQuestionIdsFromEdit.push(questionId);
+
+        // Remove from display with animation
+        questionElement.style.opacity = '0.5';
+        questionElement.style.transform = 'scale(0.95)';
+        questionElement.style.transition = 'all 0.2s ease';
+
+        setTimeout(() => {
+            questionElement.remove();
+            showNotification('Question marked for removal. Save changes to apply.', 'info');
+        }, 200);
+    }
+}
+
+// Show add question modal for editing
+let newQuestionsForEdit = [];
+
+function showAddQuestionToEditModal() {
+    const modalHtml = `
+        <div id="addQuestionToEditModal" class="fixed inset-0 z-60 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Add Questions to Paper</h3>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeAddQuestionToEditModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                        <select id="edit-add-question-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Science">Science</option>
+                            <option value="English">English</option>
+                            <option value="Social Studies">Social Studies</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <button onclick="loadQuestionsForEditModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Load Questions
+                        </button>
+                    </div>
+                    <div id="edit-add-questions-list" class="max-h-96 overflow-y-auto">
+                        <div class="text-center text-gray-500">Select a subject and click "Load Questions"</div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50" onclick="closeAddQuestionToEditModal()">
+                        Cancel
+                    </button>
+                    <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" onclick="addSelectedQuestionsToEdit()">
+                        Add Selected Questions
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeAddQuestionToEditModal() {
+    const modal = document.getElementById('addQuestionToEditModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function loadQuestionsForEditModal() {
+    const subject = document.getElementById('edit-add-question-subject').value;
+    if (!subject) {
+        showNotification('Please select a subject', 'error');
+        return;
+    }
+
+    const container = document.getElementById('edit-add-questions-list');
+    container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
+
+    fetch('/staff/getQuestions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify({ subject: subject })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.data.length > 0) {
+            displayQuestionsForEditModal(data.data);
+        } else {
+            container.innerHTML = '<div class="text-center text-gray-500 py-4">No questions found for this subject</div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading questions:', error);
+        container.innerHTML = '<div class="text-center text-red-500 py-4">Error loading questions</div>';
+    });
+}
+
+function displayQuestionsForEditModal(questions) {
+    const container = document.getElementById('edit-add-questions-list');
+
+    let html = '';
+    questions.forEach((question, index) => {
+        html += `
+            <div class="mb-3 p-3 border border-gray-200 rounded-lg">
+                <div class="flex items-start">
+                    <input type="checkbox" id="edit-add-q-${question.id}" value="${question.id}"
+                           class="mt-1 mr-3 edit-add-question-checkbox"
+                           data-question='${JSON.stringify(question)}'>
+                    <div class="flex-1">
+                        <label for="edit-add-q-${question.id}" class="cursor-pointer">
+                            <div class="text-sm text-gray-800 mb-1">${question.question_text}</div>
+                            <div class="text-xs text-gray-500">
+                                Chapter: ${question.chapter || 'Not specified'} |
+                                Type: ${question.question_type || 'Not specified'} |
+                                Marks: ${question.marks || 1} |
+                                Difficulty: ${question.difficulty || 'Medium'}
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function addSelectedQuestionsToEdit() {
+    const checkboxes = document.querySelectorAll('.edit-add-question-checkbox:checked');
+    let addedCount = 0;
+
+    checkboxes.forEach(checkbox => {
+        const questionData = JSON.parse(checkbox.dataset.question);
+
+        // Check if question is already in new questions list
+        const exists = newQuestionsForEdit.find(q => q.id === questionData.id);
+        if (!exists) {
+            newQuestionsForEdit.push({
+                id: questionData.id,
+                question_text: questionData.question_text,
+                question_type: questionData.question_type,
+                chapter: questionData.chapter,
+                marks: questionData.marks || 1,
+                difficulty: questionData.difficulty || 'medium',
+                section_name: 'General' // Default section
+            });
+            addedCount++;
+        }
+    });
+
+    if (addedCount > 0) {
+        displayNewQuestionsForEdit();
+        showNotification(`Added ${addedCount} question(s) to the paper`, 'success');
+    } else {
+        showNotification('No new questions selected', 'info');
+    }
+
+    closeAddQuestionToEditModal();
+}
+
+function displayNewQuestionsForEdit() {
+    const container = document.getElementById('new-questions-list');
+
+    if (newQuestionsForEdit.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500 py-4">No new questions added yet</div>';
+        return;
+    }
+
+    let html = '';
+    newQuestionsForEdit.forEach((question, index) => {
+        html += `
+            <div class="p-3 border border-green-200 rounded-lg bg-green-50 relative" id="edit-new-question-${index}">
+                <!-- Remove Button -->
+                <button onclick="removeNewQuestionFromEdit(${index})"
+                        class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 flex items-center justify-center text-xs"
+                        title="Remove this new question">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div class="pr-8">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded font-semibold">NEW</span>
+                        <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                            ${question.marks} mark${question.marks > 1 ? 's' : ''}
+                        </span>
+                        <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                            ${question.difficulty}
+                        </span>
+                    </div>
+
+                    <div class="text-gray-700 text-sm">${question.question_text}</div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function removeNewQuestionFromEdit(index) {
+    newQuestionsForEdit.splice(index, 1);
+    displayNewQuestionsForEdit();
+    showNotification('New question removed', 'info');
+}
+
+// Save edited question paper and submit for admin review
+function saveEditedQuestionPaper() {
+    // Collect form data
+    const title = document.getElementById('paper-title').value.trim();
+    const subject = document.getElementById('paper-subject').value.trim();
+    const standard = document.getElementById('paper-standard').value.trim();
+    const duration = document.getElementById('paper-duration').value;
+    const totalMarks = document.getElementById('paper-total-marks').value;
+    const instructions = document.getElementById('paper-instructions').value.trim();
+
+    // Validation
+    if (!title || !subject || !standard) {
+        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
+        return;
+    }
+
+    // Prepare update data
+    const updateData = {
+        title: title,
+        subject: subject,
+        standard: standard,
+        duration: duration || null,
+        total_marks: totalMarks || null,
+        instructions: instructions,
+        removed_questions: removedQuestionIdsFromEdit,
+        new_questions: newQuestionsForEdit
+    };
+
+    showNotification('Saving changes and submitting for review...', 'info');
+
+    // Send update request
+    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(updateData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
+
+            // Reset edit mode and close modal
+            setTimeout(() => {
+                closeQuestionPaperForm();
+                resetEditMode();
+                loadQuestionPapers(); // Reload the list
+            }, 1500);
+        } else {
+            showNotification(data.message || 'Error updating question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating question paper:', error);
+        showNotification('Error updating question paper', 'error');
+    });
+}
+
+// Reset edit mode variables
+function resetEditMode() {
+    editMode = false;
+    currentEditPaperId = null;
+    editPaperData = null;
+    removedQuestionIdsFromEdit = [];
+    newQuestionsForEdit = [];
+    removedQuestionsFromSections = [];
+}
+
+// Populate question paper edit form (replicating create question functionality)
+function populateQuestionPaperEditForm(paperData) {
+    console.log('Populating question paper edit form with:', paperData);
+
+    // Change the form title to indicate edit mode
+    const formTitle = document.querySelector('#create-question-section h3');
+    if (formTitle) {
+        formTitle.textContent = 'Edit Question Paper - Tamil Nadu SSLC/HSC Format';
+    }
+
+    // Create a special edit form for question papers (similar to create question form)
+    const createQuestionSection = document.getElementById('create-question-section');
+    if (!createQuestionSection) {
+        showNotification('Error: Create question section not found', 'error');
+        return;
+    }
+
+    // Replace the create question form with question paper edit form
+    createQuestionSection.innerHTML = `
+        <!-- Edit Question Paper Form -->
+        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-gray-800">Edit Question Paper - Tamil Nadu SSLC/HSC Format</h3>
+                <button onclick="cancelQuestionPaperEdit()" class="text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Paper Details Form -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
+                    <input type="text" id="edit-paper-title" value="${paperData.title || ''}" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                    <input type="text" id="edit-paper-subject" value="${paperData.subject || ''}" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Standard *</label>
+                    <input type="text" id="edit-paper-standard" value="${paperData.standard || ''}" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                    <input type="number" id="edit-paper-duration" value="${paperData.duration || ''}" min="1"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                    <input type="number" id="edit-paper-total-marks" value="${paperData.total_marks || ''}" min="1"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                <textarea id="edit-paper-instructions" rows="4"
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter exam instructions...">${paperData.instructions || ''}</textarea>
+            </div>
+
+            <!-- Existing Questions Section -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Current Questions</h4>
+                    <span class="text-sm text-gray-600">Click X to remove questions</span>
+                </div>
+                <div id="existing-questions-list" class="bg-gray-50 p-4 rounded-lg min-h-[100px]">
+                    <div class="text-center text-gray-500">Loading existing questions...</div>
+                </div>
+            </div>
+
+            <!-- Add New Questions Section -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Add New Questions</h4>
+                    <button type="button" onclick="showAddQuestionSelector()"
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-plus mr-2"></i>Add Questions
+                    </button>
+                </div>
+                <div id="new-questions-list" class="bg-blue-50 p-4 rounded-lg min-h-[100px]">
+                    <div class="text-center text-gray-500">No new questions added yet</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
+                <button type="button" onclick="cancelQuestionPaperEdit()"
+                        class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                    Cancel
+                </button>
+                <button type="button" onclick="saveQuestionPaperChanges()"
+                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-save mr-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    `;
+
+    // Load existing questions with X marks for removal
+    loadExistingQuestionsForEdit(paperData);
+
+    showNotification('Question paper loaded for editing. You can remove existing questions and add new ones.', 'success');
+}
+
+// Load existing questions with X marks for removal
+function loadExistingQuestionsForEdit(paperData) {
+    const container = document.getElementById('existing-questions-list');
+
+    if (!paperData.sections || Object.keys(paperData.sections).length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">No existing questions found</div>';
+        return;
+    }
+
+    let html = '';
+    let questionIndex = 0;
+
+    Object.keys(paperData.sections).forEach(sectionName => {
+        const questions = paperData.sections[sectionName];
+
+        // Section header
+        html += `
+            <div class="mb-4 mt-6 first:mt-0">
+                <h5 class="text-md font-semibold text-gray-700 border-b border-gray-300 pb-2">${sectionName}</h5>
+            </div>
+        `;
+
+        questions.forEach(question => {
+            html += `
+                <div class="mb-3 p-4 border border-gray-200 rounded-lg bg-white relative" id="existing-question-${questionIndex}">
+                    <!-- Remove Button (X mark) -->
+                    <button onclick="removeExistingQuestion(${questionIndex}, '${question.question_id}')"
+                            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 flex items-center justify-center text-xs">
+                        <i class="fas fa-times"></i>
+                    </button>
+
+                    <div class="pr-8">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                                ${question.marks || 1} mark${(question.marks || 1) > 1 ? 's' : ''}
+                            </span>
+                            <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                                ${question.difficulty || 'medium'}
+                            </span>
+                        </div>
+
+                        <div class="text-gray-700 mb-2">${question.question_text || 'No question text'}</div>
+
+                        ${question.question_type === 'mcq' && (question.option_a || question.option_b || question.option_c || question.option_d) ? `
+                            <div class="mt-2 space-y-1 text-sm">
+                                ${question.option_a ? `<div class="ml-4">A) ${question.option_a}</div>` : ''}
+                                ${question.option_b ? `<div class="ml-4">B) ${question.option_b}</div>` : ''}
+                                ${question.option_c ? `<div class="ml-4">C) ${question.option_c}</div>` : ''}
+                                ${question.option_d ? `<div class="ml-4">D) ${question.option_d}</div>` : ''}
+                                ${question.correct_answer ? `<div class="ml-4 font-semibold text-green-600">Correct: ${question.correct_answer}</div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            questionIndex++;
+        });
+    });
+
+    container.innerHTML = html;
+}
+
+// Remove existing question (X mark functionality)
+let removedQuestionIds = [];
+
+function removeExistingQuestion(questionIndex, questionId) {
+    const questionElement = document.getElementById(`existing-question-${questionIndex}`);
+    if (questionElement) {
+        // Add to removed list
+        removedQuestionIds.push(questionId);
+
+        // Remove from display with animation
+        questionElement.style.opacity = '0.5';
+        questionElement.style.transform = 'scale(0.95)';
+
+        setTimeout(() => {
+            questionElement.remove();
+            showNotification('Question removed. Changes will be saved when you click "Save Changes".', 'info');
+        }, 200);
+    }
+}
+
+// Show add question selector (replicating create question functionality)
+let newQuestionsToAdd = [];
+
+function showAddQuestionSelector() {
+    const modalHtml = `
+        <div id="addQuestionSelectorModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Add Questions to Paper</h3>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeAddQuestionSelector()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                        <select id="add-question-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Science">Science</option>
+                            <option value="English">English</option>
+                            <option value="Social Studies">Social Studies</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <button onclick="loadQuestionsForAdding()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Load Questions
+                        </button>
+                    </div>
+                    <div id="add-questions-list" class="max-h-96 overflow-y-auto">
+                        <div class="text-center text-gray-500">Select a subject and click "Load Questions"</div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50" onclick="closeAddQuestionSelector()">
+                        Cancel
+                    </button>
+                    <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" onclick="addSelectedQuestions()">
+                        Add Selected Questions
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeAddQuestionSelector() {
+    const modal = document.getElementById('addQuestionSelectorModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function loadQuestionsForAdding() {
+    const subject = document.getElementById('add-question-subject').value;
+    if (!subject) {
+        showNotification('Please select a subject', 'error');
+        return;
+    }
+
+    const container = document.getElementById('add-questions-list');
+    container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
+
+    fetch('/staff/getQuestions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify({ subject: subject })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.data.length > 0) {
+            displayQuestionsForAdding(data.data);
+        } else {
+            container.innerHTML = '<div class="text-center text-gray-500 py-4">No questions found for this subject</div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading questions:', error);
+        container.innerHTML = '<div class="text-center text-red-500 py-4">Error loading questions</div>';
+    });
+}
+
+function displayQuestionsForAdding(questions) {
+    const container = document.getElementById('add-questions-list');
+
+    let html = '';
+    questions.forEach((question, index) => {
+        html += `
+            <div class="mb-3 p-3 border border-gray-200 rounded-lg">
+                <div class="flex items-start">
+                    <input type="checkbox" id="add-q-${question.id}" value="${question.id}"
+                           class="mt-1 mr-3 add-question-checkbox"
+                           data-question='${JSON.stringify(question)}'>
+                    <div class="flex-1">
+                        <label for="add-q-${question.id}" class="cursor-pointer">
+                            <div class="text-sm text-gray-800 mb-1">${question.question_text}</div>
+                            <div class="text-xs text-gray-500">
+                                Chapter: ${question.chapter || 'Not specified'} |
+                                Type: ${question.question_type || 'Not specified'} |
+                                Marks: ${question.marks || 1} |
+                                Difficulty: ${question.difficulty || 'Medium'}
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function addSelectedQuestions() {
+    const checkboxes = document.querySelectorAll('.add-question-checkbox:checked');
+    let addedCount = 0;
+
+    checkboxes.forEach(checkbox => {
+        const questionData = JSON.parse(checkbox.dataset.question);
+
+        // Check if question is already in new questions list
+        const exists = newQuestionsToAdd.find(q => q.id === questionData.id);
+        if (!exists) {
+            newQuestionsToAdd.push({
+                id: questionData.id,
+                question_text: questionData.question_text,
+                question_type: questionData.question_type,
+                chapter: questionData.chapter,
+                marks: questionData.marks || 1,
+                difficulty: questionData.difficulty || 'medium',
+                section_name: 'General' // Default section
+            });
+            addedCount++;
+        }
+    });
+
+    if (addedCount > 0) {
+        displayNewQuestionsToAdd();
+        showNotification(`Added ${addedCount} question(s) to the paper`, 'success');
+    } else {
+        showNotification('No new questions selected', 'info');
+    }
+
+    closeAddQuestionSelector();
+}
+
+function displayNewQuestionsToAdd() {
+    const container = document.getElementById('new-questions-list');
+
+    if (newQuestionsToAdd.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">No new questions added yet</div>';
+        return;
+    }
+
+    let html = '';
+    newQuestionsToAdd.forEach((question, index) => {
+        html += `
+            <div class="mb-3 p-4 border border-blue-200 rounded-lg bg-blue-50 relative" id="new-question-${index}">
+                <!-- Remove Button -->
+                <button onclick="removeNewQuestion(${index})"
+                        class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 flex items-center justify-center text-xs">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div class="pr-8">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">NEW</span>
+                        <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                            ${question.marks} mark${question.marks > 1 ? 's' : ''}
+                        </span>
+                        <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                            ${question.difficulty}
+                        </span>
+                    </div>
+
+                    <div class="text-gray-700">${question.question_text}</div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function removeNewQuestion(index) {
+    newQuestionsToAdd.splice(index, 1);
+    displayNewQuestionsToAdd();
+    showNotification('New question removed', 'info');
+}
+
+// Cancel question paper edit and return to question papers section
+function cancelQuestionPaperEdit() {
+    // Reset edit mode
+    editMode = false;
+    currentEditPaperId = null;
+    editPaperData = null;
+    removedQuestionIds = [];
+    newQuestionsToAdd = [];
+
+    // Return to question papers section
+    showSection('question-papers');
+    showNotification('Edit cancelled', 'info');
+}
+
+// Save question paper changes (replicating create question submission)
+function saveQuestionPaperChanges() {
+    // Collect form data
+    const title = document.getElementById('edit-paper-title').value.trim();
+    const subject = document.getElementById('edit-paper-subject').value.trim();
+    const standard = document.getElementById('edit-paper-standard').value.trim();
+    const duration = document.getElementById('edit-paper-duration').value;
+    const totalMarks = document.getElementById('edit-paper-total-marks').value;
+    const instructions = document.getElementById('edit-paper-instructions').value.trim();
+
+    // Validation
+    if (!title || !subject || !standard) {
+        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
+        return;
+    }
+
+    // Prepare update data
+    const updateData = {
+        title: title,
+        subject: subject,
+        standard: standard,
+        duration: duration || null,
+        total_marks: totalMarks || null,
+        instructions: instructions,
+        removed_questions: removedQuestionIds,
+        new_questions: newQuestionsToAdd
+    };
+
+    showNotification('Saving changes...', 'info');
+
+    // Send update request (like create question submission)
+    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify(updateData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper updated successfully! Changes submitted for approval.', 'success');
+
+            // Reset edit mode and return to question papers section
+            setTimeout(() => {
+                cancelQuestionPaperEdit();
+                loadQuestionPapers(); // Reload the list
+            }, 1500);
+        } else {
+            showNotification(data.message || 'Error updating question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating question paper:', error);
+        showNotification('Error updating question paper', 'error');
+    });
+}
 
 // Display questions in view modal
 function displayQuestionsInViewModal(sections) {
@@ -5780,10 +7199,12 @@ let currentEditPaperId = null;
 let editMode = false;
 let editPaperData = null;
 
-// Edit question paper - redirect to create functionality with pre-populated data
+// Edit question paper - redirect to create question paper popup modal
 function editQuestionPaper(paperId) {
     currentEditPaperId = paperId;
     editMode = true;
+
+    showNotification('Loading question paper for editing...', 'info');
 
     // Fetch question paper data
     fetch(`/staff/getQuestionPaper/${paperId}`, {
@@ -5798,21 +7219,8 @@ function editQuestionPaper(paperId) {
         if (data.success) {
             editPaperData = data.data;
 
-            // Determine template type based on paper structure or default to HSC1
-            let templateType = 'tn-hsc1'; // Default template
-
-            // You can add logic here to determine template based on paper structure
-            // For now, we'll use HSC1 as default
-
-            // Set up the template and subject
-            window.selectedTemplate = getTemplateConfig(templateType);
-            window.selectedSubject = editPaperData.subject || 'mathematics';
-
-            // Show notification
-            showNotification('Loading question paper for editing...', 'info');
-
-            // Directly show the question paper form with edit mode
-            showQuestionPaperFormForEdit(editPaperData.subject || 'mathematics', templateType);
+            // Show the create question paper modal with edit mode
+            showEditQuestionPaperModal(editPaperData);
 
         } else {
             showNotification(data.message || 'Error loading question paper for editing', 'error');
@@ -6144,7 +7552,10 @@ function getTemplateConfig(templateType) {
 
 // Preview question paper before saving
 function previewPaper() {
+    console.log('Preview button clicked, editMode:', editMode);
+
     const formData = collectFormData();
+    console.log('Collected form data:', formData);
 
     if (!formData) {
         showNotification('Please fill in all required fields', 'error');
@@ -6155,6 +7566,8 @@ function previewPaper() {
         showNotification('Please select at least one question', 'error');
         return;
     }
+
+    console.log('Selected questions for preview:', formData.selectedQuestions);
 
     // Generate preview HTML
     const previewHTML = generatePreviewHTML(formData.selectedQuestions, formData.template);
@@ -6725,30 +8138,64 @@ function collectFormData() {
         return null;
     }
 
-    // Collect selected questions
+    // Collect selected questions (including existing ones in edit mode)
     const selectedQuestions = [];
     const template = window.selectedTemplate?.template;
 
     if (template) {
         template.sections.forEach((section, sectionIndex) => {
-            const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
+            const container = document.getElementById(`questions-section-${sectionIndex}`);
+            if (container) {
+                // In edit mode, also collect existing questions (green bordered ones)
+                if (editMode) {
+                    const existingQuestions = container.querySelectorAll('.border-green-500');
+                    existingQuestions.forEach(questionElement => {
+                        const questionText = questionElement.querySelector('.text-gray-800')?.textContent || '';
+                        const marksSpan = questionElement.querySelector('.bg-blue-100');
+                        const marks = marksSpan ? parseInt(marksSpan.textContent.match(/\d+/)?.[0]) : section.marksPerQuestion;
 
-            checkboxes.forEach((checkbox, questionIndex) => {
-                selectedQuestions.push({
-                    id: parseInt(checkbox.getAttribute('data-question-id')),
-                    question_id: parseInt(checkbox.getAttribute('data-question-id')),
-                    sectionIndex: sectionIndex,
-                    questionIndex: questionIndex,
-                    question_text: checkbox.getAttribute('data-question-text'),
-                    marks: parseInt(checkbox.getAttribute('data-marks')) || section.marksEach,
-                    difficulty: checkbox.getAttribute('data-difficulty'),
-                    chapter: checkbox.getAttribute('data-chapter'),
-                    topic: checkbox.getAttribute('data-topic'),
-                    question_type: checkbox.getAttribute('data-question-type'),
-                    section_name: section.name,
-                    section_type: section.type
+                        // Extract question ID from remove button
+                        const removeButton = questionElement.querySelector('button[onclick*="removeExistingQuestionFromSection"]');
+                        if (removeButton) {
+                            const onclickAttr = removeButton.getAttribute('onclick');
+                            const questionIdMatch = onclickAttr.match(/'([^']+)'/);
+                            const questionId = questionIdMatch ? questionIdMatch[1] : null;
+
+                            if (questionId) {
+                                selectedQuestions.push({
+                                    id: parseInt(questionId),
+                                    question_id: parseInt(questionId),
+                                    sectionIndex: sectionIndex,
+                                    questionIndex: selectedQuestions.length,
+                                    question_text: questionText,
+                                    marks: marks || section.marksEach,
+                                    section_name: section.name,
+                                    section_type: section.type
+                                });
+                            }
+                        }
+                    });
+                }
+
+                // Collect newly selected questions (checkboxes)
+                const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+                checkboxes.forEach((checkbox, questionIndex) => {
+                    selectedQuestions.push({
+                        id: parseInt(checkbox.getAttribute('data-question-id')),
+                        question_id: parseInt(checkbox.getAttribute('data-question-id')),
+                        sectionIndex: sectionIndex,
+                        questionIndex: selectedQuestions.length,
+                        question_text: checkbox.getAttribute('data-question-text'),
+                        marks: parseInt(checkbox.getAttribute('data-marks')) || section.marksEach,
+                        difficulty: checkbox.getAttribute('data-difficulty'),
+                        chapter: checkbox.getAttribute('data-chapter'),
+                        topic: checkbox.getAttribute('data-topic'),
+                        question_type: checkbox.getAttribute('data-question-type'),
+                        section_name: section.name,
+                        section_type: section.type
+                    });
                 });
-            });
+            }
         });
     }
 
@@ -6833,7 +8280,7 @@ function generatePreviewHTML(selectedQuestions, template) {
                                 <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
                                     ${question.difficulty}
                                 </span>
-                            </div>
+                         </div>
                         </div>
                         <div class="text-gray-700 mb-2">${question.question_text}</div>
                         <div class="text-xs text-gray-500">

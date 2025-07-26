@@ -1804,14 +1804,17 @@ class Staff extends BaseController
                 ]);
             }
 
-            // Get form data
-            $title = $this->request->getPost('title');
-            $subject = $this->request->getPost('subject');
-            $standard = $this->request->getPost('standard');
-            $duration = $this->request->getPost('duration');
-            $total_marks = $this->request->getPost('total_marks');
-            $instructions = $this->request->getPost('instructions');
-            $questions = $this->request->getPost('questions'); // JSON string
+            // Get JSON data from request body (like create question functionality)
+            $input = $this->request->getJSON(true);
+
+            $title = $input['title'] ?? null;
+            $subject = $input['subject'] ?? null;
+            $standard = $input['standard'] ?? null;
+            $duration = $input['duration'] ?? null;
+            $total_marks = $input['total_marks'] ?? null;
+            $instructions = $input['instructions'] ?? null;
+            $removedQuestions = $input['removed_questions'] ?? [];
+            $newQuestions = $input['new_questions'] ?? [];
 
             // Validate required fields
             if (empty($title) || empty($subject) || empty($standard)) {
@@ -1821,16 +1824,12 @@ class Staff extends BaseController
                 ]);
             }
 
-            // Parse questions JSON
-            $questionsData = [];
-            if ($questions) {
-                $questionsData = json_decode($questions, true);
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    return $this->response->setJSON([
-                        'success' => false,
-                        'message' => 'Invalid questions data format'
-                    ]);
-                }
+            // Validate questions data
+            if (!is_array($removedQuestions)) {
+                $removedQuestions = [];
+            }
+            if (!is_array($newQuestions)) {
+                $newQuestions = [];
             }
 
             // Start transaction
@@ -1851,19 +1850,33 @@ class Staff extends BaseController
                ->where('id', $paperId)
                ->update($updateData);
 
-            // Update questions if provided
-            if (!empty($questionsData)) {
-                // Delete existing questions
-                $db->table('paper_questions')
-                   ->where('paper_id', $paperId)
-                   ->delete();
+            // Handle question updates (like create question functionality)
 
-                // Insert updated questions
-                foreach ($questionsData as $index => $question) {
+            // Remove questions that were marked for removal
+            if (!empty($removedQuestions)) {
+                foreach ($removedQuestions as $questionId) {
+                    $db->table('paper_questions')
+                       ->where('paper_id', $paperId)
+                       ->where('question_id', $questionId)
+                       ->delete();
+                }
+            }
+
+            // Add new questions
+            if (!empty($newQuestions)) {
+                // Get current max order for this paper
+                $maxOrder = $db->table('paper_questions')
+                              ->where('paper_id', $paperId)
+                              ->selectMax('question_order')
+                              ->get()
+                              ->getRow()
+                              ->question_order ?? 0;
+
+                foreach ($newQuestions as $index => $question) {
                     $questionData = [
                         'paper_id' => $paperId,
                         'question_id' => $question['id'],
-                        'question_order' => $index + 1,
+                        'question_order' => $maxOrder + $index + 1,
                         'marks' => $question['marks'] ?? 1,
                         'section_name' => $question['section_name'] ?? 'General',
                         'created_at' => date('Y-m-d H:i:s')
@@ -1872,6 +1885,11 @@ class Staff extends BaseController
                     $db->table('paper_questions')->insert($questionData);
                 }
             }
+
+            // Set status back to draft for re-approval (like create question functionality)
+            $db->table('question_papers')
+               ->where('id', $paperId)
+               ->update(['status' => 'draft']);
 
             // Complete transaction
             $db->transComplete();

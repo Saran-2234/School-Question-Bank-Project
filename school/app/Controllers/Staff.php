@@ -1147,8 +1147,16 @@ class Staff extends BaseController
             // Add additional info for display
             foreach ($papers as &$paper) {
                 $paper['is_own_paper'] = ($paper['created_by'] == $staffId);
+
+                // Can edit/delete only own papers that are draft or rejected
                 $paper['can_edit'] = ($paper['created_by'] == $staffId && in_array($paper['status'], ['draft', 'rejected']));
-                $paper['can_download'] = ($paper['created_by'] == $staffId); // Only own papers can be downloaded
+                $paper['can_delete'] = ($paper['created_by'] == $staffId && in_array($paper['status'], ['draft', 'rejected']));
+
+                // Can download only own papers
+                $paper['can_download'] = ($paper['created_by'] == $staffId);
+
+                // View access: always available for own papers, only approved for others
+                $paper['can_view'] = true; // All papers can be viewed
             }
 
             return $this->response->setJSON([
@@ -1725,6 +1733,259 @@ class Staff extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error loading question paper details'
+            ]);
+        }
+    }
+
+    /**
+     * Update question paper (only own draft/rejected papers)
+     */
+    public function updateQuestionPaper($paperId = null)
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        if (!$paperId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Paper ID is required'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper to verify ownership and editability
+            $paper = $db->table('question_papers')
+                       ->where('id', $paperId)
+                       ->where('school_id', $schoolId)
+                       ->where('created_by', $staffId) // Only own papers
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found or access denied'
+                ]);
+            }
+
+            // Check if paper can be edited (only draft and rejected papers)
+            if (!in_array($paper['status'], ['draft', 'rejected'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Cannot edit question paper with status: ' . $paper['status']
+                ]);
+            }
+
+            // Get form data
+            $title = $this->request->getPost('title');
+            $subject = $this->request->getPost('subject');
+            $standard = $this->request->getPost('standard');
+            $duration = $this->request->getPost('duration');
+            $total_marks = $this->request->getPost('total_marks');
+            $instructions = $this->request->getPost('instructions');
+            $questions = $this->request->getPost('questions'); // JSON string
+
+            // Validate required fields
+            if (empty($title) || empty($subject) || empty($standard)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Title, subject, and standard are required'
+                ]);
+            }
+
+            // Parse questions JSON
+            $questionsData = [];
+            if ($questions) {
+                $questionsData = json_decode($questions, true);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Invalid questions data format'
+                    ]);
+                }
+            }
+
+            // Start transaction
+            $db->transStart();
+
+            // Update question paper
+            $updateData = [
+                'title' => $title,
+                'subject' => $subject,
+                'standard' => $standard,
+                'duration' => $duration,
+                'total_marks' => $total_marks,
+                'instructions' => $instructions,
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $db->table('question_papers')
+               ->where('id', $paperId)
+               ->update($updateData);
+
+            // Update questions if provided
+            if (!empty($questionsData)) {
+                // Delete existing questions
+                $db->table('paper_questions')
+                   ->where('paper_id', $paperId)
+                   ->delete();
+
+                // Insert updated questions
+                foreach ($questionsData as $index => $question) {
+                    $questionData = [
+                        'paper_id' => $paperId,
+                        'question_id' => $question['id'],
+                        'question_order' => $index + 1,
+                        'marks' => $question['marks'] ?? 1,
+                        'section_name' => $question['section_name'] ?? 'General',
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $db->table('paper_questions')->insert($questionData);
+                }
+            }
+
+            // Complete transaction
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Error updating question paper'
+                ]);
+            }
+
+            // Log the update
+            $auditLogger = new \App\Services\AuditLogger();
+            $auditLogger->logUpdate(
+                'question_paper',
+                $paperId,
+                $paper['title'],
+                $paper,
+                $updateData,
+                $staffId,
+                $schoolId,
+                'Question paper updated by staff member'
+            );
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper updated successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error updating question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error updating question paper'
+            ]);
+        }
+    }
+
+    /**
+     * Delete question paper (only own non-approved papers)
+     */
+    public function deleteQuestionPaper($paperId = null)
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        if (!$paperId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Paper ID is required'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper details to verify ownership and status
+            $paper = $db->table('question_papers')
+                       ->where('id', $paperId)
+                       ->where('school_id', $schoolId)
+                       ->where('created_by', $staffId) // Only own papers
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found or access denied'
+                ]);
+            }
+
+            // Check if paper can be deleted (only draft and rejected papers)
+            if (!in_array($paper['status'], ['draft', 'rejected'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Cannot delete question paper with status: ' . $paper['status']
+                ]);
+            }
+
+            // Start transaction
+            $db->transStart();
+
+            // Delete paper questions first (foreign key constraint)
+            $db->table('paper_questions')
+               ->where('paper_id', $paperId)
+               ->delete();
+
+            // Delete the question paper
+            $db->table('question_papers')
+               ->where('id', $paperId)
+               ->delete();
+
+            // Complete transaction
+            $db->transComplete();
+
+            if ($db->transStatus() === false) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Error deleting question paper'
+                ]);
+            }
+
+            // Log the deletion
+            $auditLogger = new \App\Services\AuditLogger();
+            $auditLogger->logDelete(
+                'question_paper',
+                $paperId,
+                $paper['title'],
+                $paper,
+                $staffId,
+                $schoolId,
+                'Question paper deleted by staff member'
+            );
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Question paper deleted successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error deleting question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error deleting question paper'
             ]);
         }
     }

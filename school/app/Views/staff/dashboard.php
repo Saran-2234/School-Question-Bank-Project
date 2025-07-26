@@ -928,6 +928,73 @@
         </div>
     </div>
 
+    <!-- Question Paper View Modal -->
+    <div id="questionPaperViewModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Question Paper Details</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="hideQuestionPaperViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Paper Details -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title</label>
+                        <p id="view-paper-title" class="text-gray-800 bg-gray-50 p-3 rounded-lg font-semibold">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                        <p id="view-paper-subject" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
+                        <p id="view-paper-standard" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                        <p id="view-paper-duration" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Total Marks</label>
+                        <p id="view-paper-marks" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <p id="view-paper-status" class="text-gray-800 bg-gray-50 p-3 rounded-lg">-</p>
+                    </div>
+                </div>
+
+                <div class="mb-6" id="view-creator-info" style="display: none;">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Created By</label>
+                    <p id="view-paper-creator" class="text-gray-800 bg-blue-50 p-3 rounded-lg">-</p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                    <div id="view-paper-instructions" class="text-gray-800 bg-gray-50 p-4 rounded-lg min-h-[60px]">-</div>
+                </div>
+
+                <!-- Questions Section -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Questions</label>
+                    <div id="view-paper-questions" class="bg-gray-50 p-4 rounded-lg max-h-96 overflow-y-auto">
+                        <div class="text-center text-gray-500">Loading questions...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                <button class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700" onclick="hideQuestionPaperViewModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Template Selection Modal -->
     <div id="templateSelectionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
         <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
@@ -3077,8 +3144,14 @@ function displayQuestionPapers(papers) {
                     </button>
                     ${paper.can_edit ? `
                         <button onclick="editQuestionPaper(${paper.id})"
-                                class="flex-1 bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition duration-200">
+                                class="bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition duration-200">
                             <i class="fas fa-edit mr-1"></i>Edit
+                        </button>
+                    ` : ''}
+                    ${paper.can_delete ? `
+                        <button onclick="deleteQuestionPaper(${paper.id}, '${paper.title.replace(/'/g, "\\'")}')"
+                                class="bg-red-600 text-white py-2 px-3 rounded text-sm hover:bg-red-700 transition duration-200">
+                            <i class="fas fa-trash mr-1"></i>Delete
                         </button>
                     ` : ''}
                     ${paper.can_download ? `
@@ -3934,6 +4007,11 @@ function closeQuestionPaperForm() {
     const modal = document.getElementById('questionPaperFormModal');
     if (modal) {
         modal.remove();
+    }
+
+    // Reset edit mode if active
+    if (editMode) {
+        resetEditMode();
     }
 }
 
@@ -5352,10 +5430,496 @@ function viewQuestionPaper(paperId) {
     });
 }
 
-function editQuestionPaper(paperId) {
-    // Implement edit functionality
-    console.log('Editing question paper:', paperId);
+// Show question paper view modal
+function showQuestionPaperViewModal(paper) {
+    // Populate paper details
+    document.getElementById('view-paper-title').textContent = paper.title || 'Untitled Paper';
+    document.getElementById('view-paper-subject').textContent = paper.subject || '-';
+    document.getElementById('view-paper-standard').textContent = paper.standard || '-';
+    document.getElementById('view-paper-duration').textContent = paper.duration ? `${paper.duration} minutes` : '-';
+    document.getElementById('view-paper-marks').textContent = paper.total_marks || '-';
+
+    // Status with color
+    const statusElement = document.getElementById('view-paper-status');
+    statusElement.textContent = paper.status ? paper.status.replace('_', ' ').toUpperCase() : '-';
+    statusElement.className = 'text-gray-800 bg-gray-50 p-3 rounded-lg';
+
+    // Add status-specific styling
+    if (paper.status === 'approved') {
+        statusElement.className = 'text-green-800 bg-green-50 p-3 rounded-lg font-semibold';
+    } else if (paper.status === 'pending_review') {
+        statusElement.className = 'text-yellow-800 bg-yellow-50 p-3 rounded-lg font-semibold';
+    } else if (paper.status === 'rejected') {
+        statusElement.className = 'text-red-800 bg-red-50 p-3 rounded-lg font-semibold';
+    }
+
+    // Show creator info if not own paper
+    const creatorInfoDiv = document.getElementById('view-creator-info');
+    if (!paper.is_own_paper) {
+        document.getElementById('view-paper-creator').textContent = paper.created_by_name || 'Unknown';
+        creatorInfoDiv.style.display = 'block';
+    } else {
+        creatorInfoDiv.style.display = 'none';
+    }
+
+    document.getElementById('view-paper-instructions').textContent = paper.instructions || 'No instructions provided';
+
+    // Display questions by sections
+    displayQuestionsInViewModal(paper.sections || {});
+
+    // Show modal
+    document.getElementById('questionPaperViewModal').classList.remove('hidden');
 }
+
+// Hide question paper view modal
+function hideQuestionPaperViewModal() {
+    document.getElementById('questionPaperViewModal').classList.add('hidden');
+}
+
+// Display questions in view modal
+function displayQuestionsInViewModal(sections) {
+    const container = document.getElementById('view-paper-questions');
+
+    if (!sections || Object.keys(sections).length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">No questions found</div>';
+        return;
+    }
+
+    let html = '';
+    let questionNumber = 1;
+
+    Object.keys(sections).forEach(sectionName => {
+        const questions = sections[sectionName];
+
+        // Section header
+        html += `
+            <div class="mb-4 mt-6 first:mt-0">
+                <h4 class="text-lg font-semibold text-gray-800 border-b-2 border-blue-500 pb-2">${sectionName}</h4>
+            </div>
+        `;
+
+        questions.forEach(question => {
+            html += `
+                <div class="mb-4 p-4 border border-gray-200 rounded-lg bg-white">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-semibold text-gray-800">${questionNumber}.</span>
+                            <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                                ${question.marks} mark${question.marks > 1 ? 's' : ''}
+                            </span>
+                        </div>
+                        <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
+                            ${question.difficulty_level || 'Medium'}
+                        </span>
+                    </div>
+                    <div class="text-gray-700 mb-2">${question.question_text || 'No question text'}</div>
+
+                    ${question.question_type === 'mcq' && (question.option_a || question.option_b || question.option_c || question.option_d) ? `
+                        <div class="mt-3 space-y-1">
+                            <div class="text-sm text-gray-600">Options:</div>
+                            ${question.option_a ? `<div class="text-sm ml-4">A) ${question.option_a}</div>` : ''}
+                            ${question.option_b ? `<div class="text-sm ml-4">B) ${question.option_b}</div>` : ''}
+                            ${question.option_c ? `<div class="text-sm ml-4">C) ${question.option_c}</div>` : ''}
+                            ${question.option_d ? `<div class="text-sm ml-4">D) ${question.option_d}</div>` : ''}
+                            ${question.correct_answer ? `<div class="text-sm ml-4 font-semibold text-green-600">Correct: ${question.correct_answer}</div>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            questionNumber++;
+        });
+    });
+
+    container.innerHTML = html;
+}
+
+// Delete question paper
+function deleteQuestionPaper(paperId, paperTitle) {
+    if (confirm(`Are you sure you want to delete the question paper "${paperTitle}"? This action cannot be undone.`)) {
+        fetch(`/staff/deleteQuestionPaper/${paperId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Question paper deleted successfully!', 'success');
+                loadQuestionPapers(); // Reload the list
+            } else {
+                showNotification(data.message || 'Error deleting question paper', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting question paper:', error);
+            showNotification('Error deleting question paper', 'error');
+        });
+    }
+}
+
+// Global variables for edit mode
+let currentEditPaperId = null;
+let editMode = false;
+let editPaperData = null;
+
+// Edit question paper - redirect to create functionality with pre-populated data
+function editQuestionPaper(paperId) {
+    currentEditPaperId = paperId;
+    editMode = true;
+
+    // Fetch question paper data
+    fetch(`/staff/getQuestionPaper/${paperId}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            editPaperData = data.data;
+
+            // Determine template type based on paper structure or default to HSC1
+            let templateType = 'tn-hsc1'; // Default template
+
+            // You can add logic here to determine template based on paper structure
+            // For now, we'll use HSC1 as default
+
+            // Set up the template and subject
+            window.selectedTemplate = getTemplateConfig(templateType);
+            window.selectedSubject = editPaperData.subject || 'mathematics';
+
+            // Show notification
+            showNotification('Loading question paper for editing...', 'info');
+
+            // Directly show the question paper form with edit mode
+            showQuestionPaperFormForEdit(editPaperData.subject || 'mathematics', templateType);
+
+        } else {
+            showNotification(data.message || 'Error loading question paper for editing', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading question paper for editing:', error);
+        showNotification('Error loading question paper for editing', 'error');
+    });
+}
+
+// Show question paper form for editing (reuses existing create functionality)
+function showQuestionPaperFormForEdit(subject, templateType) {
+    const template = window.selectedTemplate.template;
+    const subjectName = subject ? (subject.charAt(0).toUpperCase() + subject.slice(1).replace(/([A-Z])/g, ' $1')) : 'Unknown Subject';
+    const displayTitle = `Edit Question Paper - ${subjectName}`;
+
+    const modalHTML = `
+        <div id="questionPaperFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
+                        <p class="text-sm text-gray-600">Modify your question paper details and questions</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeQuestionPaperForm()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Paper Details Form -->
+                    <div class="mb-8 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border border-green-200">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-edit text-green-600 mr-2"></i>Edit Paper Details
+                        </h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paper Title *</label>
+                                <input type="text" id="paperTitle" name="paperTitle" required
+                                       value="${editPaperData?.title || ''}"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                                <input type="text" id="paperSubject" name="paperSubject" required
+                                       value="${editPaperData?.subject || ''}"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Standard *</label>
+                                <input type="text" id="paperStandard" name="paperStandard" required
+                                       value="${editPaperData?.standard || ''}"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                                <input type="number" id="paperDuration" name="paperDuration" min="1"
+                                       value="${editPaperData?.duration || ''}"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Exam Date</label>
+                                <input type="date" id="examDate" name="examDate"
+                                       value="${editPaperData?.exam_date || ''}"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                            <textarea id="paperInstructions" name="paperInstructions" rows="4"
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                      placeholder="Enter exam instructions...">${editPaperData?.instructions || ''}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Question Selection Sections -->
+                    <div id="questionSections">
+                        <!-- Sections will be loaded here -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-gray-200">
+                        <button type="button" onclick="closeQuestionPaperForm()"
+                                class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="previewPaper()"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-eye mr-2"></i>Preview
+                        </button>
+                        <button type="button" onclick="updateQuestionPaperFromForm()"
+                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                            <i class="fas fa-save mr-2"></i>Update Paper
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal if any
+    const existingModal = document.getElementById('questionPaperFormModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Add modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Load sections with existing questions pre-selected
+    loadSectionsForEdit(template);
+}
+
+// Load sections for edit mode with existing questions pre-selected
+function loadSectionsForEdit(template) {
+    const container = document.getElementById('questionSections');
+
+    if (!template || !template.sections) {
+        container.innerHTML = '<div class="text-center text-gray-500">No sections available</div>';
+        return;
+    }
+
+    let sectionsHTML = '';
+
+    template.sections.forEach((section, index) => {
+        sectionsHTML += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800">${section.name}</h4>
+                        <p class="text-sm text-gray-600">${section.instructions} (${section.marksEach} mark${section.marksEach > 1 ? 's' : ''} each)</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-600">Selected: <span id="selected-count-${index}" class="font-semibold">0</span>/${section.questionCount}</div>
+                        <div class="text-xs text-gray-500">Total: <span id="total-marks-${index}">0</span>/${section.totalMarks} marks</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex gap-4 items-center">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Question Type</label>
+                            <select id="question-type-${index}" class="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    onchange="loadQuestionsForSection(${index}, '${window.selectedSubject}', this.value)">
+                                <option value="">All Types</option>
+                                <option value="mcq">Multiple Choice</option>
+                                <option value="short_answer">Short Answer</option>
+                                <option value="long_answer">Long Answer</option>
+                                <option value="essay">Essay</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Load Questions</label>
+                            <button onclick="loadQuestionsForSection(${index}, '${window.selectedSubject}', document.getElementById('question-type-${index}').value)"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                                <i class="fas fa-sync mr-1"></i>Load
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="questions-section-${index}" class="border border-gray-200 rounded-lg p-4 bg-gray-50 min-h-[200px]">
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-search text-2xl mb-2"></i>
+                        <p>Click "Load" to see available questions for this section</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = sectionsHTML;
+
+    // Pre-select existing questions if available
+    if (editPaperData && editPaperData.questions) {
+        setTimeout(() => {
+            preSelectExistingQuestions();
+        }, 1000); // Give time for questions to load
+    }
+}
+
+// Pre-select existing questions in edit mode
+function preSelectExistingQuestions() {
+    if (!editPaperData || !editPaperData.questions) return;
+
+    editPaperData.questions.forEach(question => {
+        const checkbox = document.querySelector(`input[value="${question.question_id}"]`);
+        if (checkbox) {
+            checkbox.checked = true;
+            // Trigger the selection handler to update counters
+            const sectionIndex = checkbox.dataset.sectionIndex;
+            if (sectionIndex !== undefined) {
+                handleQuestionSelection(checkbox, parseInt(sectionIndex));
+            }
+        }
+    });
+}
+
+// Update question paper from form (edit mode)
+function updateQuestionPaperFromForm() {
+    if (!editMode || !currentEditPaperId) {
+        showNotification('Error: Not in edit mode', 'error');
+        return;
+    }
+
+    // Collect form data (reuse existing collectFormData function)
+    const formData = collectFormData();
+    if (!formData) return;
+
+    // Validate form data
+    if (!validateFormData(formData, false)) return;
+
+    // Prepare data for update
+    const updateData = new FormData();
+    updateData.append('title', formData.paperTitle);
+    updateData.append('subject', formData.paperSubject);
+    updateData.append('standard', formData.paperStandard);
+    updateData.append('duration', formData.paperDuration);
+    updateData.append('total_marks', formData.totalMarks);
+    updateData.append('instructions', formData.paperInstructions);
+    updateData.append('questions', JSON.stringify(formData.selectedQuestions));
+
+    // Show loading
+    showNotification('Updating question paper...', 'info');
+
+    // Send update request
+    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        method: 'PUT',
+        body: updateData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Question paper updated successfully!', 'success');
+            closeQuestionPaperForm();
+            resetEditMode();
+            loadQuestionPapers(); // Reload the list
+        } else {
+            showNotification(data.message || 'Error updating question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating question paper:', error);
+        showNotification('Error updating question paper', 'error');
+    });
+}
+
+// Reset edit mode variables
+function resetEditMode() {
+    editMode = false;
+    currentEditPaperId = null;
+    editPaperData = null;
+}
+
+// Get template configuration by type
+function getTemplateConfig(templateType) {
+    switch(templateType) {
+        case 'tn-sslc':
+            return {
+                template: {
+                    name: 'Tamil Nadu SSLC',
+                    duration: 180,
+                    totalMarks: 100,
+                    sections: [
+                        { name: 'Section A', type: 'mcq', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                        { name: 'Section B', type: 'short_answer', totalMarks: 40, marksEach: 2, instructions: 'Answer briefly', questionCount: 20 },
+                        { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    ]
+                }
+            };
+        case 'tn-hsc1':
+            return {
+                template: {
+                    name: 'Tamil Nadu HSC 1 (Plus One)',
+                    duration: 180,
+                    totalMarks: 90,
+                    sections: [
+                        { name: 'Section A', type: 'mcq', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                        { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                        { name: 'Section C', type: 'long_answer', totalMarks: 45, marksEach: 5, instructions: 'Answer in detail', questionCount: 9 }
+                    ]
+                }
+            };
+        case 'tn-hsc2':
+            return {
+                template: {
+                    name: 'Tamil Nadu HSC 2 (Plus Two)',
+                    duration: 180,
+                    totalMarks: 90,
+                    sections: [
+                        { name: 'Section A', type: 'mcq', totalMarks: 15, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 15 },
+                        { name: 'Section B', type: 'short_answer', totalMarks: 30, marksEach: 2, instructions: 'Answer briefly', questionCount: 15 },
+                        { name: 'Section C', type: 'long_answer', totalMarks: 45, marksEach: 5, instructions: 'Answer in detail', questionCount: 9 }
+                    ]
+                }
+            };
+        default:
+            return {
+                template: {
+                    name: 'Custom Template',
+                    duration: 180,
+                    totalMarks: 100,
+                    sections: [
+                        { name: 'Section A', type: 'mcq', totalMarks: 20, marksEach: 1, instructions: 'Choose the correct answer', questionCount: 20 },
+                        { name: 'Section B', type: 'short_answer', totalMarks: 40, marksEach: 2, instructions: 'Answer briefly', questionCount: 20 },
+                        { name: 'Section C', type: 'long_answer', totalMarks: 40, marksEach: 5, instructions: 'Answer in detail', questionCount: 8 }
+                    ]
+                }
+            };
+    }
+}
+
+// These functions are no longer needed as we're using the existing create functionality for editing
 
 function downloadQuestionPaper(paperId) {
     // Implement download functionality

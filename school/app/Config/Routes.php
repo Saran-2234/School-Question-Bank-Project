@@ -97,6 +97,14 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->get('getSubscriptionData', 'SuperAdmin::getSubscriptionData');
     $routes->get('getAnalyticsData', 'SuperAdmin::getAnalyticsData');
 
+    // Subscription Management Routes
+    $routes->post('updateSubscriptionStatus/(:num)', 'SuperAdmin::updateSubscriptionStatus/$1');
+    $routes->post('extendSubscription/(:num)', 'SuperAdmin::extendSubscription/$1');
+    $routes->post('changeSubscriptionPlan/(:num)', 'SuperAdmin::changeSubscriptionPlan/$1');
+    $routes->post('cancelSubscription/(:num)', 'SuperAdmin::cancelSubscription/$1');
+    $routes->get('getAvailablePlans', 'SuperAdmin::getAvailablePlans');
+    $routes->get('exportSubscriptionData', 'SuperAdmin::exportSubscriptionData');
+
     // System Settings Routes
     $routes->get('getSystemSettings', 'SuperAdmin::getSystemSettings');
     $routes->post('updateSystemSettings', 'SuperAdmin::updateSystemSettings');
@@ -106,6 +114,9 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
     $routes->get('testProfile', 'SuperAdmin::testProfile');
     $routes->get('getProfile', 'SuperAdmin::getProfile');
     $routes->post('changePassword', 'SuperAdmin::changePassword');
+
+    // Test/Demo Routes (remove in production)
+    $routes->get('populateSampleData', 'SuperAdmin::populateSampleData');
 
 });
 

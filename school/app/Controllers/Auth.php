@@ -39,8 +39,11 @@ class Auth extends BaseController
                 ]);
                 session()->setFlashdata('success', 'SuperAdmin login successful.');
 
-                // Log successful superadmin login
+                // Update last login time and log successful superadmin login
                 try {
+                    $superAdminModel = new \App\Models\SuperAdminModel();
+                    $superAdminModel->updateLastLogin(1);
+
                     $auditLogger = new AuditLogger();
                     $auditLogger->logLogin(1, null, 'superadmin');
                     $auditLogger->logSuperAdminAction(

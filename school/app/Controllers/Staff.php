@@ -1694,16 +1694,33 @@ class Staff extends BaseController
                        ->get()
                        ->getRowArray();
 
+            // Debug logging
+            log_message('debug', 'Searching for paper ID: ' . $paperId . ' for staff: ' . $staffId . ' in school: ' . $schoolId);
+
             if (!$paper) {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Question paper not found or access denied'
-                ]);
+                // Check if paper exists at all
+                $paperExists = $db->table('question_papers')
+                                 ->where('id', $paperId)
+                                 ->countAllResults();
+
+                log_message('debug', 'Paper exists in database: ' . ($paperExists > 0 ? 'Yes' : 'No'));
+
+                if ($paperExists == 0) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Question paper not found (ID: ' . $paperId . ')'
+                    ]);
+                } else {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Access denied - you can only view your own papers or approved papers from others'
+                    ]);
+                }
             }
 
             // Get questions for this paper
             $questions = $db->table('paper_questions pq')
-                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.difficulty_level')
+                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.difficulty')
                            ->join('questions q', 'q.id = pq.question_id')
                            ->where('pq.paper_id', $paperId)
                            ->orderBy('pq.section_name, pq.question_order')
@@ -1730,9 +1747,10 @@ class Staff extends BaseController
 
         } catch (\Exception $e) {
             log_message('error', 'Error viewing question paper: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Error loading question paper details'
+                'message' => 'Error loading question paper details: ' . $e->getMessage()
             ]);
         }
     }

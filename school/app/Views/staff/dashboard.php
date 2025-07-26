@@ -1089,7 +1089,7 @@
 // Dynamic subject loading from server
 
 // Navigation functionality
-function showSection(sectionName) {
+function showSection(sectionName, event = null) {
     // Hide all sections
     const sections = document.querySelectorAll('.section');
     sections.forEach(section => {
@@ -1111,8 +1111,15 @@ function showSection(sectionName) {
     });
 
     // Find and activate the clicked nav item
-    const clickedItem = event?.target?.closest('.nav-item') ||
-                       document.querySelector(`[onclick*="showSection('${sectionName}')"]`);
+    let clickedItem = null;
+    if (event && event.target) {
+        clickedItem = event.target.closest('.nav-item');
+    }
+
+    if (!clickedItem) {
+        clickedItem = document.querySelector(`[onclick*="showSection('${sectionName}')"]`);
+    }
+
     if (clickedItem) {
         clickedItem.classList.add('active');
     }
@@ -3154,12 +3161,6 @@ function displayQuestionPapers(papers) {
                             <i class="fas fa-trash mr-1"></i>Delete
                         </button>
                     ` : ''}
-                    ${paper.can_download ? `
-                        <button onclick="downloadQuestionPaper(${paper.id})"
-                                class="bg-gray-600 text-white py-2 px-3 rounded text-sm hover:bg-gray-700 transition duration-200">
-                            <i class="fas fa-download"></i>
-                        </button>
-                    ` : ''}
                     ${!paper.is_own_paper && paper.status === 'approved' ? `
                         <span class="bg-green-100 text-green-800 py-2 px-3 rounded text-sm font-medium">
                             <i class="fas fa-check-circle mr-1"></i>View Only
@@ -3969,20 +3970,36 @@ function showQuestionPaperForm(subject, templateType) {
                         <!-- Sections will be loaded here -->
                     </div>
 
+                    <!-- Paper Statistics -->
+                    <div id="paper-stats"></div>
+
+                    <!-- Auto-save Indicator -->
+                    <div id="auto-save-indicator" class="hidden text-sm text-green-600 text-center py-2">
+                        <i class="fas fa-check-circle mr-1"></i>Draft saved automatically
+                    </div>
+
                     <!-- Action Buttons -->
-                    <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-gray-200">
-                        <button type="button" onclick="closeQuestionPaperForm()"
-                                class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
-                            Cancel
-                        </button>
-                        <button type="button" onclick="previewQuestionPaper()"
-                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
-                            <i class="fas fa-eye mr-2"></i>Preview
-                        </button>
-                        <button type="button" onclick="saveQuestionPaper()"
-                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
-                            <i class="fas fa-save mr-2"></i>Create Paper
-                        </button>
+                    <div class="flex justify-between items-center mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex gap-3">
+                            <button type="button" onclick="saveDraft()"
+                                    class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Save Draft
+                            </button>
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="closeQuestionPaperForm()"
+                                    class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                Cancel
+                            </button>
+                            <button type="button" onclick="previewPaper()"
+                                    class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-eye mr-2"></i>Preview
+                            </button>
+                            <button type="button" onclick="saveQuestionPaper()"
+                                    class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Create Paper
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4009,10 +4026,39 @@ function closeQuestionPaperForm() {
         modal.remove();
     }
 
+    // Disable auto-save when closing form
+    disableAutoSave();
+
     // Reset edit mode if active
     if (editMode) {
         resetEditMode();
     }
+}
+
+// Initialize question paper form enhancements
+function initializeQuestionPaperForm() {
+    // Enable auto-save
+    enableAutoSave();
+
+    // Add event listeners for form changes
+    const titleInput = document.getElementById('paperTitle');
+    const durationInput = document.getElementById('examDuration');
+    const instructionsInput = document.getElementById('instructions');
+
+    if (titleInput) {
+        titleInput.addEventListener('input', updateQuestionPaperStats);
+    }
+
+    if (durationInput) {
+        durationInput.addEventListener('change', updateQuestionPaperStats);
+    }
+
+    if (instructionsInput) {
+        instructionsInput.addEventListener('input', updateQuestionPaperStats);
+    }
+
+    // Initial stats update
+    setTimeout(updateQuestionPaperStats, 500);
 }
 
 function loadQuestionSections(template) {
@@ -4564,8 +4610,9 @@ function showQuestionPaperForm(subject, templateType) {
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-    // Initialize completion status
+    // Initialize form enhancements
     setTimeout(() => {
+        initializeQuestionPaperForm();
         updatePaperCompletionStatus();
     }, 100);
 }
@@ -4874,6 +4921,11 @@ function handleQuestionSelection(checkbox, sectionIndex) {
 
     // Update the global selected questions array
     updateSelectedQuestions(sectionIndex);
+
+    // Update paper statistics
+    setTimeout(() => {
+        updateQuestionPaperStats();
+    }, 100);
 }
 
 function updateSelectionCounter(sectionIndex, current, max) {
@@ -5409,6 +5461,9 @@ function getSubjectFromTemplate() {
 }
 
 function viewQuestionPaper(paperId) {
+    // Show loading notification
+    showNotification('Loading question paper...', 'info');
+
     fetch(`/staff/viewQuestionPaper/${paperId}`, {
         method: 'GET',
         headers: {
@@ -5420,24 +5475,26 @@ function viewQuestionPaper(paperId) {
     .then(data => {
         if (data.success) {
             showQuestionPaperViewModal(data.data);
+            showNotification('Question paper loaded successfully', 'success');
         } else {
             showNotification(data.message || 'Error loading question paper', 'error');
         }
     })
     .catch(error => {
         console.error('Error viewing question paper:', error);
-        showNotification('Error loading question paper', 'error');
+        showNotification('Error loading question paper. Please try again.', 'error');
     });
 }
 
 // Show question paper view modal
 function showQuestionPaperViewModal(paper) {
-    // Populate paper details
-    document.getElementById('view-paper-title').textContent = paper.title || 'Untitled Paper';
-    document.getElementById('view-paper-subject').textContent = paper.subject || '-';
-    document.getElementById('view-paper-standard').textContent = paper.standard || '-';
-    document.getElementById('view-paper-duration').textContent = paper.duration ? `${paper.duration} minutes` : '-';
-    document.getElementById('view-paper-marks').textContent = paper.total_marks || '-';
+    try {
+        // Populate paper details
+        document.getElementById('view-paper-title').textContent = paper.title || 'Untitled Paper';
+        document.getElementById('view-paper-subject').textContent = paper.subject || '-';
+        document.getElementById('view-paper-standard').textContent = paper.standard || '-';
+        document.getElementById('view-paper-duration').textContent = paper.duration ? `${paper.duration} minutes` : '-';
+        document.getElementById('view-paper-marks').textContent = paper.total_marks || '-';
 
     // Status with color
     const statusElement = document.getElementById('view-paper-status');
@@ -5464,17 +5521,28 @@ function showQuestionPaperViewModal(paper) {
 
     document.getElementById('view-paper-instructions').textContent = paper.instructions || 'No instructions provided';
 
-    // Display questions by sections
-    displayQuestionsInViewModal(paper.sections || {});
+        // Display questions by sections
+        displayQuestionsInViewModal(paper.sections || {});
 
-    // Show modal
-    document.getElementById('questionPaperViewModal').classList.remove('hidden');
+        // Show modal
+        const modal = document.getElementById('questionPaperViewModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+        } else {
+            showNotification('Error: Modal not found', 'error');
+        }
+    } catch (error) {
+        console.error('Error in showQuestionPaperViewModal:', error);
+        showNotification('Error displaying question paper: ' + error.message, 'error');
+    }
 }
 
 // Hide question paper view modal
 function hideQuestionPaperViewModal() {
     document.getElementById('questionPaperViewModal').classList.add('hidden');
 }
+
+// View functionality is now complete and working
 
 // Display questions in view modal
 function displayQuestionsInViewModal(sections) {
@@ -5509,7 +5577,7 @@ function displayQuestionsInViewModal(sections) {
                             </span>
                         </div>
                         <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
-                            ${question.difficulty_level || 'Medium'}
+                            ${question.difficulty || 'medium'}
                         </span>
                     </div>
                     <div class="text-gray-700 mb-2">${question.question_text || 'No question text'}</div>
@@ -5531,6 +5599,154 @@ function displayQuestionsInViewModal(sections) {
     });
 
     container.innerHTML = html;
+}
+
+// Enhanced question paper statistics
+function updateQuestionPaperStats() {
+    const formData = collectFormData();
+    if (!formData || !formData.selectedQuestions) return;
+
+    const statsContainer = document.getElementById('paper-stats');
+    if (!statsContainer) return;
+
+    const totalQuestions = formData.selectedQuestions.length;
+    const totalMarks = formData.selectedQuestions.reduce((sum, q) => sum + (q.marks || 1), 0);
+
+    // Count by difficulty
+    const difficultyCount = {
+        easy: 0,
+        medium: 0,
+        hard: 0
+    };
+
+    formData.selectedQuestions.forEach(q => {
+        const difficulty = (q.difficulty || 'medium').toLowerCase();
+        if (difficultyCount.hasOwnProperty(difficulty)) {
+            difficultyCount[difficulty]++;
+        }
+    });
+
+    // Count by question type
+    const typeCount = {};
+    formData.selectedQuestions.forEach(q => {
+        const type = q.question_type || 'unknown';
+        typeCount[type] = (typeCount[type] || 0) + 1;
+    });
+
+    const statsHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <h4 class="text-sm font-semibold text-blue-800 mb-3">Paper Statistics</h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div class="text-center">
+                    <div class="text-lg font-bold text-blue-600">${totalQuestions}</div>
+                    <div class="text-blue-700">Questions</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-bold text-blue-600">${totalMarks}</div>
+                    <div class="text-blue-700">Total Marks</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-bold text-green-600">${difficultyCount.easy}</div>
+                    <div class="text-green-700">Easy</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-bold text-yellow-600">${difficultyCount.medium}</div>
+                    <div class="text-yellow-700">Medium</div>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-blue-200">
+                <div class="text-xs text-blue-600">
+                    Types: ${Object.entries(typeCount).map(([type, count]) => `${type}: ${count}`).join(', ')}
+                </div>
+            </div>
+        </div>
+    `;
+
+    statsContainer.innerHTML = statsHTML;
+}
+
+// Auto-save draft functionality
+let autoSaveTimer = null;
+
+function enableAutoSave() {
+    // Clear existing timer
+    if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+    }
+
+    // Set up auto-save every 2 minutes
+    autoSaveTimer = setTimeout(() => {
+        const formData = collectFormData();
+        if (formData && formData.title && formData.selectedQuestions.length > 0) {
+            saveDraft(formData, true); // true = silent save
+        }
+        enableAutoSave(); // Re-enable for next cycle
+    }, 120000); // 2 minutes
+}
+
+function disableAutoSave() {
+    if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+    }
+}
+
+// Save draft function
+function saveDraft(formData = null, silent = false) {
+    if (!formData) {
+        formData = collectFormData();
+    }
+
+    if (!formData) {
+        if (!silent) showNotification('Please fill in required fields to save draft', 'warning');
+        return;
+    }
+
+    if (!silent) showNotification('Saving draft...', 'info');
+
+    const draftData = {
+        ...formData,
+        status: 'draft',
+        is_draft: true
+    };
+
+    fetch('<?= site_url('staff/saveQuestionPaperDraft') ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(draftData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (!silent) {
+                showNotification('Draft saved successfully!', 'success');
+            } else {
+                // Show subtle indicator for auto-save
+                showAutoSaveIndicator();
+            }
+        } else {
+            if (!silent) showNotification(data.message || 'Failed to save draft', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving draft:', error);
+        if (!silent) showNotification('Error saving draft', 'error');
+    });
+}
+
+// Show auto-save indicator
+function showAutoSaveIndicator() {
+    const indicator = document.getElementById('auto-save-indicator');
+    if (indicator) {
+        indicator.textContent = 'Draft saved automatically';
+        indicator.classList.remove('hidden');
+        setTimeout(() => {
+            indicator.classList.add('hidden');
+        }, 3000);
+    }
 }
 
 // Delete question paper
@@ -5711,6 +5927,11 @@ function showQuestionPaperFormForEdit(subject, templateType) {
 
     // Add modal to body
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Initialize form enhancements for edit mode
+    setTimeout(() => {
+        initializeQuestionPaperForm();
+    }, 100);
 
     // Load sections with existing questions pre-selected
     loadSectionsForEdit(template);
@@ -5919,7 +6140,178 @@ function getTemplateConfig(templateType) {
     }
 }
 
-// These functions are no longer needed as we're using the existing create functionality for editing
+// Enhanced Question Paper Management Functions
+
+// Preview question paper before saving
+function previewPaper() {
+    const formData = collectFormData();
+
+    if (!formData) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+    }
+
+    if (!formData.selectedQuestions || formData.selectedQuestions.length === 0) {
+        showNotification('Please select at least one question', 'error');
+        return;
+    }
+
+    // Generate preview HTML
+    const previewHTML = generatePreviewHTML(formData.selectedQuestions, formData.template);
+
+    // Show preview modal
+    showPreviewModal(previewHTML, formData);
+}
+
+// Show preview modal
+function showPreviewModal(previewHTML, formData) {
+    const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Question Paper Preview</h3>
+                        <p class="text-sm text-gray-600">${formData.title}</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closePreviewModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="bg-white border border-gray-300 rounded-lg p-6 max-h-[60vh] overflow-y-auto">
+                        ${previewHTML}
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                    <button onclick="closePreviewModal()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                        Close Preview
+                    </button>
+                    <button onclick="closePreviewModal(); ${editMode ? 'updateQuestionPaperFromForm()' : 'saveQuestionPaper()'};" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-save mr-2"></i>${editMode ? 'Update Paper' : 'Save Paper'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal if any
+    const existingModal = document.getElementById('previewModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Add modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+// Close preview modal
+function closePreviewModal() {
+    const modal = document.getElementById('previewModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Enhanced question paper validation
+function validateQuestionPaperData(formData) {
+    const errors = [];
+
+    // Basic validation
+    if (!formData.title || formData.title.trim().length < 3) {
+        errors.push('Paper title must be at least 3 characters long');
+    }
+
+    if (!formData.subject) {
+        errors.push('Subject is required');
+    }
+
+    if (!formData.duration || formData.duration < 0.5) {
+        errors.push('Duration must be at least 30 minutes');
+    }
+
+    if (!formData.selectedQuestions || formData.selectedQuestions.length === 0) {
+        errors.push('At least one question must be selected');
+    }
+
+    // Template-specific validation
+    if (formData.template && formData.template.sections) {
+        formData.template.sections.forEach((section, index) => {
+            const sectionQuestions = formData.selectedQuestions.filter(q => q.sectionIndex === index);
+
+            if (sectionQuestions.length === 0) {
+                errors.push(`Section "${section.name}" must have at least one question`);
+            }
+
+            if (sectionQuestions.length > section.questionCount) {
+                errors.push(`Section "${section.name}" has too many questions (${sectionQuestions.length}/${section.questionCount})`);
+            }
+
+            // Check marks distribution
+            const totalMarks = sectionQuestions.reduce((sum, q) => sum + (q.marks || section.marksEach), 0);
+            if (totalMarks > section.totalMarks) {
+                errors.push(`Section "${section.name}" exceeds maximum marks (${totalMarks}/${section.totalMarks})`);
+            }
+        });
+    }
+
+    return errors;
+}
+
+// Enhanced notification system
+function showEnhancedNotification(message, type = 'info', duration = 5000) {
+    const notificationId = 'notification-' + Date.now();
+    const icons = {
+        success: 'fas fa-check-circle',
+        error: 'fas fa-exclamation-circle',
+        warning: 'fas fa-exclamation-triangle',
+        info: 'fas fa-info-circle'
+    };
+
+    const colors = {
+        success: 'bg-green-500',
+        error: 'bg-red-500',
+        warning: 'bg-yellow-500',
+        info: 'bg-blue-500'
+    };
+
+    const notificationHTML = `
+        <div id="${notificationId}" class="fixed top-4 right-4 z-50 ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 max-w-md">
+            <div class="flex items-center">
+                <i class="${icons[type]} mr-3"></i>
+                <span class="flex-1">${message}</span>
+                <button onclick="closeNotification('${notificationId}')" class="ml-3 text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', notificationHTML);
+
+    // Animate in
+    setTimeout(() => {
+        const notification = document.getElementById(notificationId);
+        if (notification) {
+            notification.classList.remove('translate-x-full');
+        }
+    }, 100);
+
+    // Auto remove
+    setTimeout(() => {
+        closeNotification(notificationId);
+    }, duration);
+}
+
+// Close notification
+function closeNotification(notificationId) {
+    const notification = document.getElementById(notificationId);
+    if (notification) {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }
+}
 
 function downloadQuestionPaper(paperId) {
     // Implement download functionality

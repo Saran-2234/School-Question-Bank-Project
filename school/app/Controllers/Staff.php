@@ -1129,16 +1129,27 @@ class Staff extends BaseController
         try {
             $db = \Config\Database::connect();
 
-            // Get question papers with question count
+            // Get question papers: created by this staff OR approved papers from school
             $papers = $db->table('question_papers qp')
-                        ->select('qp.*, COUNT(pq.id) as question_count')
+                        ->select('qp.*, COUNT(pq.id) as question_count, u.name as created_by_name')
                         ->join('paper_questions pq', 'pq.paper_id = qp.id', 'left')
+                        ->join('users u', 'u.id = qp.created_by', 'left')
                         ->where('qp.school_id', $schoolId)
-                        ->where('qp.created_by', $staffId)
+                        ->groupStart()
+                            ->where('qp.created_by', $staffId) // Papers created by this staff
+                            ->orWhere('qp.status', 'approved') // OR approved papers from any staff in school
+                        ->groupEnd()
                         ->groupBy('qp.id')
                         ->orderBy('qp.created_at', 'DESC')
                         ->get()
                         ->getResultArray();
+
+            // Add additional info for display
+            foreach ($papers as &$paper) {
+                $paper['is_own_paper'] = ($paper['created_by'] == $staffId);
+                $paper['can_edit'] = ($paper['created_by'] == $staffId && in_array($paper['status'], ['draft', 'rejected']));
+                $paper['can_download'] = ($paper['created_by'] == $staffId); // Only own papers can be downloaded
+            }
 
             return $this->response->setJSON([
                 'success' => true,
@@ -1634,5 +1645,87 @@ class Staff extends BaseController
         </html>';
 
         return $html;
+    }
+
+    /**
+     * View question paper details (for staff dashboard)
+     */
+    public function viewQuestionPaper($paperId = null)
+    {
+        // Check authentication
+        if (!session()->get('logged_in') || session()->get('role') !== 'staff') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        if (!$paperId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Paper ID is required'
+            ]);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id');
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get question paper details
+            $paper = $db->table('question_papers qp')
+                       ->select('qp.*, u.name as created_by_name')
+                       ->join('users u', 'u.id = qp.created_by', 'left')
+                       ->where('qp.id', $paperId)
+                       ->where('qp.school_id', $schoolId)
+                       ->groupStart()
+                           ->where('qp.created_by', $staffId) // Own papers
+                           ->orWhere('qp.status', 'approved') // OR approved papers
+                       ->groupEnd()
+                       ->get()
+                       ->getRowArray();
+
+            if (!$paper) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Question paper not found or access denied'
+                ]);
+            }
+
+            // Get questions for this paper
+            $questions = $db->table('paper_questions pq')
+                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.difficulty_level')
+                           ->join('questions q', 'q.id = pq.question_id')
+                           ->where('pq.paper_id', $paperId)
+                           ->orderBy('pq.section_name, pq.question_order')
+                           ->get()
+                           ->getResultArray();
+
+            // Group questions by section
+            $sections = [];
+            foreach ($questions as $question) {
+                $sectionName = $question['section_name'] ?: 'General';
+                if (!isset($sections[$sectionName])) {
+                    $sections[$sectionName] = [];
+                }
+                $sections[$sectionName][] = $question;
+            }
+
+            $paper['sections'] = $sections;
+            $paper['is_own_paper'] = ($paper['created_by'] == $staffId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $paper
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error viewing question paper: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error loading question paper details'
+            ]);
+        }
     }
 }

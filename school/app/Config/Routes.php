@@ -216,6 +216,7 @@ $routes->post('staff/createQuestionPaper', 'Staff::createQuestionPaper');
 $routes->post('staff/saveQuestionPaperDraft', 'Staff::saveQuestionPaperDraft');
 $routes->post('staff/submitQuestionPaperForReview', 'Staff::submitQuestionPaperForReview');
 $routes->get('staff/getQuestionPaper/(:num)', 'Staff::getQuestionPaper/$1');
+$routes->get('staff/viewQuestionPaper/(:num)', 'Staff::viewQuestionPaper/$1');
 $routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1');
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
 $routes->get('staff/downloadQuestionPaper/(:num)', 'Staff::downloadQuestionPaper/$1');

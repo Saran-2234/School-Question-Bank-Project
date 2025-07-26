@@ -747,6 +747,9 @@
                                         <select id="paper-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
                                             <option value="">All Status</option>
                                             <option value="draft">Draft</option>
+                                            <option value="pending_review">Pending Review</option>
+                                            <option value="approved">Approved</option>
+                                            <option value="rejected">Rejected</option>
                                             <option value="published">Published</option>
                                         </select>
                                         <select id="paper-subject-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
@@ -3003,8 +3006,37 @@ function displayQuestionPapers(papers) {
 
     let html = '';
     papers.forEach(paper => {
-        const statusColor = paper.status === 'published' ? 'green' : 'yellow';
-        const statusText = paper.status === 'published' ? 'Published' : 'Draft';
+        // Determine status color and text
+        let statusColor, statusText;
+        switch(paper.status) {
+            case 'draft':
+                statusColor = 'gray';
+                statusText = 'Draft';
+                break;
+            case 'pending_review':
+                statusColor = 'yellow';
+                statusText = 'Pending Review';
+                break;
+            case 'approved':
+                statusColor = 'green';
+                statusText = 'Approved';
+                break;
+            case 'rejected':
+                statusColor = 'red';
+                statusText = 'Rejected';
+                break;
+            case 'published':
+                statusColor = 'blue';
+                statusText = 'Published';
+                break;
+            default:
+                statusColor = 'gray';
+                statusText = 'Unknown';
+        }
+
+        // Show creator info for approved papers from other staff
+        const creatorInfo = !paper.is_own_paper ?
+            `<p class="text-xs text-gray-500 mt-1">Created by: ${paper.created_by_name}</p>` : '';
 
         html += `
             <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition duration-200">
@@ -3012,6 +3044,7 @@ function displayQuestionPapers(papers) {
                     <div class="flex-1">
                         <h4 class="text-lg font-semibold text-gray-800 mb-1">${paper.title}</h4>
                         <p class="text-sm text-gray-600">${paper.subject} - Standard ${paper.standard}</p>
+                        ${creatorInfo}
                     </div>
                     <span class="px-2 py-1 text-xs font-medium rounded-full bg-${statusColor}-100 text-${statusColor}-800">
                         ${statusText}
@@ -3042,16 +3075,23 @@ function displayQuestionPapers(papers) {
                             class="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition duration-200">
                         <i class="fas fa-eye mr-1"></i>View
                     </button>
-                    ${paper.status === 'draft' ? `
+                    ${paper.can_edit ? `
                         <button onclick="editQuestionPaper(${paper.id})"
                                 class="flex-1 bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition duration-200">
                             <i class="fas fa-edit mr-1"></i>Edit
                         </button>
                     ` : ''}
-                    <button onclick="downloadQuestionPaper(${paper.id})"
-                            class="bg-gray-600 text-white py-2 px-3 rounded text-sm hover:bg-gray-700 transition duration-200">
-                        <i class="fas fa-download"></i>
-                    </button>
+                    ${paper.can_download ? `
+                        <button onclick="downloadQuestionPaper(${paper.id})"
+                                class="bg-gray-600 text-white py-2 px-3 rounded text-sm hover:bg-gray-700 transition duration-200">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    ` : ''}
+                    ${!paper.is_own_paper && paper.status === 'approved' ? `
+                        <span class="bg-green-100 text-green-800 py-2 px-3 rounded text-sm font-medium">
+                            <i class="fas fa-check-circle mr-1"></i>View Only
+                        </span>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -5291,8 +5331,25 @@ function getSubjectFromTemplate() {
 }
 
 function viewQuestionPaper(paperId) {
-    // Implement view functionality
-    console.log('Viewing question paper:', paperId);
+    fetch(`/staff/viewQuestionPaper/${paperId}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showQuestionPaperViewModal(data.data);
+        } else {
+            showNotification(data.message || 'Error loading question paper', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error viewing question paper:', error);
+        showNotification('Error loading question paper', 'error');
+    });
 }
 
 function editQuestionPaper(paperId) {

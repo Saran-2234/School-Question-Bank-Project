@@ -37,7 +37,6 @@ class Auth extends BaseController
                     'logged_in'    => true,
                     'user_id'      => 1 // Hardcoded for superadmin
                 ]);
-                session()->setFlashdata('success', 'SuperAdmin login successful.');
 
                 // Update last login time and log successful superadmin login
                 try {

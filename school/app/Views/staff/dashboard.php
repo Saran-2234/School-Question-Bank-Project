@@ -196,20 +196,27 @@
             </div>
         </nav>
 
+        <!-- Logout Button at Bottom -->
+        <div class="px-3 pb-4">
+            <a href="<?= site_url('staff/logout') ?>" class="nav-item flex items-center px-4 py-3 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors">
+                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
+                </div>
+                <span>Logout</span>
+            </a>
+        </div>
+
         <!-- User Profile Section -->
         <div class="p-4 border-t border-gray-200 flex-shrink-0">
-            <div class="flex items-center mb-3">
+            <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
                     <span class="text-white font-bold text-sm"><?= strtoupper(substr($user['name'], 0, 2)) ?></span>
                 </div>
-                <div class="ml-3 flex-1">
-                    <p class="text-sm font-medium text-gray-800 truncate"><?= esc($user['name']) ?></p>
-                    <p class="text-xs text-gray-600"><?= esc($user['designation'] ?? 'Staff Member') ?></p>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate"><?= esc($user['name']) ?></p>
+                    <p class="text-xs text-gray-500 truncate"><?= esc($user['designation'] ?? 'Staff Member') ?></p>
                 </div>
             </div>
-            <a href="<?= site_url('staff/logout') ?>" class="w-full bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition duration-200 inline-block text-center text-sm">
-                <i class="fas fa-sign-out-alt mr-2"></i>Logout
-            </a>
         </div>
     </div>
 
@@ -250,8 +257,39 @@
                             </div>
                         </div>
                     </div>
-                    <div class="w-8 h-8 gradient-bg rounded-full flex items-center justify-center">
-                        <span class="text-white font-bold text-sm"><?= strtoupper(substr($user['name'], 0, 2)) ?></span>
+
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="userMenuBtn" class="flex items-center space-x-3 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors" onclick="toggleUserMenu()">
+                            <div class="w-8 h-8 gradient-bg rounded-full flex items-center justify-center">
+                                <span class="text-white text-sm font-medium"><?= strtoupper(substr($user['name'], 0, 2)) ?></span>
+                            </div>
+                            <div class="hidden md:block text-left">
+                                <p class="text-gray-700 font-medium text-sm"><?= esc($user['name']) ?></p>
+                                <p class="text-gray-500 text-xs"><?= esc($user['designation'] ?? 'Staff Member') ?></p>
+                            </div>
+                            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                        </button>
+
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors" onclick="showSection('profile'); toggleUserMenu();">
+                                <i class="fas fa-user mr-3 text-gray-400"></i>Profile Settings
+                            </a>
+
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors" onclick="showSection('reports'); toggleUserMenu();">
+                                <i class="fas fa-chart-bar mr-3 text-gray-400"></i>My Reports
+                            </a>
+
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-question-circle mr-3 text-gray-400"></i>Help & Support
+                            </a>
+
+                            <div class="border-t border-gray-200 my-2"></div>
+
+                            <a href="<?= site_url('staff/logout') ?>" class="block px-4 py-2 text-red-600 hover:bg-red-50 transition-colors">
+                                <i class="fas fa-sign-out-alt mr-3 text-red-400"></i>Logout
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -9253,9 +9291,17 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(event) {
         const notificationBtn = document.getElementById('notificationBtn');
         const notificationDropdown = document.getElementById('notifications-dropdown');
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenu = document.getElementById('userMenu');
 
+        // Close notifications dropdown
         if (!notificationBtn.contains(event.target) && !notificationDropdown.contains(event.target)) {
             notificationDropdown.style.display = 'none';
+        }
+
+        // Close user menu
+        if (!userMenuBtn.contains(event.target) && !userMenu.contains(event.target)) {
+            userMenu.classList.add('hidden');
         }
     });
 
@@ -9585,6 +9631,20 @@ function downloadStaffApprovedAnswerKey(paperId) {
 }
 
 });
+
+// Toggle user menu
+function toggleUserMenu() {
+    const menu = document.getElementById('userMenu');
+    const isVisible = menu.style.display !== 'none' && !menu.classList.contains('hidden');
+
+    if (isVisible) {
+        menu.classList.add('hidden');
+    } else {
+        menu.classList.remove('hidden');
+        // Close notifications dropdown if open
+        document.getElementById('notifications-dropdown').style.display = 'none';
+    }
+}
 </script>
 
 </body>

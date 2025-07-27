@@ -5909,24 +5909,77 @@ function updateSectionCounters(sectionIndex) {
     }
 }
 
-// Update the saveEditedQuestionPaper function to use the same structure as create
+// Dynamic Update and Submit function for edited question paper
 function saveEditedQuestionPaper() {
-    // Collect form data (EXACT same as create question paper)
-    const title = document.getElementById('paperTitle').value.trim();
-    const subject = document.getElementById('paperSubject').value.trim();
-    const standard = document.getElementById('paperStandard').value;
-    const duration = document.getElementById('examDuration').value;
-    const totalMarks = document.getElementById('totalMarks').value;
-    const instructions = document.getElementById('instructions').value.trim();
-    const examType = document.getElementById('examType').value;
-    const examDate = document.getElementById('examDate').value;
-    const academicYear = document.getElementById('academicYear').value;
+    console.log('🔄 Starting dynamic save of edited question paper...');
+    console.log('Edit mode:', editMode);
+    console.log('Current edit paper ID:', currentEditPaperId);
 
-    // Validation
-    if (!title || !subject || !standard) {
-        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
+    // Validate we're in edit mode
+    if (!editMode || !currentEditPaperId) {
+        showNotification('Error: Not in edit mode. Please refresh and try again.', 'error');
         return;
     }
+
+    // Show loading state on button
+    const updateButton = document.querySelector('button[onclick="saveEditedQuestionPaper()"]');
+    const originalButtonText = updateButton ? updateButton.innerHTML : '';
+    console.log('Update button found:', !!updateButton);
+
+    if (updateButton) {
+        updateButton.disabled = true;
+        updateButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+    }
+
+    try {
+        // Dynamic form data collection with debugging
+        console.log('📝 Collecting form data...');
+
+        const formElements = {
+            title: document.getElementById('paperTitle'),
+            subject: document.getElementById('paperSubject'),
+            standard: document.getElementById('paperStandard'),
+            duration: document.getElementById('examDuration'),
+            totalMarks: document.getElementById('totalMarks'),
+            instructions: document.getElementById('instructions'),
+            examType: document.getElementById('examType'),
+            examDate: document.getElementById('examDate'),
+            academicYear: document.getElementById('academicYear')
+        };
+
+        // Check if form elements exist
+        Object.keys(formElements).forEach(key => {
+            console.log(`Form element ${key}:`, !!formElements[key], formElements[key]?.value);
+        });
+
+        const title = formElements.title?.value.trim();
+        const subject = formElements.subject?.value.trim();
+        const standard = formElements.standard?.value;
+        const duration = formElements.duration?.value;
+        const totalMarks = formElements.totalMarks?.value;
+        const instructions = formElements.instructions?.value.trim();
+        const examType = formElements.examType?.value;
+        const examDate = formElements.examDate?.value;
+        const academicYear = formElements.academicYear?.value;
+
+        console.log('Form data collected:', { title, subject, standard, duration, totalMarks });
+
+        // Enhanced validation with specific error messages
+        if (!title) {
+            showNotification('Paper title is required', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+            return;
+        }
+        if (!subject) {
+            showNotification('Subject is required', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+            return;
+        }
+        if (!standard) {
+            showNotification('Standard is required', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+            return;
+        }
 
     // Collect selected questions from all sections (EXACT same as create)
     const selectedQuestions = [];
@@ -5972,24 +6025,145 @@ function saveEditedQuestionPaper() {
         });
     }
 
-    // Prepare update data (EXACT same structure as create)
-    const updateData = {
-        title: title,
-        subject: subject,
-        standard: standard,
-        duration: duration,
-        total_marks: totalMarks,
-        instructions: instructions,
-        exam_type: examType,
-        exam_date: examDate,
-        academic_year: academicYear,
-        questions: selectedQuestions,
-        removed_questions: removedQuestionsFromSections
+        // Prepare update data to match backend expectations exactly
+        const updateData = {
+            title: title,
+            subject: subject,
+            standard: standard,
+            duration: duration || null,
+            total_marks: totalMarks || null,
+            instructions: instructions || '',
+            removed_questions: removedQuestionsFromSections || [],
+            new_questions: selectedQuestions.map(q => ({
+                id: q.id || q.question_id,
+                marks: parseInt(q.marks) || 1,
+                section_name: q.section_name || 'General'
+            }))
+        };
+
+        console.log('📤 Final update data being sent:', updateData);
+
+        console.log('Update data prepared:', updateData);
+        showNotification('Saving changes and submitting for admin review...', 'info');
+
+        // Dynamic API call with comprehensive error handling
+        fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            },
+            body: JSON.stringify(updateData)
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Update response:', data);
+
+            if (data.success) {
+                showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
+
+                // Dynamic success handling
+                setTimeout(() => {
+                    closeQuestionPaperForm();
+                    resetEditMode();
+                    loadQuestionPapers(); // Reload the list
+
+                    // Show success summary
+                    showNotification(`Paper "${title}" updated with ${totalQuestionsFound} questions`, 'info');
+                }, 1500);
+            } else {
+                showNotification(data.message || 'Error updating question paper', 'error');
+                restoreButtonState(updateButton, originalButtonText);
+            }
+        })
+        .catch(error => {
+            console.error('Error updating question paper:', error);
+            showNotification('Network error occurred. Please check your connection and try again.', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+        });
+
+    } catch (error) {
+        console.error('Error in saveEditedQuestionPaper:', error);
+        showNotification('Unexpected error occurred. Please try again.', 'error');
+        restoreButtonState(updateButton, originalButtonText);
+    }
+}
+
+// Helper function to restore button state
+function restoreButtonState(button, originalText) {
+    if (button) {
+        button.disabled = false;
+        button.innerHTML = originalText;
+    }
+}
+
+// Test function to verify update button functionality
+function testUpdateButton() {
+    console.log('🧪 Testing update button functionality...');
+    console.log('Edit mode:', editMode);
+    console.log('Current edit paper ID:', currentEditPaperId);
+    console.log('Selected template:', window.selectedTemplate);
+
+    const updateButton = document.querySelector('button[onclick="saveEditedQuestionPaper()"]');
+    console.log('Update button found:', !!updateButton);
+
+    if (updateButton) {
+        console.log('Update button text:', updateButton.textContent);
+        console.log('Update button disabled:', updateButton.disabled);
+    }
+
+    // Test form elements
+    const formElements = ['paperTitle', 'paperSubject', 'paperStandard'];
+    formElements.forEach(id => {
+        const element = document.getElementById(id);
+        console.log(`Form element ${id}:`, !!element, element?.value);
+    });
+
+    // Test sections
+    if (window.selectedTemplate?.template?.sections) {
+        window.selectedTemplate.template.sections.forEach((section, index) => {
+            const container = document.getElementById(`questions-section-${index}`);
+            console.log(`Section ${index} (${section.name}) container:`, !!container);
+
+            if (container) {
+                const existing = container.querySelectorAll('.border-green-500');
+                const checkboxes = container.querySelectorAll('.question-checkbox:checked');
+                console.log(`  - Existing questions: ${existing.length}`);
+                console.log(`  - Checked questions: ${checkboxes.length}`);
+            }
+        });
+    }
+
+    console.log('🧪 Test complete. Check console for details.');
+}
+
+// Quick test function to verify API endpoint
+function testUpdateAPI() {
+    if (!currentEditPaperId) {
+        console.log('❌ No paper ID set for testing');
+        return;
+    }
+
+    const testData = {
+        title: 'Test Update',
+        subject: 'Mathematics',
+        standard: '10',
+        duration: 3,
+        total_marks: 100,
+        instructions: 'Test instructions',
+        removed_questions: [],
+        new_questions: []
     };
 
-    showNotification('Saving changes and submitting for review...', 'info');
+    console.log('🧪 Testing API with data:', testData);
 
-    // Send update request
     fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
         method: 'PUT',
         headers: {
@@ -5997,40 +6171,40 @@ function saveEditedQuestionPaper() {
             'X-Requested-With': 'XMLHttpRequest',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
         },
-        body: JSON.stringify(updateData)
+        body: JSON.stringify(testData)
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('🧪 API Response status:', response.status);
+        return response.json();
+    })
     .then(data => {
-        if (data.success) {
-            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
-
-            // Reset edit mode and close modal
-            setTimeout(() => {
-                closeQuestionPaperForm();
-                resetEditMode();
-                loadQuestionPapers(); // Reload the list
-            }, 1500);
-        } else {
-            showNotification(data.message || 'Error updating question paper', 'error');
-        }
+        console.log('🧪 API Response data:', data);
     })
     .catch(error => {
-        console.error('Error updating question paper:', error);
-        showNotification('Error updating question paper', 'error');
+        console.error('🧪 API Error:', error);
     });
 }
 
-// Update question paper from form (called by preview button in edit mode)
+// Dynamic update question paper from form (called by preview button in edit mode)
 function updateQuestionPaperFromForm() {
-    console.log('Updating question paper from form in edit mode');
+    console.log('Dynamically updating question paper from form in edit mode');
 
-    // Use the same logic as saveEditedQuestionPaper but with form data collection
-    const formData = collectFormData();
+    // Show loading notification
+    showNotification('Processing update from preview...', 'info');
 
-    if (!formData) {
-        showNotification('Please fill in all required fields', 'error');
-        return;
-    }
+    try {
+        // Use enhanced form data collection
+        const formData = collectFormData();
+
+        if (!formData) {
+            showNotification('Please fill in all required fields to update', 'error');
+            return;
+        }
+
+        if (!formData.selectedQuestions || formData.selectedQuestions.length === 0) {
+            showNotification('Please select at least one question before updating', 'error');
+            return;
+        }
 
     // Collect form data (EXACT same as create question paper)
     const title = document.getElementById('paperTitle').value.trim();
@@ -6049,101 +6223,164 @@ function updateQuestionPaperFromForm() {
         return;
     }
 
-    // Collect selected questions from all sections (including existing ones)
-    const selectedQuestions = [];
-    const template = window.selectedTemplate?.template;
+        // Dynamic question collection from all sections
+        console.log('📋 Collecting questions from sections...');
 
-    if (template) {
+        const selectedQuestions = [];
+        const template = window.selectedTemplate?.template;
+
+        console.log('Template available:', !!template);
+        console.log('Template sections:', template?.sections?.length);
+
+        if (!template || !template.sections) {
+            showNotification('Template not found. Please refresh and try again.', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+            return;
+        }
+
+        let totalQuestionsFound = 0;
+
         template.sections.forEach((section, sectionIndex) => {
+            console.log(`Processing section ${sectionIndex}: ${section.name}`);
+
             const container = document.getElementById(`questions-section-${sectionIndex}`);
+            console.log(`Section ${sectionIndex} container found:`, !!container);
+
             if (container) {
                 // Get existing selected questions (green bordered ones that weren't removed)
                 const existingQuestions = container.querySelectorAll('.border-green-500');
-                existingQuestions.forEach(questionElement => {
-                    const questionText = questionElement.querySelector('.text-gray-800').textContent;
+                console.log(`Section ${sectionIndex} existing questions:`, existingQuestions.length);
+
+                existingQuestions.forEach((questionElement, index) => {
+                    console.log(`Processing existing question ${index} in section ${sectionIndex}`);
+
+                    const questionText = questionElement.querySelector('.text-gray-800')?.textContent;
                     const marksSpan = questionElement.querySelector('.bg-blue-100');
-                    const marks = marksSpan ? parseInt(marksSpan.textContent.match(/\d+/)[0]) : section.marksPerQuestion;
+                    const marks = marksSpan ? parseInt(marksSpan.textContent.match(/\d+/)?.[0]) : section.marksPerQuestion;
 
                     // Extract question ID from remove button
                     const removeButton = questionElement.querySelector('button[onclick*="removeExistingQuestionFromSection"]');
                     if (removeButton) {
                         const onclickAttr = removeButton.getAttribute('onclick');
-                        const questionId = onclickAttr.match(/'([^']+)'/)[1];
+                        const questionIdMatch = onclickAttr.match(/'([^']+)'/);
+                        const questionId = questionIdMatch ? questionIdMatch[1] : null;
 
-                        selectedQuestions.push({
-                            id: questionId,
-                            section_name: section.name,
-                            marks: marks,
-                            question_order: selectedQuestions.length + 1
-                        });
+                        console.log(`Question ID extracted:`, questionId);
+
+                        if (questionId) {
+                            selectedQuestions.push({
+                                id: questionId,
+                                section_name: section.name,
+                                marks: marks || section.marksPerQuestion,
+                                question_order: selectedQuestions.length + 1
+                            });
+                            totalQuestionsFound++;
+                        }
                     }
                 });
 
                 // Get newly selected questions (checkboxes)
                 const checkboxes = container.querySelectorAll('.question-checkbox:checked');
-                checkboxes.forEach(checkbox => {
-                    selectedQuestions.push({
-                        id: checkbox.dataset.questionId,
-                        section_name: section.name,
-                        marks: parseInt(checkbox.dataset.marks),
-                        question_order: selectedQuestions.length + 1
-                    });
+                console.log(`Section ${sectionIndex} checked checkboxes:`, checkboxes.length);
+
+                checkboxes.forEach((checkbox, cbIndex) => {
+                    console.log(`Processing checkbox ${cbIndex} in section ${sectionIndex}`);
+                    console.log(`Checkbox question ID:`, checkbox.dataset.questionId);
+
+                    if (checkbox.dataset.questionId) {
+                        selectedQuestions.push({
+                            id: checkbox.dataset.questionId,
+                            section_name: section.name,
+                            marks: parseInt(checkbox.dataset.marks) || section.marksPerQuestion,
+                            question_order: selectedQuestions.length + 1
+                        });
+                        totalQuestionsFound++;
+                    }
                 });
             }
         });
-    }
 
-    if (selectedQuestions.length === 0) {
-        showNotification('Please select at least one question', 'error');
-        return;
-    }
+        // Validate that at least one question is selected
+        console.log(`✅ Total questions found: ${totalQuestionsFound}`);
+        console.log('Selected questions array:', selectedQuestions);
 
-    // Prepare update data (EXACT same structure as create)
-    const updateData = {
-        title: title,
-        subject: subject,
-        standard: standard,
-        duration: duration,
-        total_marks: totalMarks,
-        instructions: instructions,
-        exam_type: examType,
-        exam_date: examDate,
-        academic_year: academicYear,
-        questions: selectedQuestions,
-        removed_questions: removedQuestionsFromSections || []
-    };
-
-    showNotification('Updating question paper...', 'info');
-
-    // Send update request
-    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-        },
-        body: JSON.stringify(updateData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
-
-            // Reset edit mode and close modal
-            setTimeout(() => {
-                closeQuestionPaperForm();
-                resetEditMode();
-                loadQuestionPapers(); // Reload the list
-            }, 1500);
-        } else {
-            showNotification(data.message || 'Error updating question paper', 'error');
+        if (totalQuestionsFound === 0) {
+            showNotification('Please select at least one question for the paper', 'error');
+            restoreButtonState(updateButton, originalButtonText);
+            return;
         }
-    })
-    .catch(error => {
-        console.error('Error updating question paper:', error);
-        showNotification('Error updating question paper', 'error');
-    });
+
+        console.log(`🎯 Successfully collected ${totalQuestionsFound} questions dynamically`);
+
+        // Prepare update data to match backend expectations exactly
+        const updateData = {
+            title: title,
+            subject: subject,
+            standard: standard,
+            duration: duration || null,
+            total_marks: totalMarks || null,
+            instructions: instructions || '',
+            removed_questions: removedQuestionsFromSections || [],
+            new_questions: selectedQuestions.map(q => ({
+                id: q.id || q.question_id,
+                marks: parseInt(q.marks) || 1,
+                section_name: q.section_name || 'General'
+            }))
+        };
+
+        console.log('📤 Final preview update data being sent:', updateData);
+
+        console.log('Update data from preview:', updateData);
+        showNotification('Updating question paper from preview...', 'info');
+
+        // Dynamic API call with comprehensive error handling
+        fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            },
+            body: JSON.stringify(updateData)
+        })
+        .then(response => {
+            console.log('Preview update response status:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Preview update response:', data);
+
+            if (data.success) {
+                showNotification('Question paper updated successfully from preview! Submitted for admin review.', 'success');
+
+                // Close preview modal and refresh
+                closePreviewModal();
+
+                // Reset edit mode and close main modal
+                setTimeout(() => {
+                    closeQuestionPaperForm();
+                    resetEditMode();
+                    loadQuestionPapers(); // Reload the list
+
+                    // Show success summary
+                    showNotification(`Paper updated with ${totalQuestionsFound} questions from preview`, 'info');
+                }, 1500);
+            } else {
+                showNotification(data.message || 'Error updating question paper from preview', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating question paper from preview:', error);
+            showNotification('Network error occurred during preview update. Please try again.', 'error');
+        });
+
+    } catch (error) {
+        console.error('Error in updateQuestionPaperFromForm:', error);
+        showNotification('Unexpected error occurred during preview update. Please try again.', 'error');
+    }
 }
 
 // Load existing questions in edit modal with X marks for removal
@@ -6429,66 +6666,7 @@ function removeNewQuestionFromEdit(index) {
     showNotification('New question removed', 'info');
 }
 
-// Save edited question paper and submit for admin review
-function saveEditedQuestionPaper() {
-    // Collect form data
-    const title = document.getElementById('paper-title').value.trim();
-    const subject = document.getElementById('paper-subject').value.trim();
-    const standard = document.getElementById('paper-standard').value.trim();
-    const duration = document.getElementById('paper-duration').value;
-    const totalMarks = document.getElementById('paper-total-marks').value;
-    const instructions = document.getElementById('paper-instructions').value.trim();
 
-    // Validation
-    if (!title || !subject || !standard) {
-        showNotification('Please fill in all required fields (Title, Subject, Standard)', 'error');
-        return;
-    }
-
-    // Prepare update data
-    const updateData = {
-        title: title,
-        subject: subject,
-        standard: standard,
-        duration: duration || null,
-        total_marks: totalMarks || null,
-        instructions: instructions,
-        removed_questions: removedQuestionIdsFromEdit,
-        new_questions: newQuestionsForEdit
-    };
-
-    showNotification('Saving changes and submitting for review...', 'info');
-
-    // Send update request
-    fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-        },
-        body: JSON.stringify(updateData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
-
-            // Reset edit mode and close modal
-            setTimeout(() => {
-                closeQuestionPaperForm();
-                resetEditMode();
-                loadQuestionPapers(); // Reload the list
-            }, 1500);
-        } else {
-            showNotification(data.message || 'Error updating question paper', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error updating question paper:', error);
-        showNotification('Error updating question paper', 'error');
-    });
-}
 
 // Reset edit mode variables
 function resetEditMode() {

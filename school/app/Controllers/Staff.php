@@ -1779,6 +1779,11 @@ class Staff extends BaseController
         $schoolId = session()->get('school_id');
 
         try {
+            // Log the incoming request for debugging
+            log_message('debug', 'updateQuestionPaper called with paper ID: ' . $paperId);
+            log_message('debug', 'Request method: ' . $this->request->getMethod());
+            log_message('debug', 'Raw input: ' . $this->request->getBody());
+
             $db = \Config\Database::connect();
 
             // Get question paper to verify ownership and editability
@@ -1804,15 +1809,24 @@ class Staff extends BaseController
                 ]);
             }
 
-            // Get JSON data from request body (like create question functionality)
+            // Get JSON data from request body with comprehensive error handling
             $input = $this->request->getJSON(true);
 
-            $title = $input['title'] ?? null;
-            $subject = $input['subject'] ?? null;
-            $standard = $input['standard'] ?? null;
+            log_message('debug', 'Parsed input data: ' . json_encode($input));
+
+            if (!$input) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No input data received'
+                ]);
+            }
+
+            $title = trim($input['title'] ?? '');
+            $subject = trim($input['subject'] ?? '');
+            $standard = trim($input['standard'] ?? '');
             $duration = $input['duration'] ?? null;
             $total_marks = $input['total_marks'] ?? null;
-            $instructions = $input['instructions'] ?? null;
+            $instructions = trim($input['instructions'] ?? '');
             $removedQuestions = $input['removed_questions'] ?? [];
             $newQuestions = $input['new_questions'] ?? [];
 
@@ -1921,9 +1935,10 @@ class Staff extends BaseController
 
         } catch (\Exception $e) {
             log_message('error', 'Error updating question paper: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Error updating question paper'
+                'message' => 'Error updating question paper: ' . $e->getMessage()
             ]);
         }
     }

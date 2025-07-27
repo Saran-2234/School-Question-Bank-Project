@@ -92,6 +92,14 @@
                     <span>Question Paper Review</span>
                 </a>
 
+                <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('question-papers', this)">
+                    <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-file-alt text-purple-600 text-sm"></i>
+                    </div>
+                    <span>Question Papers</span>
+                    <span id="approved-papers-count" class="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
+                </a>
+
                 <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium" onclick="showSection('staff', this)">
                     <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-chalkboard-teacher text-green-600 text-sm"></i>
@@ -1183,6 +1191,42 @@
                         <!-- Pagination -->
                         <div id="papers-pagination" class="mt-6 flex justify-center">
                             <!-- Pagination will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Papers Section -->
+            <div id="question-papers-section" class="section hidden animate-fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Approved Question Papers</h2>
+                                <p class="text-gray-600 text-sm mt-1">View and download approved question papers</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <select id="approved-paper-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadApprovedQuestionPapers(1)">
+                                    <option value="all">All Subjects</option>
+                                    <!-- Subjects will be loaded dynamically -->
+                                </select>
+                                <select id="approved-standard-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" onchange="loadApprovedQuestionPapers(1)">
+                                    <option value="all">All Standards</option>
+                                    <option value="6">Standard 6</option>
+                                    <option value="7">Standard 7</option>
+                                    <option value="8">Standard 8</option>
+                                    <option value="9">Standard 9</option>
+                                    <option value="10">Standard 10</option>
+                                    <option value="11">Standard 11</option>
+                                    <option value="12">Standard 12</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div id="approved-papers-list">
+                            <!-- Approved papers will be loaded here -->
                         </div>
                     </div>
                 </div>
@@ -2539,6 +2583,7 @@ function showSection(sectionName, targetElement = null) {
         'dashboard': 'Dashboard',
         'questions': 'Question Review',
         'question-paper-review': 'Question Paper Review',
+        'question-papers': 'Question Papers',
         'staff': 'Staff Management',
         'subscription': 'Subscription Management',
         'settings': 'Settings'
@@ -2801,7 +2846,7 @@ function initializeDashboard() {
 document.addEventListener('DOMContentLoaded', function() {
     // Check for hash in URL to show specific section
     const hash = window.location.hash.substring(1); // Remove the # symbol
-    const validSections = ['dashboard', 'questions', 'staff', 'subscription', 'question-paper-review', 'settings'];
+    const validSections = ['dashboard', 'questions', 'staff', 'subscription', 'question-paper-review', 'question-papers', 'settings'];
 
     if (hash && validSections.includes(hash)) {
         showSection(hash);
@@ -5160,6 +5205,7 @@ function displayQuestionPapers(papers) {
                         <div class="text-sm text-gray-500 mb-3">
                             <span>Created by: ${paper.staff_name || 'Unknown'}</span> •
                             <span>Created: ${formatDate(paper.created_at)}</span>
+                            ${paper.updated_at && paper.updated_at !== paper.created_at ? ` • <span class="text-blue-600 font-medium">Updated: ${formatDate(paper.updated_at)}</span>` : ''}
                             ${paper.reviewed_at ? ` • <span>Reviewed: ${formatDate(paper.reviewed_at)}</span>` : ''}
                         </div>
 
@@ -5397,6 +5443,7 @@ function approveQuestionPaperFromModal() {
                 showSuccessModal('Success!', 'Question paper approved successfully!');
                 hideQuestionPaperModal();
                 loadQuestionPapersForReview(currentPage);
+                loadApprovedQuestionPapersCount(); // Update notification count
             } else {
                 showErrorModal('Error', 'Error: ' + data.message);
             }
@@ -5448,67 +5495,114 @@ function rejectQuestionPaperFromModal() {
 }
 
 function approveQuestionPaper(paperId) {
-    const feedback = prompt('Enter approval feedback (optional):');
-
-    if (feedback === null) return; // User cancelled
-
-    fetch(`<?= site_url('schooladmin/approveQuestionPaper') ?>`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-            paper_id: paperId,
-            feedback: feedback
+    // Use existing showConfirmModal for approval (no feedback needed)
+    showConfirmModal('Confirm Approval', 'Are you sure you want to approve this question paper?', function() {
+        fetch(`<?= site_url('schooladmin/approveQuestionPaper') ?>/${paperId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'feedback=' // Empty feedback for approval
         })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Question paper approved successfully!', 'success');
-            loadQuestionPapersForReview(); // Reload the list
-        } else {
-            showNotification(data.message || 'Error approving question paper', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error approving question paper:', error);
-        showNotification('Error approving question paper', 'error');
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessModal('Success!', 'Question paper approved successfully!');
+                loadQuestionPapersForReview(); // Reload the list
+                loadApprovedQuestionPapersCount(); // Update notification count
+            } else {
+                showErrorModal('Error', data.message || 'Error approving question paper');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorModal('Error', 'Error approving question paper');
+        });
     });
 }
 
 function rejectQuestionPaper(paperId) {
-    const feedback = prompt('Enter rejection reason (required):');
+    // Show custom rejection modal with feedback requirement
+    showRejectModal(paperId);
+}
 
-    if (!feedback || feedback.trim() === '') {
-        showNotification('Rejection reason is required', 'error');
+function showRejectModal(paperId) {
+    const modalHTML = `
+        <div id="rejectModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900">Reject Question Paper</h3>
+                        <button onclick="closeRejectModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-6 py-4">
+                    <p class="text-gray-600 mb-4">Are you sure you want to reject this question paper?</p>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rejection reason (required):</label>
+                        <textarea id="rejectFeedback" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" placeholder="Enter rejection reason..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                    <button onclick="closeRejectModal()" class="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="processRejection(${paperId})" class="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors">
+                        <i class="fas fa-times mr-2"></i>Reject
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeRejectModal() {
+    const modal = document.getElementById('rejectModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function processRejection(paperId) {
+    const feedback = document.getElementById('rejectFeedback').value.trim();
+
+    // Validate required feedback for rejection
+    if (!feedback) {
+        showErrorModal('Validation Error', 'Rejection reason is required');
         return;
     }
 
-    fetch(`<?= site_url('schooladmin/rejectQuestionPaper') ?>`, {
+    fetch(`<?= site_url('schooladmin/rejectQuestionPaper') ?>/${paperId}`, {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify({
-            paper_id: paperId,
-            feedback: feedback
-        })
+        body: `feedback=${encodeURIComponent(feedback)}`
     })
     .then(response => response.json())
     .then(data => {
+        closeRejectModal();
+
         if (data.success) {
-            showNotification('Question paper rejected', 'success');
+            showSuccessModal('Success!', 'Question paper rejected successfully!');
             loadQuestionPapersForReview(); // Reload the list
         } else {
-            showNotification(data.message || 'Error rejecting question paper', 'error');
+            showErrorModal('Error', data.message || 'Error rejecting question paper');
         }
     })
     .catch(error => {
-        console.error('Error rejecting question paper:', error);
-        showNotification('Error rejecting question paper', 'error');
+        console.error('Error:', error);
+        closeRejectModal();
+        showErrorModal('Error', 'Error rejecting question paper');
     });
 }
 
@@ -5518,8 +5612,255 @@ function formatDate(dateString) {
     return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 }
 
+// Approved Question Papers Functions
+function loadApprovedQuestionPapers(page = 1) {
+    const subjectFilter = document.getElementById('approved-paper-filter').value;
+    const standardFilter = document.getElementById('approved-standard-filter').value;
+    const listContainer = document.getElementById('approved-papers-list');
+
+    // Show loading
+    listContainer.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-4"></i>
+            <p class="text-gray-500">Loading approved question papers...</p>
+        </div>
+    `;
+
+    fetch(`<?= site_url('schooladmin/getApprovedQuestionPapers') ?>?page=${page}&subject=${subjectFilter}&standard=${standardFilter}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        if (data.success) {
+            displayApprovedQuestionPapers(data.papers || []);
+        } else {
+
+            listContainer.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-exclamation-circle text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">Error Loading Papers</h3>
+                    <p class="text-gray-500">${data.message || 'Failed to load approved question papers'}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading approved papers:', error);
+        listContainer.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-exclamation-circle text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">Connection Error</h3>
+                <p class="text-gray-500">Failed to load approved question papers</p>
+            </div>
+        `;
+    });
+}
+
+function displayApprovedQuestionPapers(papers) {
+    const listContainer = document.getElementById('approved-papers-list');
+
+    if (!papers || papers.length === 0) {
+        listContainer.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-file-alt text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">No Approved Papers Found</h3>
+                <p class="text-gray-500">No approved question papers match the current filter criteria.</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '<div class="space-y-4">';
+
+    papers.forEach(paper => {
+        const canDownload = checkDownloadPermission();
+
+        html += `
+            <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h3 class="text-lg font-semibold text-gray-800">${paper.title}</h3>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>Approved
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm text-gray-600">
+                            <div>
+                                <span class="font-medium">Standard:</span> ${paper.standard}
+                            </div>
+                            <div>
+                                <span class="font-medium">Subject:</span> ${paper.subject}
+                            </div>
+                            <div>
+                                <span class="font-medium">Duration:</span> ${paper.duration} hours
+                            </div>
+                            <div>
+                                <span class="font-medium">Total Marks:</span> ${paper.total_marks}
+                            </div>
+                        </div>
+
+                        <div class="text-sm text-gray-500 mb-3">
+                            <span>Created by: ${paper.staff_name || 'Unknown'}</span> •
+                            <span>Designation: ${paper.staff_designation || 'Staff'}</span> •
+                            <span>Phone: ${paper.staff_phone || 'N/A'}</span>
+                        </div>
+
+                        <div class="text-sm text-gray-500 mb-3">
+                            <span>Created: ${formatDate(paper.created_at)}</span>
+                            ${paper.updated_at && paper.updated_at !== paper.created_at ? ` • <span class="text-blue-600 font-medium">Updated: ${formatDate(paper.updated_at)}</span>` : ''}
+                            <span> • Approved: ${formatDate(paper.reviewed_at)}</span>
+                        </div>
+
+                        ${paper.admin_feedback ? `
+                            <div class="bg-green-50 border-l-4 border-green-400 p-3 mb-3">
+                                <p class="text-sm text-green-700"><strong>Admin Feedback:</strong> ${paper.admin_feedback}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex flex-col space-y-2 ml-4">
+                        <button onclick="viewApprovedQuestionPaper(${paper.id})" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                            <i class="fas fa-eye mr-2"></i>View Details
+                        </button>
+
+                        ${canDownload ? `
+                            <button onclick="downloadApprovedQuestionPaper(${paper.id})" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                <i class="fas fa-download mr-2"></i>Download PDF
+                            </button>
+                        ` : `
+                            <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed text-sm" title="Download not available for your role">
+                                <i class="fas fa-lock mr-2"></i>Download PDF
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    listContainer.innerHTML = html;
+}
+
+function checkDownloadPermission() {
+    // Get current user role/designation from session
+    const userRole = '<?= session()->get('designation') ?? 'staff' ?>';
+    const userRoleName = '<?= session()->get('role_name') ?? 'Staff' ?>';
+
+    // Check by designation
+    const allowedDesignations = ['admin', 'hod', 'principal', 'head of department', 'vice principal'];
+    const hasDesignationPermission = allowedDesignations.some(role =>
+        userRole.toLowerCase().includes(role.toLowerCase())
+    );
+
+    // Check by role name (roles with priority <= 6)
+    const allowedRoles = ['admin', 'principal', 'vice principal', 'head of department', 'senior teacher', 'teacher'];
+    const hasRolePermission = allowedRoles.some(role =>
+        userRoleName.toLowerCase().includes(role.toLowerCase())
+    );
+
+    return hasDesignationPermission || hasRolePermission;
+}
+
+function viewApprovedQuestionPaper(paperId) {
+    // Reuse existing modal functionality
+    viewQuestionPaper(paperId);
+}
+
+function downloadApprovedQuestionPaper(paperId) {
+    if (!checkDownloadPermission()) {
+        showErrorModal('Access Denied', 'You do not have permission to download question papers. Only Admin, HOD, and Principal can download.');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('schooladmin/downloadQuestionPaperPDF') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `approved_question_paper_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Download started successfully!', 'success');
+}
+
+// Load approved question papers count for notification badge
+function loadApprovedQuestionPapersCount() {
+    fetch('<?= site_url('schooladmin/getApprovedQuestionPapersCount') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const countElement = document.getElementById('approved-papers-count');
+            if (countElement) {
+                if (data.count > 0) {
+                    countElement.textContent = data.count;
+                    countElement.classList.remove('hidden');
+                } else {
+                    countElement.classList.add('hidden');
+                }
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error loading approved papers count:', error);
+    });
+}
+
+// Load subjects for dropdown filter
+function loadSubjectsForFilter() {
+    fetch('<?= site_url('schooladmin/getAllSubjects') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const subjectFilter = document.getElementById('approved-paper-filter');
+            if (subjectFilter) {
+                // Clear existing options except "All Subjects"
+                subjectFilter.innerHTML = '<option value="all">All Subjects</option>';
+
+                // Add subjects from database
+                data.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject;
+                    subjectFilter.appendChild(option);
+                });
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error loading subjects:', error);
+    });
+}
+
 // Load question papers when the section is shown
 document.addEventListener('DOMContentLoaded', function() {
+    // Load notification counts and subjects on page load
+    loadApprovedQuestionPapersCount();
+    loadSubjectsForFilter();
+
+
+
     // Add event listener for when question-paper-review section is shown
     const observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
@@ -5527,6 +5868,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const target = mutation.target;
                 if (target.id === 'question-paper-review-section' && !target.classList.contains('hidden')) {
                     loadQuestionPapersForReview(1);
+                } else if (target.id === 'question-papers-section' && !target.classList.contains('hidden')) {
+                    loadApprovedQuestionPapers(1);
                 }
             }
         });
@@ -5535,6 +5878,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const reviewSection = document.getElementById('question-paper-review-section');
     if (reviewSection) {
         observer.observe(reviewSection, { attributes: true });
+    }
+
+    const approvedSection = document.getElementById('question-papers-section');
+    if (approvedSection) {
+        observer.observe(approvedSection, { attributes: true });
     }
 });
 </script>

@@ -187,6 +187,11 @@ $routes->post('schooladmin/rejectQuestionPaper/(:num)', 'SchoolAdmin::rejectQues
 $routes->get('schooladmin/getQuestionPaperForReview/(:num)', 'SchoolAdmin::getQuestionPaperForReview/$1');
 $routes->get('schooladmin/viewQuestionPaper/(:num)', 'SchoolAdmin::viewQuestionPaper/$1');
 
+// ✅ SchoolAdmin Approved Question Papers Routes
+$routes->get('schooladmin/getApprovedQuestionPapers', 'SchoolAdmin::getApprovedQuestionPapers');
+$routes->get('schooladmin/getApprovedQuestionPapersCount', 'SchoolAdmin::getApprovedQuestionPapersCount');
+$routes->get('schooladmin/getAllSubjects', 'SchoolAdmin::getAllSubjects');
+
 // ✅ SchoolAdmin Notification Routes
 $routes->get('schooladmin/getNotifications', 'SchoolAdmin::getNotifications');
 $routes->get('schooladmin/getNotificationCount', 'SchoolAdmin::getNotificationCount');

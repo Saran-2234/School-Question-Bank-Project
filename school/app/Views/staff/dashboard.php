@@ -6105,7 +6105,7 @@ function saveEditedQuestionPaper() {
             console.log('Update response:', data);
 
             if (data.success) {
-                showNotification('Question paper updated successfully! Submitted for admin review.', 'success');
+                showNotification('✅ Question paper updated successfully! Submitted for admin review.', 'success');
 
                 // Dynamic success handling
                 setTimeout(() => {
@@ -6113,8 +6113,9 @@ function saveEditedQuestionPaper() {
                     resetEditMode();
                     loadQuestionPapers(); // Reload the list
 
-                    // Show success summary
-                    showNotification(`Paper "${title}" updated with ${totalQuestionsFound} questions`, 'info');
+                    // Show success summary with timestamp
+                    const now = new Date().toLocaleString();
+                    showNotification(`📋 Paper "${title}" updated with ${totalQuestionsFound} questions at ${now}`, 'info');
                 }, 1500);
             } else {
                 showNotification(data.message || 'Error updating question paper', 'error');

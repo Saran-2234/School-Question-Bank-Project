@@ -1900,10 +1900,13 @@ class Staff extends BaseController
                 }
             }
 
-            // Set status back to draft for re-approval (like create question functionality)
+            // Set status to pending_review for admin approval
             $db->table('question_papers')
                ->where('id', $paperId)
-               ->update(['status' => 'draft']);
+               ->update([
+                   'status' => 'pending_review',
+                   'updated_at' => date('Y-m-d H:i:s')
+               ]);
 
             // Complete transaction
             $db->transComplete();
@@ -1930,7 +1933,7 @@ class Staff extends BaseController
 
             return $this->response->setJSON([
                 'success' => true,
-                'message' => 'Question paper updated successfully'
+                'message' => 'Question paper updated successfully and submitted for admin review'
             ]);
 
         } catch (\Exception $e) {

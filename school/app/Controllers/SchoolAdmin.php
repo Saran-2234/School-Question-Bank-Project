@@ -77,6 +77,15 @@ class SchoolAdmin extends BaseController
             $school = $this->schoolModel->find($schoolId);
         }
 
+        // Set user role name in session for frontend use
+        try {
+            $roleName = $this->getUserRoleName();
+            session()->set('role_name', $roleName);
+        } catch (\Exception $e) {
+            // If error getting role name, set default
+            session()->set('role_name', 'Staff');
+        }
+
         // Get subscription data
         $currentSubscription = null;
         $recentTransactions = [];
@@ -825,6 +834,34 @@ class SchoolAdmin extends BaseController
         }
 
         return $this->schoolId;
+    }
+
+    /**
+     * Get user's role name for session
+     */
+    private function getUserRoleName()
+    {
+        $userId = session()->get('user_id');
+        $schoolId = $this->getSchoolId();
+
+        try {
+            $db = \Config\Database::connect();
+
+            $userRole = $db->table('user_roles ur')
+                          ->select('r.name')
+                          ->join('roles r', 'r.id = ur.role_id', 'left')
+                          ->where('ur.user_id', $userId)
+                          ->where('ur.school_id', $schoolId)
+                          ->orderBy('r.priority', 'ASC')
+                          ->get()
+                          ->getRowArray();
+
+            return $userRole ? $userRole['name'] : 'Staff';
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting user role name: ' . $e->getMessage());
+            return 'Staff';
+        }
     }
 
     /**
@@ -2220,6 +2257,56 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Check if user has download permission based on role priority
+     */
+    private function checkDownloadPermission()
+    {
+        $userId = session()->get('user_id');
+        $schoolId = $this->getSchoolId();
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get user's role with priority
+            $userRole = $db->table('user_roles ur')
+                          ->select('r.name, r.priority, u.designation')
+                          ->join('roles r', 'r.id = ur.role_id', 'left')
+                          ->join('users u', 'u.id = ur.user_id', 'left')
+                          ->where('ur.user_id', $userId)
+                          ->where('ur.school_id', $schoolId)
+                          ->orderBy('r.priority', 'ASC')
+                          ->get()
+                          ->getRowArray();
+
+            if (!$userRole) {
+                return false;
+            }
+
+            // Allow download for roles with priority <= 6 (Staff priority is 9)
+            // This includes: Admin(1), Principal(2), Vice Principal(3), HOD(4), Senior Teacher(5), Teacher(6)
+            if ($userRole['priority'] <= 6) {
+                return true;
+            }
+
+            // Also check designation for additional permissions
+            $designation = strtolower($userRole['designation'] ?? '');
+            $allowedDesignations = ['admin', 'principal', 'vice principal', 'hod', 'head of department'];
+
+            foreach ($allowedDesignations as $allowed) {
+                if (strpos($designation, $allowed) !== false) {
+                    return true;
+                }
+            }
+
+            return false;
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error checking download permission: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Download question paper as PDF
      */
     public function downloadQuestionPaperPDF($paperId = null)
@@ -2227,6 +2314,14 @@ class SchoolAdmin extends BaseController
         // Check authentication
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
+
+        // Check download permission
+        if (!$this->checkDownloadPermission()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'You do not have permission to download question papers. Only Admin, Principal, Vice Principal, HOD, and Teachers can download.'
+            ]);
+        }
 
         $schoolId = $this->getSchoolId();
 
@@ -2336,6 +2431,172 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Get count of approved question papers for notification badge
+     */
+    public function getApprovedQuestionPapersCount()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            $db = \Config\Database::connect();
+
+            $count = $db->table('question_papers')
+                       ->where('school_id', $schoolId)
+                       ->where('status', 'approved')
+                       ->countAllResults();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'count' => $count
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting approved question papers count: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'count' => 0
+            ]);
+        }
+    }
+
+    /**
+     * Get all subjects for dropdown filters
+     */
+    public function getAllSubjects()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Get unique subjects from subjects table for this school
+            $subjects = $db->table('subjects')
+                          ->select('DISTINCT name')
+                          ->where('school_id', $schoolId)
+                          ->orderBy('name', 'ASC')
+                          ->get()
+                          ->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'subjects' => array_column($subjects, 'name')
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting subjects: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error getting subjects'
+            ]);
+        }
+    }
+
+    /**
+     * Get approved question papers for admin dashboard
+     */
+    public function getApprovedQuestionPapers()
+    {
+        // Check authentication
+        $authCheck = $this->checkAuth();
+        if ($authCheck) return $authCheck;
+
+        $schoolId = $this->getSchoolId();
+        $page = $this->request->getGet('page') ?? 1;
+        $subject = $this->request->getGet('subject') ?? 'all';
+        $standard = $this->request->getGet('standard') ?? 'all';
+
+        try {
+            $db = \Config\Database::connect();
+
+            // Debug: Log the query parameters
+            log_message('info', "Getting approved papers for school_id: $schoolId, subject: $subject, standard: $standard");
+
+            // Build query for approved question papers with staff details
+            $builder = $db->table('question_papers qp')
+                         ->select('
+                             qp.*,
+                             u.name as staff_name,
+                             u.email as staff_email,
+                             up.designation as staff_designation,
+                             up.phone as staff_phone,
+                             COUNT(pq.id) as questions_count
+                         ')
+                         ->join('users u', 'u.id = qp.created_by', 'left')
+                         ->join('user_profiles up', 'up.user_id = u.id', 'left')
+                         ->join('paper_questions pq', 'pq.paper_id = qp.id', 'left')
+                         ->where('qp.school_id', $schoolId)
+                         ->where('qp.status', 'approved')
+                         ->groupBy('qp.id');
+
+            // Debug: Check total approved papers first
+            $totalApproved = $db->table('question_papers')
+                               ->where('school_id', $schoolId)
+                               ->where('status', 'approved')
+                               ->countAllResults();
+            log_message('info', "Total approved papers found: $totalApproved");
+
+            // Apply filters
+            if ($subject !== 'all') {
+                $builder->where('qp.subject', $subject);
+            }
+
+            if ($standard !== 'all') {
+                $builder->where('qp.standard', $standard);
+            }
+
+            // Get papers with pagination
+            $limit = 10;
+            $offset = ($page - 1) * $limit;
+
+            $papers = $builder->orderBy('qp.reviewed_at', 'DESC')
+                            ->limit($limit, $offset)
+                            ->get()
+                            ->getResultArray();
+
+            // Get total count for pagination
+            $totalBuilder = $db->table('question_papers qp')
+                              ->where('qp.school_id', $schoolId)
+                              ->where('qp.status', 'approved');
+
+            if ($subject !== 'all') {
+                $totalBuilder->where('qp.subject', $subject);
+            }
+
+            if ($standard !== 'all') {
+                $totalBuilder->where('qp.standard', $standard);
+            }
+
+            $totalCount = $totalBuilder->countAllResults();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'papers' => $papers,
+                'pagination' => [
+                    'current_page' => (int)$page,
+                    'total_pages' => ceil($totalCount / $limit),
+                    'total_count' => $totalCount,
+                    'per_page' => $limit
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching approved question papers: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error loading approved question papers'
+            ]);
+        }
+    }
+
+    /**
      * Download question paper answer key as PDF
      */
     public function downloadAnswerKeyPDF($paperId = null)
@@ -2343,6 +2604,14 @@ class SchoolAdmin extends BaseController
         // Check authentication
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
+
+        // Check download permission
+        if (!$this->checkDownloadPermission()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'You do not have permission to download answer keys. Only Admin, Principal, Vice Principal, HOD, and Teachers can download.'
+            ]);
+        }
 
         $schoolId = $this->getSchoolId();
 

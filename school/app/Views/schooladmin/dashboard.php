@@ -5733,9 +5733,15 @@ function displayApprovedQuestionPapers(papers) {
                             <button onclick="downloadApprovedQuestionPaper(${paper.id})" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
                                 <i class="fas fa-download mr-2"></i>Download PDF
                             </button>
+                            <button onclick="downloadApprovedAnswerKey(${paper.id})" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                                <i class="fas fa-key mr-2"></i>Answer Key
+                            </button>
                         ` : `
                             <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed text-sm" title="Download not available for your role">
                                 <i class="fas fa-lock mr-2"></i>Download PDF
+                            </button>
+                            <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed text-sm" title="Download not available for your role">
+                                <i class="fas fa-lock mr-2"></i>Answer Key
                             </button>
                         `}
                     </div>
@@ -5793,6 +5799,28 @@ function downloadApprovedQuestionPaper(paperId) {
     document.body.removeChild(a);
 
     showNotification('Download started successfully!', 'success');
+}
+
+function downloadApprovedAnswerKey(paperId) {
+    if (!checkDownloadPermission()) {
+        showErrorModal('Access Denied', 'You do not have permission to download answer keys. Only Admin, HOD, and Principal can download.');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing answer key download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('schooladmin/downloadAnswerKeyPDF') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `approved_answer_key_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Answer key download started successfully!', 'success');
 }
 
 // Load approved question papers count for notification badge

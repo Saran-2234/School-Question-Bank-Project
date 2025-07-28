@@ -438,10 +438,6 @@
                                     class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-colors">
                                 <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
                             </div>
-                            <button onclick="openAddSchoolModal()"
-                                class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg">
-                                <i class="fa fa-plus mr-2"></i>Add New School
-                            </button>
                         </div>
                     </div>
 
@@ -475,100 +471,6 @@
                 </div>
             </div>
 
-            <!-- Add School Modal -->
-            <div id="addSchoolModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-                <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                    <!-- Modal Header -->
-                    <div class="flex justify-between items-center p-6 border-b">
-                        <h2 class="text-xl font-semibold text-gray-800">Add New School</h2>
-                        <button id="closeAddSchoolModal" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">
-                            &times;
-                        </button>
-                    </div>
-
-                    <!-- Modal Content -->
-                    <div class="p-6">
-                        <form id="addSchoolForm" class="space-y-6">
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">School Name *</label>
-                                    <input type="text" name="name" required
-                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
-                                    <input type="email" name="email" required
-                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-                            </div>
-
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
-                                    <input type="tel" name="phone" required
-                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Subscription Plan *</label>
-                                    <select name="plan_id" required
-                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                        <option value="">Select Plan</option>
-                                        <option value="1">Free Trial (30 days)</option>
-                                        <option value="2">Professional ($49/month)</option>
-                                        <option value="3">Enterprise ($99/month)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">School Address *</label>
-                                <textarea name="address" required rows="3"
-                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                          placeholder="Enter complete school address"></textarea>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Password *</label>
-                                <input type="password" name="password" required minlength="8"
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                       placeholder="Minimum 8 characters">
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password *</label>
-                                <input type="password" name="confirm_password" required minlength="8"
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                       placeholder="Re-enter password">
-                            </div>
-
-                            <!-- Status Selection -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Initial Status</label>
-                                <select name="status"
-                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option value="inactive">Pending Approval</option>
-                                    <option value="active">Active (Approved)</option>
-                                </select>
-                            </div>
-
-                            <!-- Error/Success Messages -->
-                            <div id="addSchoolMessages" class="hidden"></div>
-
-                            <!-- Submit Button -->
-                            <div class="flex justify-end space-x-3 pt-4">
-                                <button type="button" onclick="closeAddSchoolModal()"
-                                        class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                                    Cancel
-                                </button>
-                                <button type="submit"
-                                        class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-300">
-                                    <i class="fas fa-plus mr-2"></i>Add School
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
 
           <!-- Users Management Section -->
             <div id="users-section" class="section hidden">
@@ -581,15 +483,15 @@
                     </div>
                     <div class="p-6">
                         <div class="grid md:grid-cols-3 gap-6 mb-6">
-                            <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="bg-blue-50 p-4 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors duration-200" onclick="filterUsersByType('superadmin')">
                                 <h4 class="font-semibold text-blue-800">Super Admins</h4>
                                 <p class="text-2xl font-bold text-blue-600">1</p>
                             </div>
-                            <div class="bg-green-50 p-4 rounded-lg">
+                            <div class="bg-green-50 p-4 rounded-lg cursor-pointer hover:bg-green-100 transition-colors duration-200" onclick="filterUsersByType('schooladmin')">
                                 <h4 class="font-semibold text-green-800">School Admins</h4>
                                 <p class="text-2xl font-bold text-green-600"><?= $schoolAdmins ?? 0 ?></p>
                             </div>
-                            <div class="bg-purple-50 p-4 rounded-lg">
+                            <div class="bg-purple-50 p-4 rounded-lg cursor-pointer hover:bg-purple-100 transition-colors duration-200" onclick="filterUsersByType('staff')">
                                 <h4 class="font-semibold text-purple-800">Staff Members</h4>
                                 <p class="text-2xl font-bold text-purple-600"><?= $staffMembers ?? 0 ?></p>
                             </div>
@@ -598,7 +500,10 @@
                             <input type="text" id="user-search" placeholder="Search users..."
                                 class="px-4 py-2 border rounded-lg focus:outline-none focus:border-indigo-500">
                             <select id="user-role-filter" class="px-4 py-2 border rounded-lg focus:outline-none focus:border-indigo-500">
-                                <option value="">All Roles</option>
+                                <option value="">All Users</option>
+                                <option value="superadmin">Super Admins</option>
+                                <option value="schooladmin">School Admins</option>
+                                <option value="staff">Staff Members</option>
                                 <option value="active">Active Users</option>
                                 <option value="inactive">Inactive Users</option>
                             </select>
@@ -1544,6 +1449,7 @@
                     if (data.success) {
                         showSafeToast("School approved successfully!", 'success');
                         filterSchools('all');
+                        updateUserStats(); // Update user statistics after approval
                     } else {
                         showSafeToast(data.message || 'Failed to approve school', 'error');
                     }
@@ -3034,12 +2940,51 @@
         }, 5000);
     }
 
+    // Function to update user statistics dynamically
+    function updateUserStats() {
+        fetch('<?= site_url('superadmin/getUserStats') ?>', {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the user statistics in the User Management section
+                const schoolAdminsElement = document.querySelector('.bg-green-50 .text-2xl');
+                const staffMembersElement = document.querySelector('.bg-purple-50 .text-2xl');
+                const totalUsersElement = document.querySelector('[id*="totalUsers"]');
+
+                if (schoolAdminsElement) {
+                    schoolAdminsElement.textContent = data.stats.schoolAdmins;
+                }
+                if (staffMembersElement) {
+                    staffMembersElement.textContent = data.stats.staffMembers;
+                }
+                if (totalUsersElement) {
+                    totalUsersElement.textContent = data.stats.totalUsers;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error updating user stats:', error);
+        });
+    }
+
     // User Management Functions
     let allUsers = [];
     let filteredUsers = [];
+    let currentUserType = 'all';
 
-    function loadUsers() {
-        fetch('<?= site_url('superadmin/getUsers') ?>', {
+    function loadUsers(userType = 'all') {
+        currentUserType = userType;
+        const url = userType === 'all' ?
+            '<?= site_url('superadmin/getUsers') ?>' :
+            '<?= site_url('superadmin/getUsers') ?>?type=' + userType;
+
+        fetch(url, {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -3052,6 +2997,12 @@
                 allUsers = data.users;
                 filteredUsers = [...allUsers];
                 displayUsers(filteredUsers);
+
+                // Update filter dropdown
+                const filterSelect = document.getElementById('user-role-filter');
+                if (filterSelect && userType !== 'all') {
+                    filterSelect.value = userType;
+                }
             } else {
                 showError('Failed to load users: ' + data.message);
             }
@@ -3060,6 +3011,30 @@
             console.error('Error loading users:', error);
             showError('Failed to load users');
         });
+    }
+
+    function filterUsersByType(userType) {
+        loadUsers(userType);
+
+        // Update card visual feedback
+        document.querySelectorAll('.grid .rounded-lg').forEach(card => {
+            card.classList.remove('ring-2', 'ring-blue-500', 'ring-green-500', 'ring-purple-500');
+        });
+
+        // Add visual feedback to selected card
+        const cardColors = {
+            'superadmin': 'ring-blue-500',
+            'schooladmin': 'ring-green-500',
+            'staff': 'ring-purple-500'
+        };
+
+        if (cardColors[userType]) {
+            const cards = document.querySelectorAll('.grid .rounded-lg');
+            const cardIndex = userType === 'superadmin' ? 0 : userType === 'schooladmin' ? 1 : 2;
+            if (cards[cardIndex]) {
+                cards[cardIndex].classList.add('ring-2', cardColors[userType]);
+            }
+        }
     }
 
     function displayUsers(users) {
@@ -3085,14 +3060,58 @@
             const statusClass = user.status === 'active' ? 'status-active' : 'status-expired';
             const statusText = user.status === 'active' ? 'Active' : 'Inactive';
 
+            // Different colors for different user types
+            const avatarColors = {
+                'superadmin': 'bg-blue-600',
+                'schooladmin': 'bg-green-600',
+                'staff': 'bg-indigo-600'
+            };
+            const avatarColor = avatarColors[user.user_type] || 'bg-indigo-600';
+
+            // Different icons for user types
+            const userTypeIcons = {
+                'superadmin': 'fas fa-crown',
+                'schooladmin': 'fas fa-school',
+                'staff': 'fas fa-user'
+            };
+            const userIcon = userTypeIcons[user.user_type] || 'fas fa-user';
+
+            // Actions based on user type
+            let actionButtons = '';
+            if (user.user_type === 'superadmin') {
+                actionButtons = `
+                    <span class="text-xs text-blue-600 font-medium">System Administrator</span>
+                `;
+            } else if (user.user_type === 'schooladmin') {
+                actionButtons = `
+                    <button onclick="viewSchoolDetails('${user.id.toString().replace('school_', '')}')" class="text-green-600 hover:text-green-800" title="View School Details">
+                        <i class="fas fa-building"></i>
+                    </button>
+                `;
+            } else {
+                actionButtons = `
+                    <button onclick="toggleUserStatus(${user.id})" class="text-blue-600 hover:text-blue-800" title="Toggle Status">
+                        <i class="fas fa-toggle-${user.status === 'active' ? 'on' : 'off'}"></i>
+                    </button>
+                    <button onclick="viewUserDetails(${user.id})" class="text-indigo-600 hover:text-indigo-800" title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800" title="Delete User">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+            }
+
             return `
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div class="flex items-center">
-                        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-semibold mr-4">
+                        <div class="w-10 h-10 ${avatarColor} rounded-full flex items-center justify-center text-white font-semibold mr-4">
                             ${initials}
                         </div>
                         <div>
-                            <p class="text-lg font-bold text-gray-900">${user.name}</p>
+                            <p class="text-lg font-bold text-gray-900">
+                                <i class="${userIcon} mr-2"></i>${user.name}
+                            </p>
                             <p class="text-sm font-medium text-indigo-600">
                                 <i class="fas fa-school mr-1"></i>${user.school_name || 'No School Assigned'}
                             </p>
@@ -3102,15 +3121,7 @@
                     </div>
                     <div class="flex items-center space-x-3">
                         <span class="${statusClass} px-2 py-1 rounded-full text-xs font-medium">${statusText}</span>
-                        <button onclick="toggleUserStatus(${user.id})" class="text-blue-600 hover:text-blue-800" title="Toggle Status">
-                            <i class="fas fa-toggle-${user.status === 'active' ? 'on' : 'off'}"></i>
-                        </button>
-                        <button onclick="viewUserDetails(${user.id})" class="text-indigo-600 hover:text-indigo-800" title="View Details">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800" title="Delete User">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                        ${actionButtons}
                     </div>
                 </div>
             `;
@@ -3204,6 +3215,16 @@
             showError('Failed to load user details');
         });
     }
+
+function viewSchoolDetails(schoolId) {
+    // Switch to schools section and show the specific school
+    showSection('schools');
+
+    // After a short delay to allow the section to load, trigger the school details modal
+    setTimeout(() => {
+        openViewSchoolModal(schoolId);
+    }, 100);
+}
 
     function showUserDetailsModal(user) {
         const modal = document.createElement('div');
@@ -3324,16 +3345,26 @@
 
     function filterUsers() {
         const searchTerm = document.getElementById('user-search').value.toLowerCase();
-        const statusFilter = document.getElementById('user-role-filter').value;
+        const filter = document.getElementById('user-role-filter').value;
 
+        // If filter is a user type, load users of that type
+        if (['superadmin', 'schooladmin', 'staff'].includes(filter)) {
+            filterUsersByType(filter);
+            return;
+        }
+
+        // Otherwise filter by status or search term
         filteredUsers = allUsers.filter(user => {
             const matchesSearch = user.name.toLowerCase().includes(searchTerm) ||
                                 user.email.toLowerCase().includes(searchTerm) ||
                                 (user.school_name && user.school_name.toLowerCase().includes(searchTerm));
 
-            const matchesStatus = !statusFilter || user.status === statusFilter;
+            let matchesFilter = true;
+            if (filter === 'active' || filter === 'inactive') {
+                matchesFilter = user.status === filter;
+            }
 
-            return matchesSearch && matchesStatus;
+            return matchesSearch && matchesFilter;
         });
 
         displayUsers(filteredUsers);

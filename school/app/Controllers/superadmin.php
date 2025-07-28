@@ -53,9 +53,8 @@ class SuperAdmin extends BaseController
 
         // Get user statistics
         $totalUsers = $this->userModel->countAllResults();
-        $schoolAdmins = $this->userModel->join('schools', 'schools.id = users.school_id')
-                                      ->where('users.is_deleted', 0)
-                                      ->countAllResults();
+        // Count school admins as active schools (each active school has one admin)
+        $schoolAdmins = $this->schoolModel->where('status', 'active')->countAllResults();
         $staffMembers = $this->userModel->join('user_roles', 'user_roles.user_id = users.id')
                                        ->join('roles', 'roles.id = user_roles.role_id')
                                        ->where('roles.name !=', 'Admin')
@@ -288,10 +287,19 @@ class SuperAdmin extends BaseController
 
 public function approveSchool($id)
 {
-    if (!$this->validate(['id' => 'required|is_natural_no_zero'])) {
+    // Validate the ID parameter directly
+    if (!is_numeric($id) || $id <= 0) {
         return $this->response->setStatusCode(400)->setJSON([
             'success' => false,
             'message' => 'Invalid school ID'
+        ]);
+    }
+
+    // Check authentication
+    if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+        return $this->response->setStatusCode(401)->setJSON([
+            'success' => false,
+            'message' => 'Unauthorized access'
         ]);
     }
 
@@ -475,18 +483,69 @@ public function viewSchoolDetails($id)
         }
 
         try {
-            // Get users with school information and profiles
-            $users = $this->userModel
-                ->select('users.*, schools.name as school_name, user_profiles.designation, user_profiles.phone')
-                ->join('schools', 'schools.id = users.school_id', 'left')
-                ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
-                ->where('users.is_deleted', 0)
-                ->orderBy('users.created_at', 'DESC')
-                ->findAll();
+            $userType = $this->request->getGet('type') ?? 'all';
+            $allUsers = [];
+
+            // Get regular staff users
+            if ($userType === 'all' || $userType === 'staff') {
+                $staffUsers = $this->userModel
+                    ->select('users.*, schools.name as school_name, user_profiles.designation, user_profiles.phone, "staff" as user_type')
+                    ->join('schools', 'schools.id = users.school_id', 'left')
+                    ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
+                    ->where('users.is_deleted', 0)
+                    ->orderBy('users.created_at', 'DESC')
+                    ->findAll();
+                $allUsers = array_merge($allUsers, $staffUsers);
+            }
+
+            // Get super admin (hardcoded since there's only one)
+            if ($userType === 'all' || $userType === 'superadmin') {
+                $superAdmin = [
+                    'id' => 0,
+                    'name' => 'Super Administrator',
+                    'email' => 'superadmin@gmail.com',
+                    'status' => 'active',
+                    'created_at' => '2024-01-01 00:00:00',
+                    'school_name' => 'System Administrator',
+                    'designation' => 'Super Admin',
+                    'phone' => null,
+                    'user_type' => 'superadmin'
+                ];
+                $allUsers[] = $superAdmin;
+            }
+
+            // Get school admins (active schools)
+            if ($userType === 'all' || $userType === 'schooladmin') {
+                $activeSchools = $this->schoolModel
+                    ->select('id, name, email, created_at')
+                    ->where('status', 'active')
+                    ->orderBy('created_at', 'DESC')
+                    ->findAll();
+
+                foreach ($activeSchools as $school) {
+                    $schoolAdmin = [
+                        'id' => 'school_' . $school['id'],
+                        'name' => $school['name'] . ' Admin',
+                        'email' => $school['email'],
+                        'status' => 'active',
+                        'created_at' => $school['created_at'],
+                        'school_name' => $school['name'],
+                        'designation' => 'School Admin',
+                        'phone' => null,
+                        'user_type' => 'schooladmin'
+                    ];
+                    $allUsers[] = $schoolAdmin;
+                }
+            }
+
+            // Sort by creation date (most recent first)
+            usort($allUsers, function($a, $b) {
+                return strtotime($b['created_at']) - strtotime($a['created_at']);
+            });
 
             return $this->response->setJSON([
                 'success' => true,
-                'users' => $users
+                'users' => $allUsers
             ]);
         } catch (\Exception $e) {
             return $this->response->setJSON([
@@ -532,6 +591,45 @@ public function viewSchoolDetails($id)
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Failed to fetch user details: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get updated user statistics for dashboard
+     */
+    public function getUserStats()
+    {
+        if (!session()->get('logged_in') || session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Access denied'
+            ]);
+        }
+
+        try {
+            // Get user statistics (same logic as dashboard)
+            $totalUsers = $this->userModel->countAllResults();
+            // Count school admins as active schools (each active school has one admin)
+            $schoolAdmins = $this->schoolModel->where('status', 'active')->countAllResults();
+            $staffMembers = $this->userModel->join('user_roles', 'user_roles.user_id = users.id')
+                                           ->join('roles', 'roles.id = user_roles.role_id')
+                                           ->where('roles.name !=', 'Admin')
+                                           ->where('users.is_deleted', 0)
+                                           ->countAllResults();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'stats' => [
+                    'totalUsers' => $totalUsers,
+                    'schoolAdmins' => $schoolAdmins,
+                    'staffMembers' => $staffMembers
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to get user statistics: ' . $e->getMessage()
             ]);
         }
     }

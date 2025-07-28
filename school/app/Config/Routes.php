@@ -78,6 +78,7 @@ $routes->group('superadmin', ['filter' => 'auth'], function($routes) {
 
     // User Management Routes
     $routes->get('getUsers', 'SuperAdmin::getUsers');
+    $routes->get('getUserStats', 'SuperAdmin::getUserStats');
     $routes->get('getUserDetails/(:num)', 'SuperAdmin::getUserDetails/$1');
     $routes->post('toggleUserStatus/(:num)', 'SuperAdmin::toggleUserStatus/$1');
     $routes->delete('deleteUser/(:num)', 'SuperAdmin::deleteUser/$1');

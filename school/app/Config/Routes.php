@@ -237,7 +237,15 @@ $routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1'
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
 $routes->get('staff/downloadQuestionPaper/(:num)', 'Staff::downloadQuestionPaper/$1');
+$routes->get('staff/downloadAnswerKey/(:num)', 'Staff::downloadAnswerKey/$1');
 $routes->get('staff/getQuestionsBySubject/(:segment)', 'Staff::getQuestionsBySubject/$1');
+
+// Staff Approved Question Papers Routes
+$routes->get('staff/getApprovedQuestionPapers', 'Staff::getApprovedQuestionPapers');
+$routes->get('staff/getApprovedQuestionPapersCount', 'Staff::getApprovedQuestionPapersCount');
+$routes->get('staff/getAllSubjects', 'Staff::getAllSubjects');
+$routes->get('staff/downloadApprovedQuestionPaper/(:num)', 'Staff::downloadApprovedQuestionPaper/$1');
+$routes->get('staff/downloadApprovedAnswerKey/(:num)', 'Staff::downloadApprovedAnswerKey/$1');
 
 // In Routes.php
 $routes->post('school/check-email', 'SchoolController::checkEmail');

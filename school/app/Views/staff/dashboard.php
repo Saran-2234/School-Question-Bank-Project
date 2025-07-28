@@ -171,6 +171,7 @@
                     </div>
                     <span>Question Papers</span>
                 </a>
+
                 <a href="#" onclick="showSection('subjects')"
                     class="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg font-medium">
                     <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
@@ -861,6 +862,8 @@
                         </div>
                     </div>
                 </div>
+
+
             </main>
         </div>
     </div>
@@ -1189,6 +1192,7 @@ function showSection(sectionName, event = null) {
         'questions': 'My Questions',
         'create-question': 'Create Question',
         'question-papers': 'Question Papers',
+
         'subjects': 'Subjects',
         'reports': 'Reports',
         'profile': 'Profile'
@@ -1199,6 +1203,7 @@ function showSection(sectionName, event = null) {
         'questions': 'View and manage your created questions',
         'create-question': 'Create new questions following Tamil Nadu SSLC/HSC format',
         'question-papers': 'Create and manage question papers for exams',
+
         'subjects': 'Manage your assigned subjects and chapters',
         'reports': 'View your question creation statistics and performance',
         'profile': 'Manage your profile and account settings'
@@ -1235,6 +1240,7 @@ function showSection(sectionName, event = null) {
         setTimeout(() => {
             loadQuestionPapers();
         }, 100);
+
     } else if (sectionName === 'reports') {
         setTimeout(() => {
             loadDetailedReports();
@@ -3203,9 +3209,9 @@ function displayQuestionPapers(papers) {
                     </div>
                 </div>
 
-                <div class="flex gap-2">
+                <div class="flex gap-2 flex-wrap">
                     <button onclick="viewQuestionPaper(${paper.id})"
-                            class="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition duration-200">
+                            class="bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition duration-200">
                         <i class="fas fa-eye mr-1"></i>View
                     </button>
                     ${paper.can_edit ? `
@@ -3220,10 +3226,29 @@ function displayQuestionPapers(papers) {
                             <i class="fas fa-trash mr-1"></i>Delete
                         </button>
                     ` : ''}
-                    ${!paper.is_own_paper && paper.status === 'approved' ? `
-                        <span class="bg-green-100 text-green-800 py-2 px-3 rounded text-sm font-medium">
-                            <i class="fas fa-check-circle mr-1"></i>View Only
-                        </span>
+                    ${paper.status === 'approved' ? `
+                        ${checkStaffDownloadPermission() ? `
+                            <button onclick="downloadStaffQuestionPaper(${paper.id})"
+                                    class="bg-purple-600 text-white py-2 px-3 rounded text-sm hover:bg-purple-700 transition duration-200">
+                                <i class="fas fa-download mr-1"></i>PDF
+                            </button>
+                            <button onclick="downloadStaffAnswerKey(${paper.id})"
+                                    class="bg-orange-600 text-white py-2 px-3 rounded text-sm hover:bg-orange-700 transition duration-200">
+                                <i class="fas fa-key mr-1"></i>Key
+                            </button>
+                        ` : `
+                            <button disabled class="bg-gray-400 text-white py-2 px-3 rounded text-sm cursor-not-allowed" title="Download not available for your role">
+                                <i class="fas fa-lock mr-1"></i>PDF
+                            </button>
+                            <button disabled class="bg-gray-400 text-white py-2 px-3 rounded text-sm cursor-not-allowed" title="Download not available for your role">
+                                <i class="fas fa-lock mr-1"></i>Key
+                            </button>
+                        `}
+                        ${!paper.is_own_paper ? `
+                            <span class="bg-green-100 text-green-800 py-2 px-3 rounded text-sm font-medium">
+                                <i class="fas fa-check-circle mr-1"></i>Approved
+                            </span>
+                        ` : ''}
                     ` : ''}
                 </div>
             </div>
@@ -3929,22 +3954,7 @@ function getTemplateData(templateType, subject) {
     };
 }
 
-function showQuestionPaperForm(subject, templateType) {
-    const template = window.selectedTemplate.template;
-    let subjectName, displayTitle;
-
-    if (templateType === 'custom') {
-        subjectName = template.name || 'Custom Template';
-        displayTitle = `Create Question Paper - ${subjectName}`;
-    } else {
-        subjectName = subject ? (subject.charAt(0).toUpperCase() + subject.slice(1).replace(/([A-Z])/g, ' $1')) : 'Unknown Subject';
-        displayTitle = `Create ${templateType.toUpperCase()} Question Paper - ${subjectName}`;
-    }
-
-    // Create the question paper form modal
-    const formHTML = `
-        <div id="questionPaperFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-            <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto">
+// Removed duplicate function - using the correct one below
                 <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>
@@ -8237,61 +8247,7 @@ function saveDraftPaperOld() {
     });
 }
 
-function submitForReviewOld() {
-    if (!selectedCreationMode) {
-        showNotification('Please select a creation mode first', 'error');
-        return;
-    }
-
-    // Validate paper first
-    validatePaper();
-
-    if (!paperValidationStatus.isValid) {
-        showNotification('Please fix all validation issues before submitting', 'error');
-        return;
-    }
-
-    // Show confirmation dialog
-    const confirmModal = `
-        <div id="confirmSubmissionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-            <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-800">Submit for Review</h3>
-                </div>
-                <div class="p-6">
-                    <div class="flex items-start mb-4">
-                        <i class="fas fa-info-circle text-blue-600 mr-3 mt-1"></i>
-                        <div>
-                            <p class="text-gray-700 mb-2">You are about to submit this question paper for admin review:</p>
-                            <ul class="text-sm text-gray-600 space-y-1 ml-4">
-                                <li>• ${paperValidationStatus.selectedQuestions} questions selected</li>
-                                <li>• ${paperValidationStatus.currentMarks} total marks</li>
-                                <li>• ${paperValidationStatus.completedSections} sections completed</li>
-                                <li>• Creation mode: ${selectedCreationMode}</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-                        <div class="flex items-start">
-                            <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
-                            <p class="text-sm text-yellow-700">Once submitted, you cannot edit this paper until it's reviewed by the admin.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
-                    <button onclick="closeConfirmSubmission()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
-                        Cancel
-                    </button>
-                    <button onclick="confirmSubmitForReview()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                        <i class="fas fa-paper-plane mr-2"></i>Submit for Review
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', confirmModal);
-}
+// Removed duplicate function - using the main submitForReview function below
 
 function closeConfirmSubmission() {
     const modal = document.getElementById('confirmSubmissionModal');
@@ -9369,6 +9325,332 @@ document.addEventListener('DOMContentLoaded', function() {
             userMenu.classList.add('hidden');
         }
     });
+
+// Staff Question Paper Download Functions
+function downloadStaffQuestionPaper(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download question papers. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadQuestionPaper') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `question_paper_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Download started successfully!', 'success');
+}
+
+function downloadStaffAnswerKey(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download answer keys. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing answer key download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadAnswerKey') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `answer_key_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Answer key download started successfully!', 'success');
+}
+
+// Staff Approved Question Papers Functions
+function loadStaffApprovedQuestionPapers(page = 1) {
+    const subjectFilter = document.getElementById('staff-approved-paper-filter').value;
+    const standardFilter = document.getElementById('staff-approved-standard-filter').value;
+    const listContainer = document.getElementById('staff-approved-papers-list');
+
+    // Show loading
+    listContainer.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-4"></i>
+            <p class="text-gray-500">Loading approved question papers...</p>
+        </div>
+    `;
+
+    fetch(`<?= site_url('staff/getApprovedQuestionPapers') ?>?page=${page}&subject=${subjectFilter}&standard=${standardFilter}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayStaffApprovedQuestionPapers(data.papers || []);
+        } else {
+            listContainer.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-exclamation-triangle text-6xl text-yellow-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">Error Loading Papers</h3>
+                    <p class="text-gray-500">${data.message || 'Unable to load approved question papers.'}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading approved papers:', error);
+        listContainer.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-exclamation-triangle text-6xl text-red-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">Connection Error</h3>
+                <p class="text-gray-500">Unable to connect to server. Please try again.</p>
+            </div>
+        `;
+    });
+}
+
+function displayStaffApprovedQuestionPapers(papers) {
+    const listContainer = document.getElementById('staff-approved-papers-list');
+
+    if (!papers || papers.length === 0) {
+        listContainer.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-file-alt text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">No Approved Papers Found</h3>
+                <p class="text-gray-500">No approved question papers match the current filter criteria.</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '<div class="space-y-4">';
+
+    papers.forEach(paper => {
+        const canDownload = checkStaffDownloadPermission();
+
+        html += `
+            <div class="bg-gray-50 rounded-lg p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-3">
+                            <h4 class="text-lg font-semibold text-gray-800 mr-3">${paper.title}</h4>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 text-sm font-medium rounded-full">
+                                <i class="fas fa-check-circle mr-1"></i>Approved
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Subject:</span>
+                                <p class="text-gray-800">${paper.subject}</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Standard:</span>
+                                <p class="text-gray-800">${paper.standard}</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Template:</span>
+                                <p class="text-gray-800">${paper.template}</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Questions:</span>
+                                <p class="text-gray-800">${paper.questions_count || 0}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 text-sm">
+                            <div>
+                                <span class="font-medium text-gray-500">Created:</span>
+                                <p class="text-gray-700">${formatDate(paper.created_at)}</p>
+                            </div>
+                            <div>
+                                <span class="font-medium text-gray-500">Updated:</span>
+                                <p class="text-gray-700">${formatDate(paper.updated_at)}</p>
+                            </div>
+                            <div>
+                                <span class="font-medium text-gray-500">Reviewed:</span>
+                                <p class="text-gray-700">${formatDate(paper.reviewed_at)}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg p-4 border border-gray-200">
+                            <h5 class="font-medium text-gray-700 mb-2">Created by:</h5>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-user text-green-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">${paper.staff_name}</p>
+                                    <p class="text-sm text-gray-600">${paper.staff_email}</p>
+                                    <p class="text-sm text-gray-500">${paper.staff_designation}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col space-y-2 ml-4">
+                        <button onclick="viewStaffApprovedQuestionPaper(${paper.id})" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                            <i class="fas fa-eye mr-2"></i>View Details
+                        </button>
+
+                        ${canDownload ? `
+                            <button onclick="downloadStaffApprovedQuestionPaper(${paper.id})" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                <i class="fas fa-download mr-2"></i>Download PDF
+                            </button>
+                            <button onclick="downloadStaffApprovedAnswerKey(${paper.id})" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                                <i class="fas fa-key mr-2"></i>Answer Key
+                            </button>
+                        ` : `
+                            <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed text-sm" title="Download not available for your role">
+                                <i class="fas fa-lock mr-2"></i>Download PDF
+                            </button>
+                            <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed text-sm" title="Download not available for your role">
+                                <i class="fas fa-lock mr-2"></i>Answer Key
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    listContainer.innerHTML = html;
+}
+
+function checkStaffDownloadPermission() {
+    // Get current user role/designation from session
+    const userRole = '<?= session()->get('designation') ?? 'staff' ?>';
+    const userRoleName = '<?= session()->get('role_name') ?? 'Staff' ?>';
+
+    // Check by designation
+    const allowedDesignations = ['admin', 'hod', 'principal', 'head of department', 'vice principal', 'teacher', 'senior teacher'];
+    const hasDesignationPermission = allowedDesignations.some(role =>
+        userRole.toLowerCase().includes(role.toLowerCase())
+    );
+
+    // Check by role name (roles with priority <= 6)
+    const allowedRoles = ['admin', 'principal', 'vice principal', 'head of department', 'senior teacher', 'teacher', 'assistant teacher', 'reviewer'];
+    const hasRolePermission = allowedRoles.some(role =>
+        userRoleName.toLowerCase().includes(role.toLowerCase())
+    );
+
+    return hasDesignationPermission || hasRolePermission;
+}
+
+function loadStaffApprovedQuestionPapersCount() {
+    fetch('<?= site_url('staff/getApprovedQuestionPapersCount') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const countElement = document.getElementById('approved-papers-count-staff');
+            if (countElement) {
+                if (data.count > 0) {
+                    countElement.textContent = data.count;
+                    countElement.classList.remove('hidden');
+                } else {
+                    countElement.classList.add('hidden');
+                }
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error loading approved papers count:', error);
+    });
+}
+
+function loadSubjectsForStaffFilter() {
+    fetch('<?= site_url('staff/getAllSubjects') ?>', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const subjectFilter = document.getElementById('staff-approved-paper-filter');
+            if (subjectFilter) {
+                // Clear existing options except "All Subjects"
+                subjectFilter.innerHTML = '<option value="all">All Subjects</option>';
+
+                // Add subjects from database
+                data.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject;
+                    subjectFilter.appendChild(option);
+                });
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error loading subjects:', error);
+    });
+}
+
+function viewStaffApprovedQuestionPaper(paperId) {
+    // Reuse existing modal functionality
+    viewQuestionPaper(paperId);
+}
+
+function downloadStaffApprovedQuestionPaper(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download question papers. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadApprovedQuestionPaper') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `approved_question_paper_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Download started successfully!', 'success');
+}
+
+function downloadStaffApprovedAnswerKey(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download answer keys. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing answer key download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadApprovedAnswerKey') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `approved_answer_key_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Answer key download started successfully!', 'success');
+}
+
 });
 
 // Toggle user menu

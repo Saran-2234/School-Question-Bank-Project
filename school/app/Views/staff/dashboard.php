@@ -488,6 +488,44 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Approved Questions Section -->
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">Recent Approved Questions</h3>
+                            <button onclick="showSection('questions'); document.getElementById('filter-status').value='approved'; applyFilters();"
+                                    class="text-green-600 hover:text-green-800 text-sm font-medium">
+                                <i class="fas fa-arrow-right mr-1"></i>View All Approved
+                            </button>
+                        </div>
+
+                        <div id="dashboard-approved-questions" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Approved questions will be loaded here -->
+                            <div class="text-center py-8 col-span-full">
+                                <i class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"></i>
+                                <p class="text-gray-500">Loading approved questions...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Papers Section -->
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">Recent Question Papers</h3>
+                            <button onclick="showSection('question-papers')"
+                                    class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                <i class="fas fa-arrow-right mr-1"></i>View All Papers
+                            </button>
+                        </div>
+
+                        <div id="dashboard-question-papers" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Question papers will be loaded here -->
+                            <div class="text-center py-8 col-span-full">
+                                <i class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"></i>
+                                <p class="text-gray-500">Loading question papers...</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Create Question Section (Hidden by default) -->
@@ -783,7 +821,7 @@
                                     <h3 class="text-lg font-semibold text-gray-800">Question Papers</h3>
                                     <p class="text-sm text-gray-600">Create and manage question papers using your approved questions</p>
                                 </div>
-                                <button onclick="showCreateQuestionPaperModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                <button onclick="showCreateQuestionPaperModal(this)" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
                                     <i class="fas fa-plus mr-2"></i>Create Question Paper
                                 </button>
                             </div>
@@ -1148,6 +1186,91 @@
     </div>
 
 <script>
+// Utility functions - Define first to ensure availability
+function checkStaffDownloadPermission() {
+    // Get current user role/designation from session
+    const userRole = '<?= session()->get('designation') ?? 'staff' ?>';
+    const userRoleName = '<?= session()->get('role_name') ?? 'Staff' ?>';
+
+    // Check by designation
+    const allowedDesignations = ['admin', 'hod', 'principal', 'head of department', 'vice principal', 'teacher', 'senior teacher'];
+    const hasDesignationPermission = allowedDesignations.some(role =>
+        userRole.toLowerCase().includes(role.toLowerCase())
+    );
+
+    // Check by role name (roles with priority <= 6)
+    const allowedRoles = ['admin', 'principal', 'vice principal', 'head of department', 'senior teacher', 'teacher', 'assistant teacher', 'reviewer'];
+    const hasRolePermission = allowedRoles.some(role =>
+        userRoleName.toLowerCase().includes(role.toLowerCase())
+    );
+
+    return hasDesignationPermission || hasRolePermission;
+}
+
+// Download functions for question papers
+function downloadStaffQuestionPaper(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download question papers. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadQuestionPaper') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `question_paper_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Download started successfully!', 'success');
+}
+
+function downloadStaffAnswerKey(paperId) {
+    if (!checkStaffDownloadPermission()) {
+        showNotification('You do not have permission to download answer keys. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        return;
+    }
+
+    // Show loading notification
+    showNotification('Preparing answer key download...', 'info');
+
+    // Create download link
+    const downloadUrl = `<?= site_url('staff/downloadAnswerKey') ?>/${paperId}`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `answer_key_${paperId}.pdf`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showNotification('Answer key download started successfully!', 'success');
+}
+
+// Button protection utility
+function protectButton(buttonElement, loadingText = 'Processing...') {
+    if (buttonElement.disabled) return false; // Already processing
+
+    buttonElement.disabled = true;
+    buttonElement.dataset.originalText = buttonElement.innerHTML;
+    buttonElement.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>${loadingText}`;
+
+    return true; // Proceed with operation
+}
+
+function restoreButton(buttonElement) {
+    if (buttonElement && buttonElement.dataset.originalText) {
+        buttonElement.disabled = false;
+        buttonElement.innerHTML = buttonElement.dataset.originalText;
+        delete buttonElement.dataset.originalText;
+    }
+}
+
 // Navigation functionality - Define this first to ensure it's always available
 function showSection(sectionName, event = null) {
     // Hide all sections
@@ -1222,6 +1345,8 @@ function showSection(sectionName, event = null) {
     if (sectionName === 'dashboard') {
         setTimeout(() => {
             loadRecentActivities();
+            loadDashboardApprovedQuestions();
+            loadDashboardQuestionPapers();
         }, 100);
     } else if (sectionName === 'questions') {
         loadQuestions();
@@ -3098,50 +3223,329 @@ function markAllAsRead() {
     updateNotificationDisplay();
 }
 
-// Question Papers Management Functions
+// Question Papers Management Functions - Following exact pattern as loadQuestions()
 function loadQuestionPapers() {
-    const loadingDiv = document.getElementById('question-papers-loading');
-    const contentDiv = document.getElementById('question-papers-content');
+    console.log('🔄 loadQuestionPapers called');
+
     const gridDiv = document.getElementById('question-papers-grid');
-    const noDataDiv = document.getElementById('no-papers-message');
+    if (!gridDiv) {
+        console.error('❌ question-papers-grid element not found');
+        return;
+    }
 
-    loadingDiv.classList.remove('hidden');
-    contentDiv.classList.add('hidden');
+    // Show loading - exactly like questions
+    gridDiv.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin mr-2"></i>Loading question papers...</div>';
 
-    fetch('/staff/getQuestionPapers', {
-        method: 'GET',
+    console.log('📡 Fetching question papers from API...');
+    fetch('<?= site_url('staff/getQuestionPapers') ?>', {
         headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('📡 Response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('📊 Question Papers API Response:', data);
+
+        if (data.success) {
+            if (data.data && data.data.length > 0) {
+                console.log(`✅ Found ${data.data.length} question papers`);
+                displayQuestionPapers(data.data);
+            } else {
+                console.log('⚠️ No question papers found');
+                gridDiv.innerHTML = '<div class="text-center py-8 text-gray-500">No question papers found</div>';
+            }
+        } else {
+            gridDiv.innerHTML = '<div class="text-center py-8 text-red-500">Error loading question papers</div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        gridDiv.innerHTML = '<div class="text-center py-8 text-red-500">Error loading question papers</div>';
+    });
+}
+
+// Helper functions for question paper display
+function getStatusBadgeClass(status) {
+    const classes = {
+        'draft': 'bg-gray-100 text-gray-800',
+        'pending_review': 'bg-yellow-100 text-yellow-800',
+        'approved': 'bg-green-100 text-green-800',
+        'rejected': 'bg-red-100 text-red-800',
+        'published': 'bg-blue-100 text-blue-800'
+    };
+    return classes[status] || 'bg-gray-100 text-gray-800';
+}
+
+function getStatusIcon(status) {
+    const icons = {
+        'draft': 'fas fa-edit',
+        'pending_review': 'fas fa-clock',
+        'approved': 'fas fa-check-circle',
+        'rejected': 'fas fa-times-circle',
+        'published': 'fas fa-globe'
+    };
+    return icons[status] || 'fas fa-file';
+}
+
+// Load approved questions for dashboard display
+function loadDashboardApprovedQuestions() {
+    const container = document.getElementById('dashboard-approved-questions');
+    if (!container) return;
+
+    fetch('<?= site_url('staff/getQuestions') ?>', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
         }
     })
     .then(response => response.json())
     .then(data => {
-        loadingDiv.classList.add('hidden');
-        contentDiv.classList.remove('hidden');
+        if (data.success && data.questions) {
+            // Filter only approved questions and limit to 6 for dashboard
+            const approvedQuestions = data.questions
+                .filter(q => q.status === 'approved')
+                .slice(0, 6);
 
-        if (data.success && data.data && data.data.length > 0) {
-            displayQuestionPapers(data.data);
-            noDataDiv.classList.add('hidden');
-            gridDiv.classList.remove('hidden');
+            displayDashboardApprovedQuestions(approvedQuestions);
         } else {
-            gridDiv.classList.add('hidden');
-            noDataDiv.classList.remove('hidden');
+            container.innerHTML = `
+                <div class="text-center py-8 col-span-full">
+                    <i class="fas fa-exclamation-triangle text-gray-300 text-2xl mb-2"></i>
+                    <p class="text-gray-500">No approved questions found</p>
+                </div>
+            `;
         }
     })
     .catch(error => {
-        console.error('Error loading question papers:', error);
-        loadingDiv.classList.add('hidden');
-        contentDiv.classList.remove('hidden');
-        gridDiv.classList.add('hidden');
-        noDataDiv.classList.remove('hidden');
+        console.error('Error loading approved questions:', error);
+        container.innerHTML = `
+            <div class="text-center py-8 col-span-full">
+                <i class="fas fa-exclamation-triangle text-red-300 text-2xl mb-2"></i>
+                <p class="text-red-500">Error loading approved questions</p>
+            </div>
+        `;
     });
 }
 
-function displayQuestionPapers(papers) {
-    const gridDiv = document.getElementById('question-papers-grid');
+function displayDashboardApprovedQuestions(questions) {
+    const container = document.getElementById('dashboard-approved-questions');
+    if (!container) return;
+
+    if (questions.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 col-span-full">
+                <i class="fas fa-check-circle text-green-300 text-4xl mb-4"></i>
+                <h4 class="text-lg font-medium text-gray-600 mb-2">No Approved Questions Yet</h4>
+                <p class="text-gray-500 mb-4">Create questions and get them approved to see them here</p>
+                <button onclick="showSection('create-question')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                    <i class="fas fa-plus mr-2"></i>Create Question
+                </button>
+            </div>
+        `;
+        return;
+    }
 
     let html = '';
+    questions.forEach(question => {
+        const questionText = question.question_text.length > 80
+            ? question.question_text.substring(0, 80) + '...'
+            : question.question_text;
+
+        html += `
+            <div class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-200">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-2">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>Approved
+                            </span>
+                            <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
+                                ${question.subject}
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-800 mb-2">${questionText}</p>
+                        <div class="flex items-center text-xs text-gray-500 space-x-3">
+                            <span><i class="fas fa-layer-group mr-1"></i>Std ${question.standard}</span>
+                            <span><i class="fas fa-star mr-1"></i>${question.marks} marks</span>
+                            <span><i class="fas fa-tag mr-1"></i>${question.question_type}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Details -->
+                <div class="mt-3 pt-3 border-t border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i class="fas fa-user-circle text-gray-400 mr-2"></i>
+                            <div>
+                                <p class="text-xs font-medium text-gray-700">${question.created_by_name || 'Unknown'}</p>
+                                <p class="text-xs text-gray-500">${question.created_by_designation || 'Staff'}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-400">${formatDate(question.created_at)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+// Load question papers for dashboard display
+function loadDashboardQuestionPapers() {
+    const container = document.getElementById('dashboard-question-papers');
+    if (!container) return;
+
+    fetch('<?= site_url('staff/getQuestionPapers') ?>', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('📊 Dashboard Question Papers Response:', data);
+
+        if (data.success && data.data) {
+            // Limit to 6 most recent papers for dashboard
+            const recentPapers = data.data.slice(0, 6);
+            displayDashboardQuestionPapers(recentPapers);
+        } else {
+            container.innerHTML = `
+                <div class="text-center py-8 col-span-full">
+                    <i class="fas fa-file-alt text-gray-300 text-2xl mb-2"></i>
+                    <p class="text-gray-500">No question papers found</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading dashboard question papers:', error);
+        container.innerHTML = `
+            <div class="text-center py-8 col-span-full">
+                <i class="fas fa-exclamation-triangle text-red-300 text-2xl mb-2"></i>
+                <p class="text-red-500">Error loading question papers</p>
+            </div>
+        `;
+    });
+}
+
+function displayDashboardQuestionPapers(papers) {
+    const container = document.getElementById('dashboard-question-papers');
+    if (!container) return;
+
+    if (papers.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 col-span-full">
+                <i class="fas fa-file-alt text-gray-300 text-4xl mb-4"></i>
+                <h4 class="text-lg font-medium text-gray-600 mb-2">No Question Papers Yet</h4>
+                <p class="text-gray-500 mb-4">Create your first question paper to get started</p>
+                <button onclick="showCreateQuestionPaperModal(this)" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                    <i class="fas fa-plus mr-2"></i>Create Question Paper
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '';
+    papers.forEach(paper => {
+        html += `
+            <div class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-200">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <h4 class="text-sm font-semibold text-gray-800 mb-1">${paper.title}</h4>
+                        <p class="text-xs text-gray-600">${paper.subject} - Std ${paper.standard}</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-medium rounded-full ${getStatusBadgeClass(paper.status)}">
+                        <i class="${getStatusIcon(paper.status)} mr-1"></i>${getStatusText(paper.status)}
+                    </span>
+                </div>
+
+                <div class="space-y-1 mb-3 text-xs text-gray-600">
+                    <div class="flex justify-between">
+                        <span>Duration:</span>
+                        <span>${paper.duration}h</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Marks:</span>
+                        <span>${paper.total_marks}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Questions:</span>
+                        <span>${paper.question_count || 0}</span>
+                    </div>
+                </div>
+
+                ${paper.status === 'rejected' && paper.admin_feedback ? `
+                    <div class="mb-3 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                        <p class="text-red-700 font-medium">Admin Feedback:</p>
+                        <p class="text-red-600">${paper.admin_feedback.substring(0, 100)}${paper.admin_feedback.length > 100 ? '...' : ''}</p>
+                    </div>
+                ` : ''}
+
+                <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                    <span class="text-xs text-gray-500">${formatDate(paper.created_at)}</span>
+                    <div class="flex space-x-1">
+                        <button onclick="viewQuestionPaper(${paper.id})"
+                                class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        ${paper.can_edit ? `
+                            <button onclick="editQuestionPaper(${paper.id})"
+                                    class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+// Helper function to get status text
+function getStatusText(status) {
+    const statusTexts = {
+        'draft': 'Draft',
+        'pending_review': 'Pending Review',
+        'approved': 'Approved',
+        'rejected': 'Rejected',
+        'published': 'Published'
+    };
+    return statusTexts[status] || 'Unknown';
+}
+
+function displayQuestionPapers(papers) {
+    console.log('🎯 displayQuestionPapers called with:', papers);
+
+    const gridDiv = document.getElementById('question-papers-grid');
+    if (!gridDiv) {
+        console.error('❌ question-papers-grid element not found');
+        return;
+    }
+
+    console.log(`📊 Displaying ${papers.length} question papers`);
+
+    if (papers.length === 0) {
+        gridDiv.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-file-alt text-gray-300 text-6xl mb-4"></i>
+                <h4 class="text-lg font-medium text-gray-600 mb-2">No Question Papers Yet</h4>
+                <p class="text-gray-500 mb-6">Create your first question paper to get started</p>
+                <button onclick="showCreateQuestionPaperModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-200">
+                    <i class="fas fa-plus mr-2"></i>Create Question Paper
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">';
     papers.forEach(paper => {
         // Determine status color and text
         let statusColor, statusText;
@@ -3171,9 +3575,23 @@ function displayQuestionPapers(papers) {
                 statusText = 'Unknown';
         }
 
-        // Show creator info for approved papers from other staff
+        // Enhanced creator info with designation
         const creatorInfo = !paper.is_own_paper ?
-            `<p class="text-xs text-gray-500 mt-1">Created by: ${paper.created_by_name}</p>` : '';
+            `<div class="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-user-circle text-blue-600 mr-2"></i>
+                    <div>
+                        <p class="text-xs font-medium text-blue-800">${paper.created_by_name}</p>
+                        <p class="text-xs text-blue-600">${paper.created_by_designation || 'Staff'}</p>
+                    </div>
+                </div>
+            </div>` :
+            `<div class="mt-2 p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-user text-gray-600 mr-2"></i>
+                    <p class="text-xs text-gray-700">Your Question Paper</p>
+                </div>
+            </div>`;
 
         html += `
             <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition duration-200">
@@ -3183,8 +3601,8 @@ function displayQuestionPapers(papers) {
                         <p class="text-sm text-gray-600">${paper.subject} - Standard ${paper.standard}</p>
                         ${creatorInfo}
                     </div>
-                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-${statusColor}-100 text-${statusColor}-800">
-                        ${statusText}
+                    <span class="px-3 py-1 text-xs font-medium rounded-full ${getStatusBadgeClass(paper.status)}">
+                        <i class="${getStatusIcon(paper.status)} mr-1"></i>${statusText}
                     </span>
                 </div>
 
@@ -3206,6 +3624,32 @@ function displayQuestionPapers(papers) {
                         <span class="font-medium">${formatDate(paper.created_at)}</span>
                     </div>
                 </div>
+
+                ${paper.status === 'rejected' && paper.admin_feedback ? `
+                    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-exclamation-circle text-red-500 mr-2 mt-1"></i>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-red-800">Admin Feedback:</p>
+                                <p class="text-sm text-red-700 mt-1">${paper.admin_feedback}</p>
+                                ${paper.reviewed_by_name ? `<p class="text-xs text-red-600 mt-2">Reviewed by: ${paper.reviewed_by_name}</p>` : ''}
+                                ${paper.reviewed_at ? `<p class="text-xs text-red-600">Reviewed on: ${formatDate(paper.reviewed_at)}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${paper.status === 'approved' && paper.reviewed_by_name ? `
+                    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-green-800">Approved by: ${paper.reviewed_by_name}</p>
+                                ${paper.reviewed_at ? `<p class="text-xs text-green-600">Approved on: ${formatDate(paper.reviewed_at)}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
 
                 <div class="flex gap-2 flex-wrap">
                     <button onclick="viewQuestionPaper(${paper.id})"
@@ -3253,19 +3697,43 @@ function displayQuestionPapers(papers) {
         `;
     });
 
+    html += '</div>'; // Close the grid container
     gridDiv.innerHTML = html;
 }
 
-function showCreateQuestionPaperModal() {
-    console.log('showCreateQuestionPaperModal called');
+function showCreateQuestionPaperModal(buttonElement = null) {
+    // Protect button from multiple clicks
+    if (buttonElement && !protectButton(buttonElement, 'Opening...')) {
+        return; // Already processing
+    }
+
     const modal = document.getElementById('templateSelectionModal');
-    console.log('Modal element:', modal);
     if (modal) {
         modal.classList.remove('hidden');
-        console.log('Modal should now be visible');
+
+        // Reset any previous selections
+        resetTemplateSelection();
+
+        // Restore button after modal opens
+        if (buttonElement) {
+            setTimeout(() => restoreButton(buttonElement), 500);
+        }
     } else {
         console.error('Template selection modal not found!');
+        if (buttonElement) restoreButton(buttonElement);
+        showNotification('Error opening template selection', 'error');
     }
+}
+
+function resetTemplateSelection() {
+    // Clear any previous template selections
+    window.selectedTemplate = null;
+
+    // Reset template buttons to default state
+    const templateButtons = document.querySelectorAll('[onclick*="selectTemplate"]');
+    templateButtons.forEach(button => {
+        button.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50');
+    });
 }
 
 function hideTemplateSelectionModal() {
@@ -4699,18 +5167,30 @@ function closeQuestionPaperForm() {
 
 // Question loading and selection functions
 function loadQuestionsForSection(sectionIndex, subject, questionType) {
-    console.log(`Loading questions for section ${sectionIndex}, subject: ${subject}, type: ${questionType}`);
+    console.log(`🔄 Loading questions for section ${sectionIndex}:`);
+    console.log(`   Subject: ${subject}`);
+    console.log(`   Question Type: ${questionType}`);
 
     const container = document.getElementById(`questions-section-${sectionIndex}`);
     if (!container) {
-        console.error(`Container questions-section-${sectionIndex} not found`);
+        console.error(`❌ Container questions-section-${sectionIndex} not found`);
         return;
     }
 
-    container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Loading questions...</div>';
+    // Show loading state
+    container.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-blue-600 text-2xl mb-3"></i>
+            <p class="text-gray-600">Loading ${questionType.replace('_', ' ')} questions...</p>
+            <p class="text-sm text-gray-500">Subject: ${subject}</p>
+        </div>
+    `;
 
     // Use the existing getQuestionsBySubject endpoint
-    fetch(`<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}`, {
+    const apiUrl = `<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}`;
+    console.log(`📡 API URL: ${apiUrl}`);
+
+    fetch(apiUrl, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -4718,17 +5198,20 @@ function loadQuestionsForSection(sectionIndex, subject, questionType) {
         }
     })
     .then(response => {
-        console.log('Response status:', response.status);
+        console.log(`📡 Response status: ${response.status}`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
         return response.json();
     })
     .then(data => {
-        console.log('API Response:', data);
+        console.log('📊 API Response:', data);
 
         if (data.success) {
             // Use approved_questions if available, otherwise filter from questions
             let approvedQuestions = data.approved_questions || data.questions.filter(q => q.status === 'approved');
-            console.log(`Total questions: ${data.questions ? data.questions.length : 0}`);
-            console.log(`Approved questions: ${approvedQuestions.length}`);
+            console.log(`📈 Total questions: ${data.questions ? data.questions.length : 0}`);
+            console.log(`✅ Approved questions: ${approvedQuestions.length}`);
 
             // Get section details for mark filtering
             const template = window.selectedTemplate?.template;
@@ -5537,7 +6020,7 @@ function viewQuestionPaper(paperId) {
     // Show loading notification
     showNotification('Loading question paper...', 'info');
 
-    fetch(`/staff/viewQuestionPaper/${paperId}`, {
+    fetch(`<?= site_url('staff/viewQuestionPaper') ?>/${paperId}`, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -6120,7 +6603,7 @@ function saveEditedQuestionPaper() {
         showNotification('Saving changes and submitting for admin review...', 'info');
 
         // Dynamic API call with comprehensive error handling
-        fetch(`/staff/updateQuestionPaper/${currentEditPaperId}`, {
+        fetch(`<?= site_url('staff/updateQuestionPaper') ?>/${currentEditPaperId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -7423,7 +7906,7 @@ function showAutoSaveIndicator() {
 // Delete question paper
 function deleteQuestionPaper(paperId, paperTitle) {
     if (confirm(`Are you sure you want to delete the question paper "${paperTitle}"? This action cannot be undone.`)) {
-        fetch(`/staff/deleteQuestionPaper/${paperId}`, {
+        fetch(`<?= site_url('staff/deleteQuestionPaper') ?>/${paperId}`, {
             method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -7459,7 +7942,7 @@ function editQuestionPaper(paperId) {
     showNotification('Loading question paper for editing...', 'info');
 
     // Fetch question paper data
-    fetch(`/staff/getQuestionPaper/${paperId}`, {
+    fetch(`<?= site_url('staff/getQuestionPaper') ?>/${paperId}`, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -8081,11 +8564,16 @@ function autoLoadQuestionsIfReady() {
 function validatePaper() {
     if (!selectedCreationMode) {
         showNotification('Please select a creation mode first', 'error');
-        return;
+        return {
+            isValid: false,
+            issues: ['Creation mode not selected'],
+            completionPercentage: 0
+        };
     }
 
     const formData = collectFormData();
     const issues = [];
+    const warnings = [];
     let completionPercentage = 0;
     let selectedQuestions = 0;
     let currentMarks = 0;
@@ -8833,11 +9321,25 @@ function saveDraft() {
     });
 }
 
-function submitForReview() {
+function submitForReview(buttonElement = null) {
+    // Protect button from multiple clicks
+    if (buttonElement && !protectButton(buttonElement, 'Submitting...')) {
+        return; // Already processing
+    }
+
     const state = window.currentPaperState;
 
     if (!state || !state.isComplete) {
         showNotification('Please complete the paper before submitting', 'error');
+        if (buttonElement) restoreButton(buttonElement);
+        return;
+    }
+
+    // Validate paper one more time
+    const validation = validatePaper();
+    if (!validation.isValid) {
+        showNotification('Please fix all validation issues before submitting', 'error');
+        if (buttonElement) restoreButton(buttonElement);
         return;
     }
 
@@ -8846,6 +9348,7 @@ function submitForReview() {
 
     if (!formData) {
         showNotification('Please fill in all paper details', 'error');
+        if (buttonElement) restoreButton(buttonElement);
         return;
     }
 
@@ -9530,25 +10033,7 @@ function displayStaffApprovedQuestionPapers(papers) {
     listContainer.innerHTML = html;
 }
 
-function checkStaffDownloadPermission() {
-    // Get current user role/designation from session
-    const userRole = '<?= session()->get('designation') ?? 'staff' ?>';
-    const userRoleName = '<?= session()->get('role_name') ?? 'Staff' ?>';
-
-    // Check by designation
-    const allowedDesignations = ['admin', 'hod', 'principal', 'head of department', 'vice principal', 'teacher', 'senior teacher'];
-    const hasDesignationPermission = allowedDesignations.some(role =>
-        userRole.toLowerCase().includes(role.toLowerCase())
-    );
-
-    // Check by role name (roles with priority <= 6)
-    const allowedRoles = ['admin', 'principal', 'vice principal', 'head of department', 'senior teacher', 'teacher', 'assistant teacher', 'reviewer'];
-    const hasRolePermission = allowedRoles.some(role =>
-        userRoleName.toLowerCase().includes(role.toLowerCase())
-    );
-
-    return hasDesignationPermission || hasRolePermission;
-}
+// Function moved to top of script section
 
 function loadStaffApprovedQuestionPapersCount() {
     fetch('<?= site_url('staff/getApprovedQuestionPapersCount') ?>', {

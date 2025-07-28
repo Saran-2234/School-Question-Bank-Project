@@ -821,54 +821,46 @@
                                     <h3 class="text-lg font-semibold text-gray-800">Question Papers</h3>
                                     <p class="text-sm text-gray-600">Create and manage question papers using your approved questions</p>
                                 </div>
-                                <button onclick="showCreateQuestionPaperModal(this)" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                                    <i class="fas fa-plus mr-2"></i>Create Question Paper
-                                </button>
+                                <div class="flex gap-2">
+                                    <button onclick="loadQuestionPapers()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                                        <i class="fas fa-refresh mr-2"></i>Refresh Papers
+                                    </button>
+                                    <button onclick="showCreateQuestionPaperModal(this)" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <i class="fas fa-plus mr-2"></i>Create Question Paper
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Question Papers List -->
+                        <!-- Question Papers List - Simplified Structure -->
                         <div class="p-6">
-                            <div id="question-papers-loading" class="text-center py-8">
-                                <i class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"></i>
-                                <p class="text-gray-500">Loading question papers...</p>
+                            <!-- Filter and Search -->
+                            <div class="mb-6 flex flex-col sm:flex-row gap-4">
+                                <div class="flex-1">
+                                    <input type="text" id="paper-search" placeholder="Search question papers..."
+                                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                </div>
+                                <div class="flex gap-2">
+                                    <select id="paper-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                        <option value="">All Status</option>
+                                        <option value="draft">Draft</option>
+                                        <option value="pending_review">Pending Review</option>
+                                        <option value="approved">Approved</option>
+                                        <option value="rejected">Rejected</option>
+                                        <option value="published">Published</option>
+                                    </select>
+                                    <select id="paper-subject-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                        <option value="">All Subjects</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <div id="question-papers-content" class="hidden">
-                                <!-- Filter and Search -->
-                                <div class="mb-6 flex flex-col sm:flex-row gap-4">
-                                    <div class="flex-1">
-                                        <input type="text" id="paper-search" placeholder="Search question papers..."
-                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
-                                    </div>
-                                    <div class="flex gap-2">
-                                        <select id="paper-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
-                                            <option value="">All Status</option>
-                                            <option value="draft">Draft</option>
-                                            <option value="pending_review">Pending Review</option>
-                                            <option value="approved">Approved</option>
-                                            <option value="rejected">Rejected</option>
-                                            <option value="published">Published</option>
-                                        </select>
-                                        <select id="paper-subject-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
-                                            <option value="">All Subjects</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Papers Grid -->
-                                <div id="question-papers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    <!-- Papers will be loaded here -->
-                                </div>
-
-                                <!-- Empty State -->
-                                <div id="no-papers-message" class="text-center py-12 hidden">
-                                    <i class="fas fa-file-alt text-gray-300 text-6xl mb-4"></i>
-                                    <h4 class="text-lg font-medium text-gray-600 mb-2">No Question Papers Yet</h4>
-                                    <p class="text-gray-500 mb-6">Create your first question paper to get started</p>
-                                    <button onclick="showCreateQuestionPaperModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-200">
-                                        <i class="fas fa-plus mr-2"></i>Create Question Paper
-                                    </button>
+                            <!-- Papers Grid - Direct Display -->
+                            <div id="question-papers-grid">
+                                <!-- Papers will be loaded here directly -->
+                                <div class="text-center py-8">
+                                    <i class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"></i>
+                                    <p class="text-gray-500">Loading question papers...</p>
                                 </div>
                             </div>
                         </div>
@@ -1829,6 +1821,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Show dashboard section by default
     showSection('dashboard');
+
+    // Force load question papers to ensure they're visible
+    setTimeout(() => {
+        console.log('🔄 Force loading question papers on page load...');
+        if (document.getElementById('question-papers-grid')) {
+            loadQuestionPapers();
+        }
+    }, 2000);
 
     // Add event listeners
     const standardSelect = document.getElementById('standard');

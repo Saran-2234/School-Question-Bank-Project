@@ -1148,9 +1148,7 @@
     </div>
 
 <script>
-// Dynamic subject loading from server
-
-// Navigation functionality
+// Navigation functionality - Define this first to ensure it's always available
 function showSection(sectionName, event = null) {
     // Hide all sections
     const sections = document.querySelectorAll('.section');
@@ -3954,7 +3952,13 @@ function getTemplateData(templateType, subject) {
     };
 }
 
-// Removed duplicate function - using the correct one below
+// Function to show question paper form
+function showQuestionPaperForm(template, subject, templateType) {
+    const displayTitle = template.name || 'Create Question Paper';
+
+    const formHTML = `
+        <div id="question-paper-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-y-auto">
                 <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                     <div>
                         <h3 class="text-lg font-semibold text-gray-800">${displayTitle}</h3>

@@ -1711,7 +1711,7 @@ function submitQuestion() {
     .then(data => {
         if (data.success) {
             const message = isEdit ? 'Question updated successfully!' : 'Question submitted successfully for review!';
-            alert(message);
+            showNotification(message, 'success');
 
             // Reset form and clear edit mode
             form.reset();
@@ -1743,15 +1743,15 @@ function submitQuestion() {
                 for (let field in data.errors) {
                     errorMsg += `- ${data.errors[field]}\n`;
                 }
-                alert(errorMsg);
+                showNotification(errorMsg, 'error');
             } else {
-                alert('Error: ' + data.message);
+                showNotification('Error: ' + data.message, 'error');
             }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred while submitting the question.');
+        showNotification('An error occurred while submitting the question.', 'error');
     });
 }
 
@@ -1799,19 +1799,19 @@ function saveAsDraft() {
     .then(data => {
         if (data.success) {
             const message = isEdit ? 'Question changes saved!' : 'Question saved as draft!';
-            alert(message);
+            showNotification(message, 'success');
 
             // If this was a new draft, we might get an ID back
             if (!isEdit && data.question_id) {
                 form.setAttribute('data-edit-id', data.question_id);
             }
         } else {
-            alert('Error: ' + data.message);
+            showNotification('Error: ' + data.message, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred while saving the draft.');
+        showNotification('An error occurred while saving the draft.', 'error');
     });
 }
 
@@ -2178,12 +2178,12 @@ function editQuestion(id) {
                 populateEditForm(question);
             }, 200);
         } else {
-            alert('Error loading question: ' + data.message);
+            showNotification('Error loading question: ' + data.message, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading question for editing');
+        showNotification('Error loading question for editing', 'error');
     });
 }
 
@@ -2270,20 +2270,23 @@ function viewQuestion(id) {
         if (data.success) {
             showQuestionViewModal(data.question);
         } else {
-            alert('Error loading question: ' + data.message);
+            showNotification('Error loading question: ' + data.message, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading question details');
+        showNotification('Error loading question details', 'error');
     });
 }
 
 // Delete question function
 function deleteQuestion(id) {
-    if (confirm('Are you sure you want to delete this question? This action cannot be undone.')) {
-        fetch(`<?= site_url('staff/deleteQuestion') ?>/${id}`, {
-            method: 'DELETE',
+    showConfirmModal(
+        'Delete Question',
+        'Are you sure you want to delete this question? This action cannot be undone.',
+        () => {
+            fetch(`<?= site_url('staff/deleteQuestion') ?>/${id}`, {
+                method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
             }
@@ -2291,17 +2294,18 @@ function deleteQuestion(id) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Question deleted successfully!');
+                showNotification('Question deleted successfully!', 'success');
                 loadQuestions(); // Refresh the questions list
             } else {
-                alert('Error deleting question: ' + data.message);
+                showNotification('Error deleting question: ' + data.message, 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error deleting question');
+            showNotification('Error deleting question', 'error');
         });
-    }
+        }
+    );
 }
 
 // Initialize create question form
@@ -2463,12 +2467,12 @@ function showSubjectQuestions(subject) {
             // Update questions table
             updateSubjectQuestionsTable(data.questions);
         } else {
-            alert('Error loading questions: ' + data.message);
+            showNotification('Error loading questions: ' + data.message, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading questions');
+        showNotification('Error loading questions', 'error');
     });
 }
 
@@ -7905,9 +7909,12 @@ function showAutoSaveIndicator() {
 
 // Delete question paper
 function deleteQuestionPaper(paperId, paperTitle) {
-    if (confirm(`Are you sure you want to delete the question paper "${paperTitle}"? This action cannot be undone.`)) {
-        fetch(`<?= site_url('staff/deleteQuestionPaper') ?>/${paperId}`, {
-            method: 'DELETE',
+    showConfirmModal(
+        'Delete Question Paper',
+        `Are you sure you want to delete the question paper "${paperTitle}"? This action cannot be undone.`,
+        () => {
+            fetch(`<?= site_url('staff/deleteQuestionPaper') ?>/${paperId}`, {
+                method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
@@ -7926,7 +7933,8 @@ function deleteQuestionPaper(paperId, paperTitle) {
             console.error('Error deleting question paper:', error);
             showNotification('Error deleting question paper', 'error');
         });
-    }
+        }
+    );
 }
 
 // Global variables for edit mode
@@ -9352,13 +9360,13 @@ function submitForReview(buttonElement = null) {
         return;
     }
 
-    // Confirm submission
-    if (!confirm('Are you sure you want to submit this paper for review? You cannot modify it after submission.')) {
-        return;
-    }
-
-    // Show loading
-    showNotification('Submitting for review...', 'info');
+    // Confirm submission with proper UI
+    showConfirmModal(
+        'Submit for Review',
+        'Are you sure you want to submit this paper for review? You cannot modify it after submission.',
+        () => {
+            // Show loading
+            showNotification('Submitting for review...', 'info');
 
     // Send to server
     fetch('<?= site_url('staff/submitQuestionPaperForReview') ?>', {
@@ -9387,6 +9395,8 @@ function submitForReview(buttonElement = null) {
         console.error('Error submitting paper:', error);
         showNotification('Network error while submitting paper', 'error');
     });
+        }
+    );
 }
 
 // Chapter grouping functionality
@@ -9710,6 +9720,54 @@ function regenerateSection(sectionIndex) {
         console.error('Regenerate section error:', error);
         showNotification('Error regenerating section', 'error');
     });
+}
+
+// Confirmation Modal System
+function showConfirmModal(title, message, onConfirm, onCancel = null) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-800">${title}</h3>
+            </div>
+            <div class="px-6 py-4">
+                <p class="text-gray-600">${message}</p>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                <button id="cancelBtn" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition duration-200">
+                    Cancel
+                </button>
+                <button id="confirmBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Add event listeners
+    const confirmBtn = modal.querySelector('#confirmBtn');
+    const cancelBtn = modal.querySelector('#cancelBtn');
+
+    confirmBtn.onclick = () => {
+        document.body.removeChild(modal);
+        if (onConfirm) onConfirm();
+    };
+
+    cancelBtn.onclick = () => {
+        document.body.removeChild(modal);
+        if (onCancel) onCancel();
+    };
+
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onCancel) onCancel();
+        }
+    };
 }
 
 function showNotification(message, type = 'info') {

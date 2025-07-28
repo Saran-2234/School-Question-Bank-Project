@@ -112,14 +112,14 @@
     <!-- Enhanced Sidebar -->
     <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl sidebar-transition flex flex-col">
         <!-- Super Admin Header -->
-        <div class="gradient-bg h-24 flex items-center justify-center relative flex-shrink-0 py-4">
+        <div class="gradient-bg h-20 flex items-center justify-center relative flex-shrink-0">
             <div class="absolute inset-0 bg-black opacity-10"></div>
             <div class="relative text-center px-4 w-full">
-                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <i class="fas fa-crown text-white text-xl"></i>
+                <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-1">
+                    <i class="fas fa-crown text-white text-lg"></i>
                 </div>
-                <h1 class="text-white text-sm font-bold leading-tight">Super Admin</h1>
-                <p class="text-white text-xs opacity-90 leading-tight mt-1">System Control</p>
+                <h1 class="text-white text-sm font-bold leading-none">Super Admin</h1>
+                <p class="text-white text-xs opacity-90 leading-none">System Control</p>
             </div>
         </div>
         <!-- Navigation Menu -->
@@ -204,8 +204,8 @@
     <!-- Main Content -->
     <div class="ml-64 min-h-screen">
         <!-- Enhanced Header -->
-        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-30">
-            <div class="flex items-center justify-between px-6 py-4">
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-30 h-20">
+            <div class="flex items-center justify-between px-6 h-full">
                 <div class="flex items-center">
                     <button class="lg:hidden text-gray-600 hover:text-gray-900 p-2 rounded-lg hover:bg-gray-100" onclick="toggleSidebar()">
                         <i class="fas fa-bars text-xl"></i>
@@ -275,7 +275,7 @@
             <div id="dashboard-section" class="section active">
                 <!-- Enhanced Stats Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 animate-fade-in">
-                    <div class="stats-card card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('schools')">
+                    <div class="stats-card card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105 min-h-[160px] flex flex-col justify-between" onclick="showSection('schools')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -295,7 +295,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="stats-card-2 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('users')">
+                    <div class="stats-card-2 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105 min-h-[160px] flex flex-col justify-between" onclick="showSection('users')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -315,7 +315,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="stats-card-3 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('analytics')">
+                    <div class="stats-card-3 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105 min-h-[160px] flex flex-col justify-between" onclick="showSection('analytics')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">
@@ -335,7 +335,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="stats-card-4 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('subscriptions')">
+                    <div class="stats-card-4 card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105 min-h-[160px] flex flex-col justify-between" onclick="showSection('subscriptions')">
                         <div class="absolute top-0 right-0 w-20 h-20 bg-white bg-opacity-10 rounded-full -mr-10 -mt-10"></div>
                         <div class="relative">
                             <div class="flex items-center justify-between">

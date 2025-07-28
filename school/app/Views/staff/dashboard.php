@@ -130,14 +130,14 @@
     <!-- Enhanced Sidebar -->
     <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl sidebar-transition flex flex-col">
         <!-- Staff Header -->
-        <div class="gradient-bg h-24 flex items-center justify-center relative flex-shrink-0 py-4">
+        <div class="gradient-bg h-20 flex items-center justify-center relative flex-shrink-0 py-3">
             <div class="absolute inset-0 bg-black opacity-10"></div>
             <div class="relative text-center px-4 w-full">
-                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <i class="fas fa-user-tie text-white text-xl"></i>
+                <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-1">
+                    <i class="fas fa-user-tie text-white text-lg"></i>
                 </div>
-                <h1 class="text-white text-sm font-bold leading-tight"><?= esc($user['name']) ?></h1>
-                <p class="text-white text-xs opacity-90 leading-tight mt-1">Staff Portal</p>
+                <h1 class="text-white text-sm font-bold leading-none"><?= esc($user['name']) ?></h1>
+                <p class="text-white text-xs opacity-90 leading-none">Staff Portal</p>
             </div>
         </div>
         <!-- Navigation Menu -->
@@ -314,8 +314,29 @@
                     </div>
                 </div>
             <?php endif; ?>
+
             <!-- Dashboard Section -->
             <div id="dashboard-section" class="section active">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl shadow-lg p-8 mb-8 text-white relative overflow-hidden min-h-[120px]">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white bg-opacity-10 rounded-full -mr-16 -mt-16"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-white bg-opacity-5 rounded-full -ml-12 -mb-12"></div>
+                    <div class="relative h-full flex items-center">
+                        <div class="flex items-center justify-between gap-6 w-full">
+                            <div class="flex-1 min-w-0 pr-4">
+                                <h1 class="text-2xl font-bold text-white mb-3">Welcome back, Admin!</h1>
+                                <p class="text-purple-100 text-sm leading-relaxed">Here's what's happening at</p>
+                                <p class="text-white text-sm font-medium leading-relaxed"><?= esc($school['name'] ?? 'Government Model Higher secondary school') ?> today</p>
+                            </div>
+                            <div class="hidden md:block flex-shrink-0">
+                                <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-graduation-cap text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Enhanced Stats Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 animate-fade-in">
                     <div class="stats-card card-hover p-6 rounded-xl shadow-lg text-white relative overflow-hidden cursor-pointer transition-transform duration-200 hover:scale-105" onclick="showSection('questions')">

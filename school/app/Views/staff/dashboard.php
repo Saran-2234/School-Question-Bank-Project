@@ -588,11 +588,7 @@
                                     </div>
                                     <p class="text-xs text-gray-500 mt-1">Select from dropdown or enter custom chapter</p>
                                 </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Chapter Name</label>
-                                    <input type="text" id="chapter_name" name="chapter_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter chapter name">
-                                    <p class="text-xs text-gray-500 mt-1">Display name for the chapter</p>
-                                </div>
+                                <!-- Chapter Name field removed as requested -->
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Topic Name</label>
                                     <input type="text" id="topic_name" name="topic_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter topic name">
@@ -612,15 +608,7 @@
                                         <option value="essay">Essay Type (10+ marks)</option>
                                     </select>
                                 </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level *</label>
-                                    <select id="difficulty" name="difficulty" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
-                                        <option value="">Select Difficulty</option>
-                                        <option value="easy">Easy</option>
-                                        <option value="medium">Medium</option>
-                                        <option value="hard">Hard</option>
-                                    </select>
-                                </div>
+                                <!-- Difficulty Level field removed as requested -->
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Marks *</label>
                                     <input type="number" id="marks" name="marks" min="1" max="20" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter marks" required>
@@ -1199,49 +1187,165 @@ function checkStaffDownloadPermission() {
     return hasDesignationPermission || hasRolePermission;
 }
 
-// Download functions for question papers
+// Enhanced download functions for question papers
 function downloadStaffQuestionPaper(paperId) {
     if (!checkStaffDownloadPermission()) {
-        showNotification('You do not have permission to download question papers. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        showPermissionDeniedModal(
+            'Access Denied',
+            'You do not have permission to download question papers.',
+            [
+                'Administrator',
+                'Principal',
+                'Vice Principal',
+                'Head of Department (HOD)',
+                'Senior Teacher',
+                'Teacher'
+            ]
+        );
         return;
     }
 
     // Show loading notification
-    showNotification('Preparing download...', 'info');
+    showNotification('Checking permissions and preparing download...', 'info');
 
-    // Create download link
-    const downloadUrl = `<?= site_url('staff/downloadQuestionPaper') ?>/${paperId}`;
-    const a = document.createElement('a');
-    a.href = downloadUrl;
-    a.download = `question_paper_${paperId}.pdf`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // First, check permissions via AJAX
+    fetch(`<?= site_url('staff/checkDownloadPermissionAjax') ?>`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify({
+            type: 'question_paper',
+            paper_id: paperId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Permission granted, proceed with download
+            showNotification('Permission verified, starting download...', 'info');
 
-    showNotification('Download started successfully!', 'success');
+            // Use direct link method for reliable PDF download
+            const downloadUrl = `<?= site_url('staff/downloadQuestionPaper') ?>/${paperId}`;
+
+            // Method 1: Try window.open first (works well for PDFs)
+            const newWindow = window.open(downloadUrl, '_blank');
+
+            // Method 2: Fallback to direct download link if popup blocked
+            if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+                // Create and click download link
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = `question_paper_${paperId}.pdf`;
+                downloadLink.style.display = 'none';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            }
+
+            showNotification('PDF download initiated successfully!', 'success');
+        } else {
+            // Permission denied
+            showPermissionDeniedModal(
+                'Download Permission Required',
+                data.message || 'You do not have permission to download question papers.',
+                [
+                    'Administrator',
+                    'Principal',
+                    'Vice Principal',
+                    'Head of Department (HOD)',
+                    'Senior Teacher',
+                    'Teacher'
+                ]
+            );
+        }
+    })
+    .catch(error => {
+        console.error('Permission check error:', error);
+        showNotification('Error checking download permissions', 'error');
+    });
 }
 
 function downloadStaffAnswerKey(paperId) {
     if (!checkStaffDownloadPermission()) {
-        showNotification('You do not have permission to download answer keys. Only Admin, HOD, Principal, and Teachers can download.', 'error');
+        showPermissionDeniedModal(
+            'Access Denied',
+            'You do not have permission to download answer keys.',
+            [
+                'Administrator',
+                'Principal',
+                'Vice Principal',
+                'Head of Department (HOD)',
+                'Senior Teacher',
+                'Teacher'
+            ]
+        );
         return;
     }
 
     // Show loading notification
-    showNotification('Preparing answer key download...', 'info');
+    showNotification('Checking permissions and preparing answer key...', 'info');
 
-    // Create download link
-    const downloadUrl = `<?= site_url('staff/downloadAnswerKey') ?>/${paperId}`;
-    const a = document.createElement('a');
-    a.href = downloadUrl;
-    a.download = `answer_key_${paperId}.pdf`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // First, check permissions via AJAX
+    fetch(`<?= site_url('staff/checkDownloadPermissionAjax') ?>`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: JSON.stringify({
+            type: 'answer_key',
+            paper_id: paperId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Permission granted, proceed with download
+            showNotification('Permission verified, starting answer key download...', 'info');
 
-    showNotification('Answer key download started successfully!', 'success');
+            // Use direct link method for reliable PDF download
+            const downloadUrl = `<?= site_url('staff/downloadAnswerKey') ?>/${paperId}`;
+
+            // Method 1: Try window.open first (works well for PDFs)
+            const newWindow = window.open(downloadUrl, '_blank');
+
+            // Method 2: Fallback to direct download link if popup blocked
+            if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+                // Create and click download link
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = `answer_key_${paperId}.pdf`;
+                downloadLink.style.display = 'none';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            }
+
+            showNotification('Answer key PDF download initiated successfully!', 'success');
+        } else {
+            // Permission denied
+            showPermissionDeniedModal(
+                'Download Permission Required',
+                data.message || 'You do not have permission to download answer keys.',
+                [
+                    'Administrator',
+                    'Principal',
+                    'Vice Principal',
+                    'Head of Department (HOD)',
+                    'Senior Teacher',
+                    'Teacher'
+                ]
+            );
+        }
+    })
+    .catch(error => {
+        console.error('Permission check error:', error);
+        showNotification('Error checking download permissions', 'error');
+    });
 }
 
 // Button protection utility
@@ -1662,17 +1766,13 @@ function submitQuestion() {
 
     // Debug chapter and topic fields specifically
     console.log('Chapter:', formData.get('chapter'));
-    console.log('Chapter Name:', formData.get('chapter_name'));
     console.log('Topic Name:', formData.get('topic_name'));
 
     // Additional debugging for form fields
-    const chapterNameInput = document.getElementById('chapter_name');
     const topicNameInput = document.getElementById('topic_name');
 
     console.log('Chapter select element:', chapterSelect);
     console.log('Chapter select value:', chapterSelect ? chapterSelect.value : 'null');
-    console.log('Chapter name input:', chapterNameInput);
-    console.log('Chapter name value:', chapterNameInput ? chapterNameInput.value : 'null');
     console.log('Topic name input:', topicNameInput);
     console.log('Topic name value:', topicNameInput ? topicNameInput.value : 'null');
 
@@ -2079,14 +2179,10 @@ function displayQuestions(questions) {
             }
         }
 
-        // Format chapter display
+        // Format chapter display (simplified - no chapter_name)
         let chapterDisplay = '-';
-        if (question.chapter || question.chapter_name) {
-            if (question.chapter && question.chapter !== 'general') {
-                chapterDisplay = question.chapter;
-            } else if (question.chapter_name) {
-                chapterDisplay = question.chapter_name;
-            }
+        if (question.chapter && question.chapter !== 'general') {
+            chapterDisplay = question.chapter;
         }
 
         // Format topic display
@@ -2099,7 +2195,7 @@ function displayQuestions(questions) {
                     <span class="font-medium">${question.subject}</span>
                 </td>
                 <td class="px-6 py-4">
-                    <span class="text-sm ${chapterDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.chapter_name || question.chapter || 'No chapter specified'}">${chapterDisplay}</span>
+                    <span class="text-sm ${chapterDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.chapter || 'No chapter specified'}">${chapterDisplay}</span>
                 </td>
                 <td class="px-6 py-4">
                     <span class="text-sm ${topicDisplay === '-' ? 'text-gray-400' : 'text-gray-700'}" title="${question.topic_name || 'No topic specified'}">${topicDisplay}</span>
@@ -2212,9 +2308,6 @@ function populateEditForm(question) {
         setTimeout(() => {
             if (question.chapter) {
                 document.getElementById('chapter').value = question.chapter;
-            }
-            if (question.chapter_name) {
-                document.getElementById('chapter_name').value = question.chapter_name;
             }
             if (question.topic_name) {
                 document.getElementById('topic_name').value = question.topic_name;
@@ -9722,6 +9815,77 @@ function regenerateSection(sectionIndex) {
     });
 }
 
+// Permission Denied Modal System
+function showPermissionDeniedModal(title, message, allowedRoles = []) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+
+    const rolesList = allowedRoles.length > 0
+        ? `<div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+             <h4 class="text-sm font-semibold text-blue-800 mb-2">Authorized Roles:</h4>
+             <ul class="text-sm text-blue-700 space-y-1">
+               ${allowedRoles.map(role => `<li class="flex items-center"><i class="fas fa-check-circle text-blue-600 mr-2"></i>${role}</li>`).join('')}
+             </ul>
+           </div>`
+        : '';
+
+    modal.innerHTML = `
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200 bg-red-50">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-shield-alt text-red-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-red-800">${title}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4">
+                <p class="text-gray-700 mb-3">${message}</p>
+                ${rolesList}
+                <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-yellow-600 mt-0.5 mr-2"></i>
+                        <p class="text-sm text-yellow-800">
+                            <strong>Need access?</strong> Contact your administrator to update your role permissions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                <button id="closePermissionModal" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                    <i class="fas fa-times mr-2"></i>Close
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Add event listeners
+    const closeBtn = modal.querySelector('#closePermissionModal');
+    closeBtn.onclick = () => {
+        document.body.removeChild(modal);
+    };
+
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+        }
+    };
+
+    // Close on Escape key
+    const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+            document.body.removeChild(modal);
+            document.removeEventListener('keydown', handleEscape);
+        }
+    };
+    document.addEventListener('keydown', handleEscape);
+}
+
 // Confirmation Modal System
 function showConfirmModal(title, message, onConfirm, onCancel = null) {
     const modal = document.createElement('div');
@@ -9891,50 +10055,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-// Staff Question Paper Download Functions
-function downloadStaffQuestionPaper(paperId) {
-    if (!checkStaffDownloadPermission()) {
-        showNotification('You do not have permission to download question papers. Only Admin, HOD, Principal, and Teachers can download.', 'error');
-        return;
-    }
-
-    // Show loading notification
-    showNotification('Preparing download...', 'info');
-
-    // Create download link
-    const downloadUrl = `<?= site_url('staff/downloadQuestionPaper') ?>/${paperId}`;
-    const a = document.createElement('a');
-    a.href = downloadUrl;
-    a.download = `question_paper_${paperId}.pdf`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    showNotification('Download started successfully!', 'success');
-}
-
-function downloadStaffAnswerKey(paperId) {
-    if (!checkStaffDownloadPermission()) {
-        showNotification('You do not have permission to download answer keys. Only Admin, HOD, Principal, and Teachers can download.', 'error');
-        return;
-    }
-
-    // Show loading notification
-    showNotification('Preparing answer key download...', 'info');
-
-    // Create download link
-    const downloadUrl = `<?= site_url('staff/downloadAnswerKey') ?>/${paperId}`;
-    const a = document.createElement('a');
-    a.href = downloadUrl;
-    a.download = `answer_key_${paperId}.pdf`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    showNotification('Answer key download started successfully!', 'success');
-}
+// Duplicate functions removed - using enhanced versions above
 
 // Staff Approved Question Papers Functions
 function loadStaffApprovedQuestionPapers(page = 1) {

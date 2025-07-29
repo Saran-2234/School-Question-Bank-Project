@@ -237,6 +237,7 @@ $routes->get('staff/viewQuestionPaper/(:num)', 'Staff::viewQuestionPaper/$1');
 $routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1');
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
 $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/$1');
+$routes->post('staff/checkDownloadPermissionAjax', 'Staff::checkDownloadPermissionAjax');
 $routes->get('staff/downloadQuestionPaper/(:num)', 'Staff::downloadQuestionPaper/$1');
 $routes->get('staff/downloadAnswerKey/(:num)', 'Staff::downloadAnswerKey/$1');
 $routes->get('staff/getQuestionsBySubject/(:segment)', 'Staff::getQuestionsBySubject/$1');

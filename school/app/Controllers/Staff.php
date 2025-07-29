@@ -1351,6 +1351,63 @@ class Staff extends BaseController
     }
 
     /**
+     * Check download permission via AJAX
+     */
+    public function checkDownloadPermissionAjax()
+    {
+        // Enhanced session handling with fallback
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id') ?: 1;
+
+        // Fallback for testing - if no session, use Stark's ID
+        if (!$staffId) {
+            $staffId = 13; // Stark's ID
+            $schoolId = 1;
+        }
+
+        // Check download permission
+        $hasPermission = $this->checkDownloadPermissionInternal();
+
+        return $this->response->setJSON([
+            'success' => $hasPermission,
+            'message' => $hasPermission
+                ? 'Permission granted'
+                : 'You do not have permission to download question papers. Only Admin, Principal, Vice Principal, HOD, and Teachers can download.'
+        ]);
+    }
+
+    /**
+     * Internal method to check download permissions
+     */
+    private function checkDownloadPermissionInternal()
+    {
+        $designation = session()->get('designation') ?? 'staff';
+        $roleName = session()->get('role_name') ?? 'Staff';
+
+        // Check by designation
+        $allowedDesignations = ['admin', 'hod', 'principal', 'head of department', 'vice principal', 'teacher', 'senior teacher'];
+        $hasDesignationPermission = false;
+        foreach ($allowedDesignations as $role) {
+            if (stripos($designation, $role) !== false) {
+                $hasDesignationPermission = true;
+                break;
+            }
+        }
+
+        // Check by role name (roles with priority <= 6)
+        $allowedRoles = ['admin', 'principal', 'vice principal', 'head of department', 'senior teacher', 'teacher', 'assistant teacher', 'reviewer'];
+        $hasRolePermission = false;
+        foreach ($allowedRoles as $role) {
+            if (stripos($roleName, $role) !== false) {
+                $hasRolePermission = true;
+                break;
+            }
+        }
+
+        return $hasDesignationPermission || $hasRolePermission;
+    }
+
+    /**
      * Download question paper as PDF
      */
     public function downloadQuestionPaper($paperId)
@@ -1404,11 +1461,65 @@ class Staff extends BaseController
             // Get school information
             $school = $this->schoolModel->find($schoolId);
 
-            // Generate PDF (simplified version)
-            $html = $this->generateQuestionPaperHTML($paper, $questions, $school);
+            // Generate actual PDF using TCPDF
+            require_once ROOTPATH . 'vendor/autoload.php';
 
-            // For now, return the HTML (in production, you'd use a PDF library)
-            return $this->response->setContentType('text/html')->setBody($html);
+            // Create new PDF document
+            $pdf = new \TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+
+            // Set document information
+            $pdf->SetCreator('School Management System');
+            $pdf->SetAuthor($school['name'] ?? 'School');
+            $pdf->SetTitle($paper['title']);
+            $pdf->SetSubject('Question Paper');
+
+            // Set default header data
+            $pdf->SetHeaderData('', 0, $school['name'] ?? 'School', $paper['title'] . "\n" . 'Subject: ' . $paper['subject'] . ' | Standard: ' . $paper['standard'] . ' | Duration: ' . $paper['duration'] . ' hours | Total Marks: ' . $paper['total_marks']);
+
+            // Set header and footer fonts
+            $pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
+            $pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+
+            // Set default monospaced font
+            $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+
+            // Set margins
+            $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
+            $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
+            $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
+
+            // Set auto page breaks
+            $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
+
+            // Set image scale factor
+            $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+
+            // Add a page
+            $pdf->AddPage();
+
+            // Set font
+            $pdf->SetFont('helvetica', '', 12);
+
+            // Generate PDF content
+            $pdfContent = $this->generateQuestionPaperPDFContent($paper, $questions, $school);
+
+            // Write content to PDF
+            $pdf->writeHTML($pdfContent, true, false, true, false, '');
+
+            // Generate filename
+            $filename = 'question_paper_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $paper['title']) . '_' . date('Y-m-d') . '.pdf';
+
+            // Output PDF as download
+            $pdfOutput = $pdf->Output($filename, 'S'); // 'S' returns the PDF as string
+
+            // Set proper headers for PDF download
+            $this->response->setHeader('Content-Type', 'application/pdf');
+            $this->response->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            $this->response->setHeader('Content-Length', strlen($pdfOutput));
+            $this->response->setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+            $this->response->setHeader('Pragma', 'public');
+
+            return $this->response->setBody($pdfOutput);
 
         } catch (\Exception $e) {
             log_message('error', 'Error downloading question paper: ' . $e->getMessage());
@@ -1618,6 +1729,80 @@ class Staff extends BaseController
                 'message' => 'Error generating questions: ' . $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * Generate PDF content for question paper
+     */
+    private function generateQuestionPaperPDFContent($paper, $questions, $school)
+    {
+        $html = '<style>
+            body { font-family: helvetica, sans-serif; }
+            .paper-info { margin-bottom: 20px; padding: 10px; background-color: #f5f5f5; }
+            .question { margin: 15px 0; padding: 10px; border-left: 3px solid #007bff; }
+            .question-number { font-weight: bold; color: #007bff; font-size: 14px; }
+            .question-text { margin: 8px 0; font-size: 12px; line-height: 1.4; }
+            .options { margin: 8px 0 8px 15px; }
+            .option { margin: 3px 0; font-size: 11px; }
+            .instructions { margin: 15px 0; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeaa7; }
+            .section-header { font-weight: bold; font-size: 14px; margin: 20px 0 10px 0; color: #333; }
+        </style>';
+
+        // Paper information
+        $html .= '<div class="paper-info">';
+        $html .= '<h3>Examination Details</h3>';
+        $html .= '<p><strong>Duration:</strong> ' . esc($paper['duration']) . ' hours</p>';
+        $html .= '<p><strong>Total Marks:</strong> ' . esc($paper['total_marks']) . '</p>';
+        $html .= '<p><strong>Academic Year:</strong> ' . esc($paper['academic_year'] ?? date('Y')) . '</p>';
+        if (!empty($paper['exam_date'])) {
+            $html .= '<p><strong>Exam Date:</strong> ' . date('d-m-Y', strtotime($paper['exam_date'])) . '</p>';
+        }
+        $html .= '</div>';
+
+        // Instructions
+        if (!empty($paper['instructions'])) {
+            $html .= '<div class="instructions">';
+            $html .= '<h4>Instructions:</h4>';
+            $html .= '<p>' . nl2br(esc($paper['instructions'])) . '</p>';
+            $html .= '</div>';
+        }
+
+        // Group questions by section
+        $sections = [];
+        foreach ($questions as $question) {
+            $sectionName = $question['section_name'] ?? 'General';
+            if (!isset($sections[$sectionName])) {
+                $sections[$sectionName] = [];
+            }
+            $sections[$sectionName][] = $question;
+        }
+
+        // Generate questions by section
+        foreach ($sections as $sectionName => $sectionQuestions) {
+            $html .= '<div class="section-header">' . esc($sectionName) . '</div>';
+
+            foreach ($sectionQuestions as $index => $question) {
+                $questionNumber = $question['question_order'] ?? ($index + 1);
+
+                $html .= '<div class="question">';
+                $html .= '<div class="question-number">Question ' . $questionNumber . ': (' . esc($question['marks']) . ' marks)</div>';
+                $html .= '<div class="question-text">' . nl2br(esc($question['question_text'])) . '</div>';
+
+                // Add options for multiple choice questions
+                if ($question['question_type'] === 'multiple_choice') {
+                    $html .= '<div class="options">';
+                    if (!empty($question['option_a'])) $html .= '<div class="option">A) ' . esc($question['option_a']) . '</div>';
+                    if (!empty($question['option_b'])) $html .= '<div class="option">B) ' . esc($question['option_b']) . '</div>';
+                    if (!empty($question['option_c'])) $html .= '<div class="option">C) ' . esc($question['option_c']) . '</div>';
+                    if (!empty($question['option_d'])) $html .= '<div class="option">D) ' . esc($question['option_d']) . '</div>';
+                    $html .= '</div>';
+                }
+
+                $html .= '</div>';
+            }
+        }
+
+        return $html;
     }
 
     /**

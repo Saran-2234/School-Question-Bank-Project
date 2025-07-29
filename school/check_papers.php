@@ -16,8 +16,22 @@ if (count($papers) == 0) {
         echo "   Title: {$paper['title']}\n";
         echo "   Status: {$paper['status']}\n";
         echo "   Created by: {$paper['created_by']}\n";
+        echo "   School ID: {$paper['school_id']}\n";
         echo "   Created: {$paper['created_at']}\n";
+        echo "   Updated: {$paper['updated_at']}\n";
         echo "   " . str_repeat("-", 40) . "\n";
+    }
+}
+
+echo "\n🔍 Checking for pending_review papers:\n";
+$pendingPapers = $pdo->query("SELECT * FROM question_papers WHERE status = 'pending_review'")->fetchAll(PDO::FETCH_ASSOC);
+if (count($pendingPapers) == 0) {
+    echo "❌ No papers with 'pending_review' status found\n";
+    echo "💡 This is why admin dashboard shows 'No Question Papers Found'\n\n";
+} else {
+    echo "✅ Found " . count($pendingPapers) . " pending review papers:\n";
+    foreach($pendingPapers as $paper) {
+        echo "📄 Paper ID: {$paper['id']} | Title: {$paper['title']} | Status: {$paper['status']}\n";
     }
 }
 

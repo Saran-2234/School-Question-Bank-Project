@@ -232,6 +232,8 @@ $routes->get('staff/getQuestionPapers', 'Staff::getQuestionPapers');
 $routes->post('staff/createQuestionPaper', 'Staff::createQuestionPaper');
 $routes->post('staff/saveQuestionPaperDraft', 'Staff::saveQuestionPaperDraft');
 $routes->post('staff/submitQuestionPaperForReview', 'Staff::submitQuestionPaperForReview');
+$routes->post('staff/generateAutomaticQuestions', 'Staff::generateAutomaticQuestions');
+$routes->post('staff/regenerateSection', 'Staff::regenerateSection');
 $routes->get('staff/getQuestionPaper/(:num)', 'Staff::getQuestionPaper/$1');
 $routes->get('staff/viewQuestionPaper/(:num)', 'Staff::viewQuestionPaper/$1');
 $routes->put('staff/updateQuestionPaper/(:num)', 'Staff::updateQuestionPaper/$1');
@@ -240,7 +242,6 @@ $routes->delete('staff/deleteQuestionPaper/(:num)', 'Staff::deleteQuestionPaper/
 $routes->post('staff/checkDownloadPermissionAjax', 'Staff::checkDownloadPermissionAjax');
 $routes->get('staff/downloadQuestionPaper/(:num)', 'Staff::downloadQuestionPaper/$1');
 $routes->get('staff/downloadAnswerKey/(:num)', 'Staff::downloadAnswerKey/$1');
-$routes->get('staff/getQuestionsBySubject/(:segment)', 'Staff::getQuestionsBySubject/$1');
 
 // Staff Approved Question Papers Routes
 $routes->get('staff/getApprovedQuestionPapers', 'Staff::getApprovedQuestionPapers');

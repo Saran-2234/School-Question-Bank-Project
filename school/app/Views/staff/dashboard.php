@@ -3853,8 +3853,104 @@ function loadHSC2Template() {
 }
 
 function loadCustomTemplate() {
-    // For now, show a simple custom form
-    showQuestionPaperForm('custom', 'custom');
+    showCustomTemplateForm();
+}
+
+// Show custom template form with standard (1-12) and subject input
+function showCustomTemplateForm() {
+    const modalHTML = `
+        <div id="customTemplateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Custom Template Setup</h3>
+                        <p class="text-sm text-gray-600">Select standard and enter subject</p>
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeCustomTemplateModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <form id="customTemplateSetupForm">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Standard *</label>
+                            <select id="customStandard" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                <option value="">Select Standard</option>
+                                <option value="1">1st Standard</option>
+                                <option value="2">2nd Standard</option>
+                                <option value="3">3rd Standard</option>
+                                <option value="4">4th Standard</option>
+                                <option value="5">5th Standard</option>
+                                <option value="6">6th Standard</option>
+                                <option value="7">7th Standard</option>
+                                <option value="8">8th Standard</option>
+                                <option value="9">9th Standard</option>
+                                <option value="10">10th Standard</option>
+                                <option value="11">11th Standard</option>
+                                <option value="12">12th Standard</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                            <input type="text" id="customSubject" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="e.g., Tamil, English, Mathematics, Science, Social Science, Hindi, Moral, General Knowledge">
+                            <p class="text-xs text-gray-500 mt-1">Common subjects: Tamil, English, Mathematics, Science, Social Science, Hindi, Moral, General Knowledge (GK)</p>
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <button type="button" onclick="closeCustomTemplateModal()"
+                                    class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-200">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-arrow-right mr-2"></i>Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Add form submit handler
+    document.getElementById('customTemplateSetupForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const standard = document.getElementById('customStandard').value;
+        const subject = document.getElementById('customSubject').value.trim();
+
+        if (!standard || !subject) {
+            showNotification('Please select standard and enter subject', 'error');
+            return;
+        }
+
+        // Set up the custom template data
+        window.selectedTemplate = {
+            type: 'custom',
+            subject: subject.toLowerCase().replace(/\s+/g, ''),
+            template: getTemplateData('custom'),
+            standard: standard
+        };
+
+        // Close the modal
+        closeCustomTemplateModal();
+
+        // Show the question paper form
+        showQuestionPaperForm(subject, 'custom');
+    });
+}
+
+function closeCustomTemplateModal() {
+    const modal = document.getElementById('customTemplateModal');
+    if (modal) {
+        modal.remove();
+    }
 }
 
 function showSubjectModal(templateType) {
@@ -3967,6 +4063,24 @@ function getSubjectsForTemplate(templateType) {
             { key: 'publicAdministration', name: 'Public Administration', icon: 'fas fa-building', description: 'Administrative Theory, Indian Administration' },
             { key: 'anthropology', name: 'Anthropology', icon: 'fas fa-user-friends', description: 'Cultural and Social Anthropology' },
             { key: 'communicativeEnglish', name: 'Communicative English', icon: 'fas fa-comments', description: 'Advanced English Communication' }
+        ],
+        'custom': [
+            // All subjects available for custom templates
+            { key: 'mathematics', name: 'Mathematics', icon: 'fas fa-calculator', description: 'All levels of Mathematics' },
+            { key: 'physics', name: 'Physics', icon: 'fas fa-atom', description: 'All Physics topics' },
+            { key: 'chemistry', name: 'Chemistry', icon: 'fas fa-flask', description: 'All Chemistry topics' },
+            { key: 'biology', name: 'Biology', icon: 'fas fa-dna', description: 'All Biology topics' },
+            { key: 'computerScience', name: 'Computer Science', icon: 'fas fa-laptop-code', description: 'Programming and Computer Science' },
+            { key: 'english', name: 'English', icon: 'fas fa-book', description: 'English Language and Literature' },
+            { key: 'tamil', name: 'Tamil', icon: 'fas fa-language', description: 'Tamil Language and Literature' },
+            { key: 'science', name: 'Science', icon: 'fas fa-flask', description: 'General Science' },
+            { key: 'socialScience', name: 'Social Science', icon: 'fas fa-globe', description: 'History, Geography, Civics' },
+            { key: 'accountancy', name: 'Accountancy', icon: 'fas fa-calculator', description: 'Accounting and Finance' },
+            { key: 'commerce', name: 'Commerce', icon: 'fas fa-briefcase', description: 'Business and Commerce' },
+            { key: 'economics', name: 'Economics', icon: 'fas fa-chart-line', description: 'Economics and Statistics' },
+            { key: 'history', name: 'History', icon: 'fas fa-landmark', description: 'Historical Studies' },
+            { key: 'geography', name: 'Geography', icon: 'fas fa-globe-americas', description: 'Physical and Human Geography' },
+            { key: 'politicalScience', name: 'Political Science', icon: 'fas fa-university', description: 'Government and Politics' }
         ]
     };
 
@@ -3981,7 +4095,7 @@ function closeSubjectModal() {
 }
 
 function selectSubjectTemplate(subject, templateType) {
-    console.log(`Selected ${subject} template for ${templateType}`);
+    console.log(`🎯 selectSubjectTemplate called with subject: ${subject}, templateType: ${templateType}`);
     closeSubjectModal();
     showNotification(`${subject.charAt(0).toUpperCase() + subject.slice(1)} template selected! Ready to create question paper.`, 'success');
 
@@ -3997,6 +4111,8 @@ function selectSubjectTemplate(subject, templateType) {
         type: templateType,
         template: template
     };
+
+    console.log('🎯 window.selectedTemplate set to:', window.selectedTemplate);
 
     // Store the database subject name for API calls
     window.selectedSubject = dbSubjectName;
@@ -5064,6 +5180,34 @@ function showQuestionPaperForm(subject, templateType) {
                                        placeholder="e.g., Mid-term Examination - ${subjectName}">
                             </div>
                             <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Standard</label>
+                                <select id="paperStandard" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" onchange="handleStandardChange()">
+                                    ${templateType === 'custom' ? `
+                                        <option value="1" ${window.selectedTemplate?.standard == '1' ? 'selected' : ''}>1st Standard</option>
+                                        <option value="2" ${window.selectedTemplate?.standard == '2' ? 'selected' : ''}>2nd Standard</option>
+                                        <option value="3" ${window.selectedTemplate?.standard == '3' ? 'selected' : ''}>3rd Standard</option>
+                                        <option value="4" ${window.selectedTemplate?.standard == '4' ? 'selected' : ''}>4th Standard</option>
+                                        <option value="5" ${window.selectedTemplate?.standard == '5' ? 'selected' : ''}>5th Standard</option>
+                                        <option value="6" ${window.selectedTemplate?.standard == '6' ? 'selected' : ''}>6th Standard</option>
+                                        <option value="7" ${window.selectedTemplate?.standard == '7' ? 'selected' : ''}>7th Standard</option>
+                                        <option value="8" ${window.selectedTemplate?.standard == '8' ? 'selected' : ''}>8th Standard</option>
+                                        <option value="9" ${window.selectedTemplate?.standard == '9' ? 'selected' : ''}>9th Standard</option>
+                                        <option value="10" ${window.selectedTemplate?.standard == '10' ? 'selected' : ''}>10th Standard</option>
+                                        <option value="11" ${window.selectedTemplate?.standard == '11' ? 'selected' : ''}>11th Standard</option>
+                                        <option value="12" ${window.selectedTemplate?.standard == '12' ? 'selected' : ''}>12th Standard</option>
+                                    ` : `
+                                        <option value="10" ${templateType === 'sslc' ? 'selected' : ''}>10th Standard</option>
+                                        <option value="11" ${templateType === 'hsc1' ? 'selected' : ''}>11th Standard</option>
+                                        <option value="12" ${templateType === 'hsc2' ? 'selected' : ''}>12th Standard</option>
+                                    `}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <input type="text" id="paperSubject" value="${subjectName}" readonly
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                            </div>
+                            <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Academic Year</label>
                                 <input type="text" id="academicYear" value="${new Date().getFullYear()}-${new Date().getFullYear() + 1}"
                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
@@ -5190,30 +5334,12 @@ function showQuestionPaperForm(subject, templateType) {
                         </div>
                     </div>
 
-                    <!-- Debug Section -->
-                    <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                        <h5 class="font-medium text-gray-800 mb-3">Debug & Testing</h5>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="testApiConnection()"
-                                    class="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">
-                                <i class="fas fa-plug mr-1"></i>Test API
-                            </button>
-                            <button type="button" onclick="debugQuestionLoading()"
-                                    class="px-3 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700">
-                                <i class="fas fa-bug mr-1"></i>Debug Loading
-                            </button>
-                            <button type="button" onclick="reloadAllSections()"
-                                    class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
-                                <i class="fas fa-refresh mr-1"></i>Reload All
-                            </button>
-                        </div>
-                        <div id="debugOutput" class="mt-2 text-xs text-gray-600 hidden"></div>
-                    </div>
+
 
                     <!-- Action Buttons -->
                     <div class="flex justify-between items-center pt-6 border-t border-gray-200">
                         <div class="flex items-center space-x-4">
-                            <button type="button" onclick="validatePaper()" id="validateBtn"
+                            <button type="button" onclick="validatePaperUI()" id="validateBtn"
                                     class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-200">
                                 <i class="fas fa-check-circle mr-2"></i>Validate Paper
                             </button>
@@ -5235,7 +5361,7 @@ function showQuestionPaperForm(subject, templateType) {
                                     class="px-6 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed transition duration-200">
                                 <i class="fas fa-save mr-2"></i>Save Draft
                             </button>
-                            <button type="button" onclick="submitForReview()" id="submitBtn" disabled
+                            <button type="button" onclick="submitForReview(this)" id="submitBtn" disabled
                                     class="px-6 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed transition duration-200">
                                 <i class="fas fa-paper-plane mr-2"></i>Submit for Review
                             </button>
@@ -5262,6 +5388,54 @@ function closeQuestionPaperForm() {
     }
 }
 
+// Handle standard change for custom templates
+function handleStandardChange() {
+    const templateType = window.selectedTemplate?.type;
+    console.log('🏷️ handleStandardChange called for template type:', templateType);
+
+    // Only handle for custom templates
+    if (templateType === 'custom') {
+        const standardSelect = document.getElementById('paperStandard');
+        if (standardSelect && standardSelect.value) {
+            console.log('🏷️ Standard changed to:', standardSelect.value);
+
+            // Update the stored standard
+            if (window.selectedTemplate) {
+                window.selectedTemplate.standard = standardSelect.value;
+            }
+
+            // Clear all existing questions in all sections
+            const template = window.selectedTemplate.template;
+            if (template && template.sections) {
+                template.sections.forEach((section, index) => {
+                    const container = document.getElementById(`questions-section-${index}`);
+                    if (container) {
+                        container.innerHTML = `
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-search text-3xl mb-2"></i>
+                                <p>Click "Load Questions" to see available questions for this section</p>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // Reset paper state
+            window.currentPaperState = {
+                totalQuestions: 0,
+                totalMarks: 0,
+                completionPercentage: 0,
+                sectionsCompleted: 0
+            };
+
+            // Update completion status
+            updatePaperCompletionStatus();
+
+            showNotification(`Standard changed to ${standardSelect.value}. Please reload questions for each section.`, 'info');
+        }
+    }
+}
+
 // Question loading and selection functions
 function loadQuestionsForSection(sectionIndex, subject, questionType) {
     console.log(`🔄 Loading questions for section ${sectionIndex}:`);
@@ -5274,17 +5448,21 @@ function loadQuestionsForSection(sectionIndex, subject, questionType) {
         return;
     }
 
+    // Get the standard from the selected template
+    const standard = getStandardFromTemplate();
+    console.log(`   Standard: ${standard}`);
+
     // Show loading state
     container.innerHTML = `
         <div class="text-center py-8">
             <i class="fas fa-spinner fa-spin text-blue-600 text-2xl mb-3"></i>
             <p class="text-gray-600">Loading ${questionType.replace('_', ' ')} questions...</p>
-            <p class="text-sm text-gray-500">Subject: ${subject}</p>
+            <p class="text-sm text-gray-500">Subject: ${subject} | Standard: ${standard}</p>
         </div>
     `;
 
-    // Use the existing getQuestionsBySubject endpoint
-    const apiUrl = `<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}`;
+    // Use the existing getQuestionsBySubject endpoint with standard parameter
+    const apiUrl = `<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}?standard=${encodeURIComponent(standard)}`;
     console.log(`📡 API URL: ${apiUrl}`);
 
     fetch(apiUrl, {
@@ -5749,8 +5927,23 @@ function updatePaperCompletionStatus() {
 
     // Calculate totals across all sections
     template.sections.forEach((section, index) => {
+        // Count manually selected questions (checkboxes)
         const checkboxes = document.querySelectorAll(`.section-${index}-checkbox:checked`);
-        const sectionQuestions = checkboxes.length;
+        let sectionQuestions = checkboxes.length;
+
+        // Also count automatically generated questions
+        if (window.selectedQuestions && Array.isArray(window.selectedQuestions)) {
+            const autoQuestions = window.selectedQuestions.filter(q => q.sectionIndex === index);
+            sectionQuestions += autoQuestions.length;
+        }
+
+        // Count existing questions in edit mode (green bordered ones)
+        const container = document.getElementById(`questions-section-${index}`);
+        if (container) {
+            const existingQuestions = container.querySelectorAll('.border-green-500');
+            sectionQuestions += existingQuestions.length;
+        }
+
         const sectionMarks = sectionQuestions * (section.marksEach || 0);
 
         totalSelectedQuestions += sectionQuestions;
@@ -5868,9 +6061,9 @@ function updatePaperCompletionStatus() {
 
 function updateActionButtons(percentage, marksComplete, sectionsComplete) {
     const validateBtn = document.getElementById('validateBtn');
-    const previewBtn = document.querySelector('button[onclick*="previewPaper"]');
-    const saveDraftBtn = document.querySelector('button[onclick*="saveDraft"]');
-    const submitBtn = document.querySelector('button[onclick*="submitForReview"]');
+    const previewBtn = document.getElementById('previewBtn');
+    const saveDraftBtn = document.getElementById('saveDraftBtn');
+    const submitBtn = document.getElementById('submitBtn');
 
     // Enable/disable buttons based on completion
     if (validateBtn) {
@@ -5933,19 +6126,7 @@ function previewQuestionPaper() {
 }
 
 // Helper functions for template data extraction
-function getStandardFromTemplate() {
-    if (!window.selectedTemplate || !window.selectedTemplate.template) {
-        return 'HSC';
-    }
 
-    const templateName = window.selectedTemplate.template.name || '';
-    if (templateName.includes('SSLC')) {
-        return 'SSLC';
-    } else if (templateName.includes('HSC')) {
-        return 'HSC';
-    }
-    return 'HSC'; // Default
-}
 
 function getSubjectFromTemplate() {
     if (!window.selectedTemplate || !window.selectedTemplate.template) {
@@ -6088,11 +6269,29 @@ function validateFormData(formData, isPreview = false) {
 
 function getStandardFromTemplate() {
     const templateType = window.selectedTemplate.type;
+    console.log('🏷️ getStandardFromTemplate - templateType:', templateType);
+    console.log('🏷️ window.selectedTemplate:', window.selectedTemplate);
+
     switch(templateType) {
         case 'sslc': return '10';
         case 'hsc1': return '11';
         case 'hsc2': return '12';
-        default: return '10';
+        case 'custom':
+            // For custom templates, get the standard from selectedTemplate or form field
+            if (window.selectedTemplate && window.selectedTemplate.standard) {
+                console.log('🏷️ Custom template - using stored standard:', window.selectedTemplate.standard);
+                return window.selectedTemplate.standard;
+            }
+            const paperStandardElement = document.getElementById('paperStandard');
+            if (paperStandardElement && paperStandardElement.value) {
+                console.log('🏷️ Custom template - using form standard:', paperStandardElement.value);
+                return paperStandardElement.value;
+            }
+            console.log('⚠️ Custom template - no standard selected, defaulting to 1');
+            return '1';
+        default:
+            console.log('⚠️ Unknown template type, defaulting to 10');
+            return '10';
     }
 }
 
@@ -8680,6 +8879,17 @@ function validatePaper() {
     let currentMarks = 0;
     let completedSections = 0;
 
+    // Check if form data is available
+    if (!formData) {
+        issues.push('Form data is not available. Please fill in all required fields.');
+        return {
+            isValid: false,
+            issues: issues,
+            warnings: warnings,
+            completionPercentage: 0
+        };
+    }
+
     // Basic form validation
     if (!formData.title || formData.title.trim() === '') {
         issues.push('Paper title is required');
@@ -8906,11 +9116,47 @@ function showError(message) {
 }
 
 // Helper Functions
+function highlightEmptyRequiredFields() {
+    const modal = document.getElementById('questionPaperFormModal');
+    if (!modal) return;
+
+    const requiredFields = [
+        { id: 'paperTitle', name: 'Paper Title' },
+        { id: 'examDate', name: 'Exam Date' },
+        { id: 'examDuration', name: 'Duration' },
+        { id: 'instructions', name: 'Instructions' }
+    ];
+
+    requiredFields.forEach(field => {
+        const input = modal.querySelector(`#${field.id}`);
+        if (input) {
+            const value = input.value.trim();
+            if (!value) {
+                // Add red border to highlight missing field
+                input.classList.add('border-red-500', 'border-2');
+                input.classList.remove('border-gray-300');
+
+                // Remove highlight after user starts typing
+                input.addEventListener('input', function() {
+                    input.classList.remove('border-red-500', 'border-2');
+                    input.classList.add('border-gray-300');
+                }, { once: true });
+            }
+        }
+    });
+}
+
 function collectFormData() {
-    const titleInput = document.getElementById('paperTitle');
-    const durationInput = document.getElementById('examDuration');
-    const examDateInput = document.getElementById('examDate');
-    const instructionsInput = document.getElementById('instructions');
+    // Try to get elements from the active question paper form modal
+    const modal = document.getElementById('questionPaperFormModal');
+    if (!modal) {
+        return null;
+    }
+
+    const titleInput = modal.querySelector('#paperTitle');
+    const durationInput = modal.querySelector('#examDuration');
+    const examDateInput = modal.querySelector('#examDate');
+    const instructionsInput = modal.querySelector('#instructions');
 
     if (!titleInput || !durationInput || !examDateInput || !instructionsInput) {
         return null;
@@ -8921,12 +9167,42 @@ function collectFormData() {
     const examDate = examDateInput.value;
     const instructions = instructionsInput.value.trim();
 
-    if (!title || !duration || !examDate || !instructions) {
+    // Get subject and standard from the selected template or form fields
+    let subject = window.selectedSubject || window.selectedTemplate?.dbSubject;
+    let standard = window.selectedTemplate?.standard;
+
+    // If not available from template, try to get from form fields
+    if (!subject) {
+        const subjectInput = modal.querySelector('#paperSubject');
+        subject = subjectInput ? subjectInput.value : 'Computer Science'; // fallback
+    }
+
+    if (!standard) {
+        const standardInput = modal.querySelector('#paperStandard');
+        standard = standardInput ? standardInput.value : '12'; // fallback
+    }
+
+    // Only validate the essential form fields that user must fill
+    if (!title) {
+        showNotification('Please enter Paper Title', 'error');
+        return null;
+    }
+    if (!examDate) {
+        showNotification('Please select Exam Date', 'error');
+        return null;
+    }
+    if (!instructions) {
+        showNotification('Please enter Instructions', 'error');
         return null;
     }
 
-    // Collect selected questions (including existing ones in edit mode)
-    const selectedQuestions = [];
+    // Duration should always be available from template, but provide fallback
+    if (!duration || duration <= 0) {
+        duration = 3.0; // default 3 hours
+    }
+
+    // Collect selected questions (including existing ones in edit mode and auto-generated ones)
+    let selectedQuestions = [];
     const template = window.selectedTemplate?.template;
 
     if (template) {
@@ -8984,6 +9260,26 @@ function collectFormData() {
                 });
             }
         });
+
+        // Also collect automatically generated questions from window.selectedQuestions
+        if (window.selectedQuestions && Array.isArray(window.selectedQuestions)) {
+            window.selectedQuestions.forEach(question => {
+                selectedQuestions.push({
+                    id: question.id,
+                    question_id: question.id,
+                    sectionIndex: question.sectionIndex,
+                    questionIndex: selectedQuestions.length,
+                    question_text: question.question_text,
+                    marks: question.marks || template.sections[question.sectionIndex]?.marksEach || 5,
+                    difficulty: question.difficulty,
+                    chapter: question.chapter,
+                    topic: question.topic,
+                    question_type: question.question_type,
+                    section_name: template.sections[question.sectionIndex]?.name || 'Section',
+                    section_type: template.sections[question.sectionIndex]?.type || 'unknown'
+                });
+            });
+        }
     }
 
     const state = window.currentPaperState;
@@ -9002,11 +9298,24 @@ function collectFormData() {
     };
 }
 
-function generatePreviewHTML(selectedQuestions, template) {
-    const formData = collectFormData();
-
+function generatePreviewHTML(selectedQuestions, template, formData = null) {
+    // Try to get form data if not provided
     if (!formData) {
-        return '<div class="text-center text-red-600">Error generating preview</div>';
+        formData = collectFormData();
+    }
+
+    // If still no form data, create a basic one from available data
+    if (!formData) {
+        const selectedTemplate = window.selectedTemplate;
+        formData = {
+            title: selectedTemplate?.name || 'Question Paper',
+            subject: selectedTemplate?.subject || 'Subject',
+            standard: selectedTemplate?.standard || 'Standard',
+            duration: template?.duration || '3 Hours',
+            totalMarks: template?.totalMarks || '100',
+            examDate: new Date().toISOString().split('T')[0],
+            instructions: template?.instructions || 'Read all questions carefully before answering.'
+        };
     }
 
     let previewHTML = `
@@ -9064,9 +9373,6 @@ function generatePreviewHTML(selectedQuestions, template) {
                                 <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">
                                     ${question.marks} mark${question.marks > 1 ? 's' : ''}
                                 </span>
-                                <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">
-                                    ${question.difficulty}
-                                </span>
                          </div>
                         </div>
                         <div class="text-gray-700 mb-2">${question.question_text}</div>
@@ -9109,10 +9415,6 @@ function showPreviewModal(previewHTML) {
                     <button onclick="closePreviewModal()"
                             class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
                         Close Preview
-                    </button>
-                    <button onclick="printPreview()"
-                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                        <i class="fas fa-print mr-2"></i>Print
                     </button>
                 </div>
             </div>
@@ -9179,76 +9481,7 @@ function closeQuestionPaperModal() {
     window.currentPaperId = null;
 }
 
-// Debug Functions
-function testApiConnection() {
-    const debugOutput = document.getElementById('debugOutput');
-    debugOutput.classList.remove('hidden');
-    debugOutput.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Testing API connection...';
 
-    const subject = window.selectedSubject || 'Computer Science';
-
-    fetch(`/staff/getQuestionsBySubject/${encodeURIComponent(subject)}`, {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(response => {
-        debugOutput.innerHTML += `<br>Response Status: ${response.status}`;
-        return response.json();
-    })
-    .then(data => {
-        debugOutput.innerHTML += `<br>API Response: ${JSON.stringify(data, null, 2)}`;
-        if (data.success) {
-            debugOutput.innerHTML += `<br><span class="text-green-600">✅ API Working! Found ${data.approved_count || 0} approved questions</span>`;
-        } else {
-            debugOutput.innerHTML += `<br><span class="text-red-600">❌ API Error: ${data.message}</span>`;
-        }
-    })
-    .catch(error => {
-        debugOutput.innerHTML += `<br><span class="text-red-600">❌ Network Error: ${error.message}</span>`;
-    });
-}
-
-function debugQuestionLoading() {
-    const debugOutput = document.getElementById('debugOutput');
-    debugOutput.classList.remove('hidden');
-
-    let debugInfo = [];
-    debugInfo.push(`Selected Subject: ${window.selectedSubject || 'Not set'}`);
-    debugInfo.push(`Selected Template: ${window.selectedTemplate ? JSON.stringify(window.selectedTemplate) : 'Not set'}`);
-    debugInfo.push(`Creation Mode: ${selectedCreationMode || 'Not set'}`);
-
-    // Check containers
-    const template = window.selectedTemplate?.template;
-    if (template && template.sections) {
-        template.sections.forEach((section, index) => {
-            const container = document.getElementById(`questions-section-${index}`);
-            debugInfo.push(`Section ${index} (${section.name}): Container ${container ? 'Found' : 'Missing'}`);
-        });
-    }
-
-    debugOutput.innerHTML = debugInfo.join('<br>');
-}
-
-function reloadAllSections() {
-    const template = window.selectedTemplate?.template;
-    const subject = window.selectedSubject || window.selectedTemplate?.dbSubject;
-
-    if (!template || !subject) {
-        showNotification('Template or subject not selected', 'error');
-        return;
-    }
-
-    showNotification('Reloading all sections...', 'info');
-
-    template.sections.forEach((section, index) => {
-        setTimeout(() => {
-            loadQuestionsForSection(index, subject, section.type);
-        }, index * 500); // Stagger the requests
-    });
-}
 
 // Add visual loading indicators
 function showSectionLoading(sectionIndex) {
@@ -9275,7 +9508,7 @@ function showAutoLoadingMessage() {
 }
 
 // Action Button Functions
-function validatePaper() {
+function validatePaperUI() {
     const state = window.currentPaperState;
 
     if (!state) {
@@ -9308,13 +9541,29 @@ function validatePaper() {
     const template = window.selectedTemplate?.template;
     if (template) {
         template.sections.forEach((section, index) => {
+            // Count manually selected questions (checkboxes)
             const checkboxes = document.querySelectorAll(`.section-${index}-checkbox:checked`);
+            let sectionQuestions = checkboxes.length;
+
+            // Also count automatically generated questions
+            if (window.selectedQuestions && Array.isArray(window.selectedQuestions)) {
+                const autoQuestions = window.selectedQuestions.filter(q => q.sectionIndex === index);
+                sectionQuestions += autoQuestions.length;
+            }
+
+            // Count existing questions in edit mode (green bordered ones)
+            const container = document.getElementById(`questions-section-${index}`);
+            if (container) {
+                const existingQuestions = container.querySelectorAll('.border-green-500');
+                sectionQuestions += existingQuestions.length;
+            }
+
             const requiredQuestions = section.questionCount || section.questions || 0;
 
-            if (checkboxes.length < requiredQuestions) {
-                warnings.push(`${section.name}: Need ${requiredQuestions - checkboxes.length} more questions`);
-            } else if (checkboxes.length > requiredQuestions) {
-                warnings.push(`${section.name}: ${checkboxes.length - requiredQuestions} extra questions selected`);
+            if (sectionQuestions < requiredQuestions) {
+                warnings.push(`${section.name}: Need ${requiredQuestions - sectionQuestions} more questions`);
+            } else if (sectionQuestions > requiredQuestions) {
+                warnings.push(`${section.name}: ${sectionQuestions - requiredQuestions} extra questions selected`);
             }
         });
     }
@@ -9340,6 +9589,15 @@ function validatePaper() {
 }
 
 function previewPaper() {
+    // First validate that paper details are filled
+    const formData = collectFormData();
+
+    if (!formData) {
+        // Highlight empty required fields
+        highlightEmptyRequiredFields();
+        return;
+    }
+
     const state = window.currentPaperState;
 
     if (!state || state.completionPercentage < 50) {
@@ -9347,32 +9605,17 @@ function previewPaper() {
         return;
     }
 
-    // Collect selected questions
-    const selectedQuestions = [];
+    // Use the selected questions from formData (includes auto-generated questions)
+    const selectedQuestions = formData.selectedQuestions || [];
     const template = window.selectedTemplate?.template;
 
-    if (template) {
-        template.sections.forEach((section, sectionIndex) => {
-            const checkboxes = document.querySelectorAll(`#questions-section-${sectionIndex} input[type="checkbox"]:checked`);
-
-            checkboxes.forEach(checkbox => {
-                selectedQuestions.push({
-                    sectionIndex: sectionIndex,
-                    sectionName: section.name,
-                    questionId: checkbox.getAttribute('data-question-id'),
-                    question_text: checkbox.getAttribute('data-question-text'),
-                    marks: checkbox.getAttribute('data-marks'),
-                    difficulty: checkbox.getAttribute('data-difficulty'),
-                    chapter: checkbox.getAttribute('data-chapter'),
-                    topic: checkbox.getAttribute('data-topic'),
-                    question_type: checkbox.getAttribute('data-question-type')
-                });
-            });
-        });
+    if (selectedQuestions.length === 0) {
+        showNotification('Please select at least one question to preview', 'error');
+        return;
     }
 
     // Generate preview HTML
-    const previewHTML = generatePreviewHTML(selectedQuestions, template);
+    const previewHTML = generatePreviewHTML(selectedQuestions, template, formData);
 
     // Show preview modal
     showPreviewModal(previewHTML);
@@ -9423,32 +9666,47 @@ function saveDraft() {
 }
 
 function submitForReview(buttonElement = null) {
+    console.log('submitForReview called', buttonElement);
+
+    // Debug: Show current state
+    console.log('Debug info:', {
+        selectedTemplate: window.selectedTemplate,
+        selectedSubject: window.selectedSubject,
+        currentPaperState: window.currentPaperState,
+        modalExists: !!document.getElementById('questionPaperFormModal')
+    });
+
     // Protect button from multiple clicks
     if (buttonElement && !protectButton(buttonElement, 'Submitting...')) {
+        console.log('Button already processing, returning');
         return; // Already processing
     }
 
-    const state = window.currentPaperState;
-
-    if (!state || !state.isComplete) {
-        showNotification('Please complete the paper before submitting', 'error');
-        if (buttonElement) restoreButton(buttonElement);
-        return;
-    }
-
-    // Validate paper one more time
-    const validation = validatePaper();
-    if (!validation.isValid) {
-        showNotification('Please fix all validation issues before submitting', 'error');
-        if (buttonElement) restoreButton(buttonElement);
-        return;
-    }
-
-    // Collect form data
+    // Collect form data first (most important check)
     const formData = collectFormData();
+    console.log('Form data collected:', formData);
 
     if (!formData) {
+        console.log('No form data, returning');
         showNotification('Please fill in all paper details', 'error');
+        if (buttonElement) restoreButton(buttonElement);
+        return;
+    }
+
+    // Check if we have selected questions
+    if (!formData.selectedQuestions || formData.selectedQuestions.length === 0) {
+        showNotification('Please select questions before submitting', 'error');
+        if (buttonElement) restoreButton(buttonElement);
+        return;
+    }
+
+    // Check paper state (but be more lenient)
+    const state = window.currentPaperState;
+    console.log('Current paper state:', state);
+
+    // If state exists, check completion, but don't be too strict
+    if (state && state.completionPercentage < 80) {
+        showNotification('Please complete at least 80% of the paper before submitting', 'warning');
         if (buttonElement) restoreButton(buttonElement);
         return;
     }
@@ -9458,38 +9716,86 @@ function submitForReview(buttonElement = null) {
         'Submit for Review',
         'Are you sure you want to submit this paper for review? You cannot modify it after submission.',
         () => {
+            console.log('Confirmation accepted, submitting for review');
+            console.log('Final form data being submitted:', formData);
+
             // Show loading
             showNotification('Submitting for review...', 'info');
 
-    // Send to server
+            // Send to server
+            console.log('Making fetch request to:', '<?= site_url('staff/submitQuestionPaperForReview') ?>');
+            fetch('<?= site_url('staff/submitQuestionPaperForReview') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response received:', data);
+                if (buttonElement) restoreButton(buttonElement);
+
+                if (data.success) {
+                    showNotification('Paper submitted for review successfully!', 'success');
+                    // Close modal and refresh
+                    closeQuestionPaperModal();
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showNotification('Error submitting paper: ' + (data.message || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error submitting paper:', error);
+                if (buttonElement) restoreButton(buttonElement);
+                showNotification('Network error while submitting paper: ' + error.message, 'error');
+            });
+        }
+    );
+}
+
+// Debug function for testing submit functionality
+function testSubmitForReview() {
+    console.log('Testing submit for review...');
+
+    // Get form data
+    const formData = collectFormData();
+    console.log('Test form data:', formData);
+
+    if (!formData) {
+        console.log('No form data available');
+        return;
+    }
+
+    // Test the API call directly
     fetch('<?= site_url('staff/submitQuestionPaperForReview') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            'X-Requested-With': 'XMLHttpRequest'
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('Test response status:', response.status);
+        return response.json();
+    })
     .then(data => {
-        if (data.success) {
-            showNotification('Paper submitted for review successfully!', 'success');
-            // Close modal and refresh
-            closeQuestionPaperModal();
-            setTimeout(() => {
-                location.reload();
-            }, 2000);
-        } else {
-            showNotification('Error submitting paper: ' + data.message, 'error');
-        }
+        console.log('Test response data:', data);
     })
     .catch(error => {
-        console.error('Error submitting paper:', error);
-        showNotification('Network error while submitting paper', 'error');
+        console.error('Test error:', error);
     });
-        }
-    );
 }
 
 // Chapter grouping functionality
@@ -9672,9 +9978,18 @@ function generateAutomaticQuestions() {
     const template = window.selectedTemplate.template;
     const subject = window.selectedSubject;
 
+    // Get the standard from the selected template using the same logic as manual loading
+    const standard = getStandardFromTemplate();
+    console.log(`🎯 Automatic generation - Standard: ${standard}, Subject: ${subject}`);
+    console.log('📋 Template sections:', template.sections.map(s => `${s.name} (${s.type})`));
+    console.log('🔍 Section 4 details:', template.sections[3]);
+    console.log('🏷️ Template type:', window.selectedTemplate.type);
+    console.log('🏷️ Template name:', window.selectedTemplate.template.name);
+    console.log('🔍 Full selectedTemplate object:', window.selectedTemplate);
+
     showNotification('Generating questions automatically...', 'info');
 
-    fetch('/staff/generateAutomaticQuestions', {
+    fetch('<?= site_url('staff/generateAutomaticQuestions') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -9683,16 +9998,38 @@ function generateAutomaticQuestions() {
         body: JSON.stringify({
             subject: subject,
             template: template,
-            standard: template.standard || 12
+            standard: standard
         })
     })
     .then(response => response.json())
     .then(data => {
+        console.log('📥 Backend Response:', data);
+        if (data.questions) {
+            console.log('📊 Questions by section:', data.questions.reduce((acc, q) => {
+                acc[q.sectionIndex] = (acc[q.sectionIndex] || 0) + 1;
+                return acc;
+            }, {}));
+        }
+
         if (data.success) {
             window.selectedQuestions = data.questions;
             displayAutomaticQuestions(data.questions);
-            validatePaper(); // Auto-validate after generation
-            showNotification('Questions generated successfully!', 'success');
+            updatePaperCompletionStatus(); // Update completion status
+            validatePaperUI(); // Auto-validate after generation
+
+            // Show detailed feedback about question generation
+            if (data.summary) {
+                const summary = data.summary;
+                if (summary.isComplete) {
+                    showNotification(`Questions generated successfully! Found ${summary.totalFound}/${summary.totalExpected} questions.`, 'success');
+                } else {
+                    const incompleteSections = summary.sections.filter(s => !s.complete);
+                    const sectionNames = incompleteSections.map(s => `${s.name} (${s.found}/${s.expected})`).join(', ');
+                    showNotification(`Partial generation: ${summary.totalFound}/${summary.totalExpected} questions found. Incomplete sections: ${sectionNames}`, 'warning');
+                }
+            } else {
+                showNotification('Questions generated successfully!', 'success');
+            }
         } else {
             showNotification(data.message || 'Failed to generate questions automatically', 'error');
         }
@@ -9707,10 +10044,20 @@ function displayAutomaticQuestions(questions) {
     const template = window.selectedTemplate.template;
     const container = document.getElementById('questionSections');
 
+    console.log('🎨 Displaying automatic questions:', questions);
+    console.log('📋 Template sections:', template.sections.length);
+
     container.innerHTML = '';
 
     template.sections.forEach((section, sectionIndex) => {
         const sectionQuestions = questions.filter(q => q.sectionIndex === sectionIndex);
+        console.log(`📊 Section ${sectionIndex} (${section.type}): ${sectionQuestions.length} questions found`);
+
+        if (sectionIndex === 3) {
+            console.log('🎯 Section 4 detailed analysis:');
+            console.log('   All questions:', questions.map(q => ({ id: q.id, sectionIndex: q.sectionIndex, type: q.question_type })));
+            console.log('   Section 4 questions:', sectionQuestions);
+        }
 
         const sectionDiv = document.createElement('div');
         sectionDiv.className = 'bg-white rounded-xl shadow-sm border border-gray-200 mb-6';
@@ -9764,7 +10111,11 @@ function displayAutomaticQuestions(questions) {
                 ${sectionQuestions.length === 0 ? `
                     <div class="text-center py-8 text-gray-500">
                         <i class="fas fa-exclamation-circle text-2xl mb-2"></i>
-                        <p>No questions available for this section</p>
+                        <p class="mb-4">No questions available for this section</p>
+                        <button onclick="loadQuestionsManually(${sectionIndex})"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-search mr-2"></i>Load Questions Manually
+                        </button>
                     </div>
                 ` : ''}
             </div>
@@ -9781,7 +10132,7 @@ function regenerateSection(sectionIndex) {
 
     showNotification(`Regenerating questions for ${section.name}...`, 'info');
 
-    fetch('/staff/regenerateSection', {
+    fetch('<?= site_url('staff/regenerateSection') ?>', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -9791,7 +10142,7 @@ function regenerateSection(sectionIndex) {
             subject: subject,
             section: section,
             sectionIndex: sectionIndex,
-            standard: template.standard || 12,
+            standard: getStandardFromTemplate(),
             excludeQuestions: window.selectedQuestions.map(q => q.id)
         })
     })
@@ -9803,7 +10154,7 @@ function regenerateSection(sectionIndex) {
             window.selectedQuestions.push(...data.questions);
 
             displayAutomaticQuestions(window.selectedQuestions);
-            validatePaper();
+            validatePaperUI();
             showNotification(`${section.name} questions regenerated!`, 'success');
         } else {
             showNotification(data.message || 'Failed to regenerate section', 'error');
@@ -9813,6 +10164,224 @@ function regenerateSection(sectionIndex) {
         console.error('Regenerate section error:', error);
         showNotification('Error regenerating section', 'error');
     });
+}
+
+// Load questions manually for a specific section
+function loadQuestionsManually(sectionIndex) {
+    const template = window.selectedTemplate.template;
+    const section = template.sections[sectionIndex];
+    const subject = encodeURIComponent(window.selectedSubject);
+    const standard = getStandardFromTemplate();
+
+    if (!section) {
+        showNotification('Section not found', 'error');
+        return;
+    }
+
+    showNotification(`Loading ${section.type} questions manually...`, 'info');
+
+    // Use the same endpoint as manual question loading (same format as loadQuestionsForSection)
+    const url = `<?= site_url('staff/getQuestionsBySubject') ?>/${encodeURIComponent(subject)}?standard=${encodeURIComponent(standard)}`;
+
+    fetch(url)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.questions && data.questions.length > 0) {
+            // Filter questions by the section type
+            const filteredQuestions = data.questions.filter(q => q.question_type === section.type);
+
+            if (filteredQuestions.length > 0) {
+                // Show manual selection interface for this section
+                showManualSelectionForSection(sectionIndex, filteredQuestions, section);
+            } else {
+                showNotification(`No ${section.type} questions found for manual selection`, 'warning');
+            }
+        } else {
+            showNotification(`No questions found for manual selection`, 'warning');
+        }
+    })
+    .catch(error => {
+        console.error('Manual loading error:', error);
+        showNotification('Error loading questions manually', 'error');
+    });
+}
+
+// Show manual selection interface for a specific section
+function showManualSelectionForSection(sectionIndex, availableQuestions, section) {
+    const template = window.selectedTemplate.template;
+    const container = document.getElementById('questionSections');
+
+    // Find the section div
+    const sectionDivs = container.children;
+    if (sectionIndex < sectionDivs.length) {
+        const sectionDiv = sectionDivs[sectionIndex];
+        const contentDiv = sectionDiv.querySelector('.p-6');
+
+        if (contentDiv) {
+            const questionsNeeded = section.questionCount || section.questions || 5;
+
+            contentDiv.innerHTML = `
+                <div class="mb-4">
+                    <p class="text-sm text-gray-600 mb-3">
+                        Select ${questionsNeeded} questions for this section (${section.marksEach} marks each)
+                    </p>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-medium text-gray-700">
+                            Available Questions: ${availableQuestions.length}
+                        </span>
+                        <span id="selected-count-${sectionIndex}" class="text-sm font-medium text-blue-600">
+                            Selected: 0/${questionsNeeded}
+                        </span>
+                    </div>
+                </div>
+                <div class="space-y-3 max-h-96 overflow-y-auto" id="manual-questions-${sectionIndex}">
+                    ${availableQuestions.map((question, qIndex) => `
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-blue-300 transition-colors">
+                            <div class="flex items-start">
+                                <input type="checkbox"
+                                       id="manual-q-${sectionIndex}-${qIndex}"
+                                       class="mt-1 mr-3 h-4 w-4 text-blue-600 rounded border-gray-300"
+                                       onchange="updateManualSelection(${sectionIndex}, ${qIndex}, this.checked)"
+                                       data-question-id="${question.id}">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mr-2">
+                                            Q${qIndex + 1}
+                                        </span>
+                                        <span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full mr-2">
+                                            ${question.difficulty}
+                                        </span>
+                                        <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full">
+                                            ${question.marks} marks
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-800 text-sm mb-2">${question.question_text}</p>
+                                    <div class="text-xs text-gray-500">
+                                        ${question.chapter_name} • ${question.topic_name}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="mt-4 flex justify-between items-center">
+                    <button onclick="cancelManualSelection(${sectionIndex})"
+                            class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition duration-200">
+                        Cancel
+                    </button>
+                    <button onclick="confirmManualSelection(${sectionIndex})"
+                            id="confirm-manual-${sectionIndex}"
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 opacity-50 cursor-not-allowed"
+                            disabled>
+                        Confirm Selection
+                    </button>
+                </div>
+            `;
+
+            // Store available questions for this section
+            window[`manualQuestions_${sectionIndex}`] = availableQuestions;
+            window[`selectedManualQuestions_${sectionIndex}`] = [];
+
+            showNotification(`Manual selection interface loaded for ${section.name}`, 'success');
+        }
+    }
+}
+
+// Update manual selection for a section
+function updateManualSelection(sectionIndex, questionIndex, isSelected) {
+    const template = window.selectedTemplate.template;
+    const section = template.sections[sectionIndex];
+    const questionsNeeded = section.questionCount || section.questions || 5;
+
+    if (!window[`selectedManualQuestions_${sectionIndex}`]) {
+        window[`selectedManualQuestions_${sectionIndex}`] = [];
+    }
+
+    const selectedQuestions = window[`selectedManualQuestions_${sectionIndex}`];
+    const availableQuestions = window[`manualQuestions_${sectionIndex}`];
+    const question = availableQuestions[questionIndex];
+
+    if (isSelected) {
+        if (selectedQuestions.length >= questionsNeeded) {
+            // Uncheck the checkbox
+            document.getElementById(`manual-q-${sectionIndex}-${questionIndex}`).checked = false;
+            showNotification(`Maximum ${questionsNeeded} questions allowed for this section`, 'warning');
+            return;
+        }
+
+        // Add question with section info
+        const questionWithSection = {
+            ...question,
+            sectionIndex: sectionIndex,
+            questionIndex: questionIndex
+        };
+        selectedQuestions.push(questionWithSection);
+    } else {
+        // Remove question
+        const index = selectedQuestions.findIndex(q => q.questionIndex === questionIndex);
+        if (index > -1) {
+            selectedQuestions.splice(index, 1);
+        }
+    }
+
+    // Update counter
+    const counterElement = document.getElementById(`selected-count-${sectionIndex}`);
+    if (counterElement) {
+        counterElement.textContent = `Selected: ${selectedQuestions.length}/${questionsNeeded}`;
+    }
+
+    // Enable/disable confirm button
+    const confirmButton = document.getElementById(`confirm-manual-${sectionIndex}`);
+    if (confirmButton) {
+        if (selectedQuestions.length === questionsNeeded) {
+            confirmButton.disabled = false;
+            confirmButton.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+            confirmButton.disabled = true;
+            confirmButton.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+    }
+}
+
+// Confirm manual selection for a section
+function confirmManualSelection(sectionIndex) {
+    const selectedQuestions = window[`selectedManualQuestions_${sectionIndex}`];
+
+    if (!selectedQuestions || selectedQuestions.length === 0) {
+        showNotification('No questions selected', 'warning');
+        return;
+    }
+
+    // Add selected questions to the main questions array
+    if (!window.selectedQuestions) {
+        window.selectedQuestions = [];
+    }
+
+    // Remove any existing questions for this section
+    window.selectedQuestions = window.selectedQuestions.filter(q => q.sectionIndex !== sectionIndex);
+
+    // Add new questions
+    window.selectedQuestions.push(...selectedQuestions);
+
+    // Refresh the display
+    displayAutomaticQuestions(window.selectedQuestions);
+    validatePaperUI();
+
+    const template = window.selectedTemplate.template;
+    const section = template.sections[sectionIndex];
+    showNotification(`${selectedQuestions.length} questions added to ${section.name}`, 'success');
+}
+
+// Cancel manual selection for a section
+function cancelManualSelection(sectionIndex) {
+    // Clear stored data
+    delete window[`manualQuestions_${sectionIndex}`];
+    delete window[`selectedManualQuestions_${sectionIndex}`];
+
+    // Refresh the display to show the empty section again
+    displayAutomaticQuestions(window.selectedQuestions || []);
+
+    showNotification('Manual selection cancelled', 'info');
 }
 
 // Permission Denied Modal System

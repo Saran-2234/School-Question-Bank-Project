@@ -879,8 +879,11 @@ class Staff extends BaseController
             $schoolId = 1;
         }
 
+        // Get standard parameter for filtering
+        $standard = $this->request->getGet('standard');
+
         // Debug logging
-        log_message('debug', "getQuestionsBySubject called - staffId: {$staffId}, subject: {$subject}");
+        log_message('debug', "getQuestionsBySubject called - staffId: {$staffId}, subject: {$subject}, standard: {$standard}");
 
         if (!$subject) {
             return $this->response->setJSON([
@@ -889,6 +892,7 @@ class Staff extends BaseController
                 'debug' => [
                     'staffId' => $staffId,
                     'subject' => $subject,
+                    'standard' => $standard,
                     'session_data' => session()->get()
                 ]
             ]);
@@ -897,11 +901,18 @@ class Staff extends BaseController
         try {
             // Get questions for this subject
             $decodedSubject = urldecode($subject);
-            $questions = $this->questionModel->where('staff_id', $staffId)
-                                            ->where('school_id', $schoolId)
-                                            ->where('subject', $decodedSubject)
-                                            ->orderBy('created_at', 'DESC')
-                                            ->findAll();
+
+            // Build query with standard filtering
+            $builder = $this->questionModel->where('staff_id', $staffId)
+                                          ->where('school_id', $schoolId)
+                                          ->where('subject', $decodedSubject);
+
+            // Apply standard filter if provided
+            if ($standard) {
+                $builder->where('standard', $standard);
+            }
+
+            $questions = $builder->orderBy('created_at', 'DESC')->findAll();
 
             // Filter approved questions for frontend
             $approvedQuestions = array_filter($questions, function($q) {
@@ -911,6 +922,7 @@ class Staff extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'subject' => $decodedSubject,
+                'standard' => $standard,
                 'questions' => array_values($questions), // All questions
                 'approved_questions' => array_values($approvedQuestions), // Only approved
                 'total_count' => count($questions),
@@ -919,6 +931,7 @@ class Staff extends BaseController
                     'staffId' => $staffId,
                     'schoolId' => $schoolId,
                     'subject' => $decodedSubject,
+                    'standard' => $standard,
                     'raw_subject' => $subject
                 ]
             ]);
@@ -930,7 +943,8 @@ class Staff extends BaseController
                 'debug' => [
                     'staffId' => $staffId,
                     'schoolId' => $schoolId,
-                    'subject' => $subject
+                    'subject' => $subject,
+                    'standard' => $standard
                 ]
             ]);
         }
@@ -1602,14 +1616,21 @@ class Staff extends BaseController
      */
     public function submitQuestionPaperForReview()
     {
+        // Add debugging
+        log_message('info', 'submitQuestionPaperForReview called');
+
         if (!$this->request->isAJAX()) {
+            log_message('error', 'submitQuestionPaperForReview: Not an AJAX request');
             return $this->response->setStatusCode(404);
         }
 
         $staffId = session()->get('user_id');
         $schoolId = session()->get('school_id') ?: 1;
 
+        log_message('info', "submitQuestionPaperForReview: staffId=$staffId, schoolId=$schoolId");
+
         if (!$staffId) {
+            log_message('error', 'submitQuestionPaperForReview: No staff ID in session');
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Authentication required'
@@ -1617,6 +1638,7 @@ class Staff extends BaseController
         }
 
         $data = $this->request->getJSON(true);
+        log_message('info', 'submitQuestionPaperForReview: Received data: ' . json_encode($data));
 
         try {
             $paperData = [
@@ -1636,7 +1658,10 @@ class Staff extends BaseController
                 'updated_at' => date('Y-m-d H:i:s')
             ];
 
+            log_message('info', 'submitQuestionPaperForReview: Inserting paper data: ' . json_encode($paperData));
+
             $paperId = $this->questionPaperModel->insert($paperData);
+            log_message('info', "submitQuestionPaperForReview: Inserted paper with ID: $paperId");
 
             if ($paperId && !empty($data['selectedQuestions'])) {
                 foreach ($data['selectedQuestions'] as $index => $question) {
@@ -1657,6 +1682,8 @@ class Staff extends BaseController
             ]);
 
         } catch (\Exception $e) {
+            log_message('error', 'submitQuestionPaperForReview: Exception: ' . $e->getMessage());
+            log_message('error', 'submitQuestionPaperForReview: Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error submitting for review: ' . $e->getMessage()
@@ -1686,23 +1713,43 @@ class Staff extends BaseController
         $data = $this->request->getJSON(true);
         $subject = $data['subject'];
         $template = $data['template'];
+        $standard = $data['standard'] ?? null; // Get standard from request
 
         try {
             $selectedQuestions = [];
 
+            // Debug logging
+            log_message('info', 'Automatic generation - Subject: ' . $subject . ', Standard: ' . ($standard ?? 'not provided'));
+            log_message('info', 'Staff ID: ' . $staffId . ', School ID: ' . $schoolId);
+            log_message('info', 'Template sections: ' . json_encode(array_map(function($s) { return $s['type']; }, $template['sections'])));
+
             foreach ($template['sections'] as $sectionIndex => $section) {
-                // Get questions for this section type
-                $questions = $this->questionModel
+                // Get questions for this section type with standard filter
+                $builder = $this->questionModel
                     ->where('staff_id', $staffId)
                     ->where('school_id', $schoolId)
                     ->where('subject', $subject)
                     ->where('status', 'approved')
-                    ->where('question_type', $section['type'])
+                    ->where('question_type', $section['type']);
+
+                // Add standard filter if provided
+                if ($standard) {
+                    $builder->where('standard', $standard);
+                }
+
+                // Get the question count - try both 'questionCount' and 'questions' for compatibility
+                $questionCount = $section['questionCount'] ?? $section['questions'] ?? 5;
+
+                $questions = $builder
                     ->orderBy('RAND()')
-                    ->limit($section['questions'])
+                    ->limit($questionCount)
                     ->findAll();
 
+                // Log section generation details
+                log_message('info', "Section {$sectionIndex} ({$section['type']}): Found " . count($questions) . " questions, needed {$questionCount}");
+
                 foreach ($questions as $index => $question) {
+                    log_message('info', "Adding question ID {$question['id']} to sectionIndex {$sectionIndex}");
                     $selectedQuestions[] = [
                         'id' => $question['id'],
                         'sectionIndex' => $sectionIndex,
@@ -1717,16 +1764,134 @@ class Staff extends BaseController
                 }
             }
 
+            // Check if we have enough questions for all sections
+            $sectionSummary = [];
+            $totalExpected = 0;
+            $totalFound = 0;
+
+            foreach ($template['sections'] as $sectionIndex => $section) {
+                $sectionQuestions = array_filter($selectedQuestions, function($q) use ($sectionIndex) {
+                    return $q['sectionIndex'] === $sectionIndex;
+                });
+
+                $expectedCount = $section['questionCount'] ?? $section['questions'] ?? 5;
+                $foundCount = count($sectionQuestions);
+
+                $sectionSummary[] = [
+                    'name' => $section['name'] ?? "Section " . ($sectionIndex + 1),
+                    'type' => $section['type'],
+                    'expected' => $expectedCount,
+                    'found' => $foundCount,
+                    'complete' => $foundCount >= $expectedCount
+                ];
+
+                $totalExpected += $expectedCount;
+                $totalFound += $foundCount;
+            }
+
+            // Debug: Log the final selected questions with their section indices
+            log_message('info', 'Final selected questions: ' . json_encode(array_map(function($q) {
+                return ['id' => $q['id'], 'sectionIndex' => $q['sectionIndex'], 'type' => $q['question_type']];
+            }, $selectedQuestions)));
+
             return $this->response->setJSON([
                 'success' => true,
                 'questions' => $selectedQuestions,
-                'message' => 'Questions generated automatically'
+                'message' => 'Questions generated automatically',
+                'summary' => [
+                    'totalExpected' => $totalExpected,
+                    'totalFound' => $totalFound,
+                    'sections' => $sectionSummary,
+                    'isComplete' => $totalFound >= $totalExpected
+                ]
             ]);
 
         } catch (\Exception $e) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error generating questions: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Regenerate questions for a specific section
+     */
+    public function regenerateSection()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $staffId = session()->get('user_id');
+        $schoolId = session()->get('school_id') ?: 1;
+
+        if (!$staffId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+        }
+
+        $data = $this->request->getJSON(true);
+        $subject = $data['subject'];
+        $section = $data['section'];
+        $sectionIndex = $data['sectionIndex'];
+        $standard = $data['standard'] ?? null;
+        $excludeQuestions = $data['excludeQuestions'] ?? [];
+
+        try {
+            // Get questions for this section type with standard filter
+            $builder = $this->questionModel
+                ->where('staff_id', $staffId)
+                ->where('school_id', $schoolId)
+                ->where('subject', $subject)
+                ->where('status', 'approved')
+                ->where('question_type', $section['type']);
+
+            // Add standard filter if provided
+            if ($standard) {
+                $builder->where('standard', $standard);
+            }
+
+            // Exclude already selected questions
+            if (!empty($excludeQuestions)) {
+                $builder->whereNotIn('id', $excludeQuestions);
+            }
+
+            // Get the question count - try both 'questionCount' and 'questions' for compatibility
+            $questionCount = $section['questionCount'] ?? $section['questions'] ?? 5;
+
+            $questions = $builder
+                ->orderBy('RAND()')
+                ->limit($questionCount)
+                ->findAll();
+
+            $selectedQuestions = [];
+            foreach ($questions as $index => $question) {
+                $selectedQuestions[] = [
+                    'id' => $question['id'],
+                    'sectionIndex' => $sectionIndex,
+                    'questionIndex' => $index,
+                    'question_text' => $question['question_text'],
+                    'difficulty' => $question['difficulty'],
+                    'marks' => $section['marksEach'],
+                    'chapter_name' => $question['chapter_name'],
+                    'topic_name' => $question['topic_name'],
+                    'question_type' => $question['question_type']
+                ];
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'questions' => $selectedQuestions,
+                'message' => 'Section questions regenerated successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error regenerating section: ' . $e->getMessage()
             ]);
         }
     }

@@ -327,7 +327,7 @@
                     </div>
                     <div class="text-center flex-grow">
                         <h3 class="text-2xl font-bold mb-4 text-indigo-600">Professional</h3>
-                        <div class="text-4xl font-bold text-indigo-600 mb-2">₹999</div>
+                        <div class="text-4xl font-bold text-indigo-600 mb-2">₹2999</div>
                         <p class="text-gray-600 mb-6">per school/month</p>
                         <ul class="text-left space-y-3 mb-8 flex-grow">
                             <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 flex-shrink-0"></i><span>Unlimited questions</span></li>

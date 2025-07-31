@@ -357,9 +357,9 @@
                 <button data-register-modal class="bg-white text-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-300">
                     <i class="fas fa-rocket mr-2"></i>Start Your Free Trial
                 </button>
-                <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
+                <!-- <button class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-indigo-600 transition duration-300">
                     <i class="fas fa-calendar mr-2"></i>Schedule Demo
-                </button>
+                </button> -->
             </div>
         </div>
     </section>

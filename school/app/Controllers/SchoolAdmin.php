@@ -168,6 +168,65 @@ class SchoolAdmin extends BaseController
     }
 
     /**
+     * Minimal test endpoint to generate and download a sample PDF using PDFService
+     */
+    public function testDownloadPDF()
+    {
+        try {
+            $schoolId = session()->get('school_id') ?? 1;
+
+            // Prepare sample paper data
+            $paperData = [
+                'title' => 'Test Question Paper',
+                'academicYear' => date('Y'),
+                'examType' => 'Regular',
+                'examDate' => date('Y-m-d'),
+                'duration' => 3,
+                'totalMarks' => 10,
+                'instructions' => 'This is a test question paper generated for PDF download testing.',
+                'selectedQuestions' => [
+                    [
+                        'text' => 'Sample question 1?',
+                        'marks' => 5,
+                        'difficulty' => 'easy',
+                        'chapter' => 'Chapter 1',
+                        'section_name' => 'Part I'
+                    ],
+                    [
+                        'text' => 'Sample question 2?',
+                        'marks' => 5,
+                        'difficulty' => 'medium',
+                        'chapter' => 'Chapter 2',
+                        'section_name' => 'Part I'
+                    ]
+                ]
+            ];
+
+            // Generate PDF using PDFService
+            $pdfResult = $this->pdfService->generateQuestionPaperPDF($paperData, $schoolId);
+
+            // Clear output buffers to prevent corruption
+            if (ob_get_length()) {
+                ob_end_clean();
+            }
+            flush();
+
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $pdfResult['filename'] . '"')
+                ->setHeader('Cache-Control', 'no-cache, must-revalidate')
+                ->setBody($pdfResult['content']);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Test PDF download error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to generate test PDF: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
      * Create a new question paper (AJAX)
      */
     public function createQuestionPaper()
@@ -2397,6 +2456,7 @@ class SchoolAdmin extends BaseController
                 // Validate question completeness for preview PDF
                 if (isset($paperData['selectedQuestions']) && isset($paperData['totalMarks'])) {
                     $actualMarks = array_sum(array_column($paperData['selectedQuestions'], 'marks'));
+                    log_message('debug', 'Actual marks: ' . $actualMarks . ', Expected marks: ' . $paperData['totalMarks']);
                     if ($actualMarks != $paperData['totalMarks']) {
                         return $this->response->setJSON([
                             'success' => false,
@@ -2414,6 +2474,24 @@ class SchoolAdmin extends BaseController
 
             // Generate PDF using PDFService
             $pdfResult = $this->pdfService->generateQuestionPaperPDF($paperData, $schoolId);
+
+            // Debug log PDF content length
+            log_message('debug', 'Generated PDF content length: ' . strlen($pdfResult['content']));
+
+            // Check for PDF generation error
+            if (isset($pdfResult['error']) && $pdfResult['error']) {
+                log_message('error', 'PDF generation error: ' . $pdfResult['error']);
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to generate PDF: ' . $pdfResult['error']
+                ]);
+            }
+
+            // Clear output buffers to prevent corruption
+            if (ob_get_length()) {
+                ob_end_clean();
+            }
+            flush();
 
             return $this->response
                 ->setHeader('Content-Type', 'application/pdf')

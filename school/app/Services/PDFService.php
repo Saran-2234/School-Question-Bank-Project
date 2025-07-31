@@ -26,9 +26,26 @@ class PDFService
         
         // Generate HTML content
         $html = $this->generateQuestionPaperHTML($paperData, $school, $includeAnswers);
+
+        // Debug log HTML length and snippet
+        log_message('debug', 'PDFService: Generated HTML length: ' . strlen($html));
+        log_message('debug', 'PDFService: Generated HTML snippet: ' . substr($html, 0, 500));
         
-        // Create PDF using DomPDF
-        return $this->createPDF($html, $paperData['title'] ?? 'Question Paper');
+        // Create PDF using DomPDF with error handling
+        try {
+            $pdfData = $this->createPDF($html, $paperData['title'] ?? 'Question Paper');
+            if (empty($pdfData['content'])) {
+                throw new \Exception('Empty PDF content generated');
+            }
+            return $pdfData;
+        } catch (\Exception $e) {
+            log_message('error', 'PDFService: DomPDF error: ' . $e->getMessage());
+            return [
+                'content' => '',
+                'filename' => '',
+                'error' => $e->getMessage()
+            ];
+        }
     }
 
     /**

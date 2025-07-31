@@ -97,21 +97,87 @@ class Auth extends BaseController
         // SchoolAdmin login logic
         if ($role === 'schooladmin') {
             $schoolModel = new SchoolModel();
+            $userModel = new \App\Models\UserModel();
+            $userProfileModel = new \App\Models\UserProfileModel();
+
+            // First try to find a school account by email
             $school = $schoolModel->where('email', $email)->first();
 
-            if (!$school) {
+            if ($school) {
+                // School account found, verify status and password
+                if ($school['status'] !== 'active') {
+                    $reason = $school['rejection_reason'] ? ' Reason: ' . $school['rejection_reason'] : '';
+                    $message = 'Account inactive.' . $reason;
+                    if ($isAjax) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => $message
+                        ]);
+                    }
+                    return redirect()->back()->withInput()->with('error', $message);
+                }
+
+                if (!password_verify($password, trim($school['password']))) {
+                    if ($isAjax) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'message' => 'Incorrect password.'
+                        ]);
+                    }
+                    return redirect()->back()->withInput()->with('error', 'Incorrect password.');
+                }
+
+                session()->set([
+                    'school_id'    => $school['id'],
+                    'school_name'  => $school['name'],
+                    'email'        => $school['email'],
+                    'role'         => 'schooladmin',
+                    'logged_in'    => true,
+                    'user_id'      => $school['id'] // Use school ID as user ID for school admin
+                ]);
+
+                // Log successful school admin login
+                try {
+                    $auditLogger = new AuditLogger();
+                    $auditLogger->logLogin($school['id'], $school['id'], 'school admin');
+                } catch (\Exception $e) {
+                    log_message('error', 'Failed to log school admin login: ' . $e->getMessage());
+                }
+
+                session()->setFlashdata('success', 'Login successful.');
+
+                if ($isAjax) {
+                    return $this->response->setJSON([
+                        'success' => true,
+                        'message' => 'Login successful',
+                        'redirect' => site_url('schooladmin/dashboard')
+                    ]);
+                }
+                return redirect()->to('/schooladmin/dashboard');
+            }
+
+            // If no school account found, try to find a staff user with allowed designation
+            $user = $userModel->verifyLogin($email, $password);
+            if (!$user) {
                 if ($isAjax) {
                     return $this->response->setJSON([
                         'success' => false,
-                        'message' => 'No school account found for this email.'
+                        'message' => 'Invalid email or password.'
                     ]);
                 }
-                return redirect()->back()->withInput()->with('error', 'No school account found for this email.');
+                return redirect()->back()->withInput()->with('error', 'Invalid email or password.');
             }
 
-            if ($school['status'] !== 'active') {
-                $reason = $school['rejection_reason'] ? ' Reason: ' . $school['rejection_reason'] : '';
-                $message = 'Account inactive.' . $reason;
+            // Get user profile to check designation
+            $profile = $userProfileModel->getProfileByUser($user['id']);
+            $designation = strtolower(trim($profile['designation'] ?? ''));
+
+            // Log designation for debugging
+            log_message('debug', "School admin login attempt for user ID {$user['id']} with designation: '{$designation}'");
+
+            // Restrict teacher and assistant teacher from schooladmin login
+            if (in_array($designation, ['teacher', 'assistant teacher'])) {
+                $message = 'You are not authorized to login as school admin.';
                 if ($isAjax) {
                     return $this->response->setJSON([
                         'success' => false,
@@ -121,31 +187,23 @@ class Auth extends BaseController
                 return redirect()->back()->withInput()->with('error', $message);
             }
 
-            if (!password_verify($password, trim($school['password']))) {
-                if ($isAjax) {
-                    return $this->response->setJSON([
-                        'success' => false,
-                        'message' => 'Incorrect password.'
-                    ]);
-                }
-                return redirect()->back()->withInput()->with('error', 'Incorrect password.');
-            }
-
+            // Allow login as schooladmin for other designations
             session()->set([
-                'school_id'    => $school['id'],
-                'school_name'  => $school['name'],
-                'email'        => $school['email'],
-                'role'         => 'schooladmin',
-                'logged_in'    => true,
-                'user_id'      => $school['id'] // Use school ID as user ID for school admin
+                'user_id' => $user['id'],
+                'school_id' => $user['school_id'],
+                'name' => $user['name'],
+                'email' => $user['email'],
+                'role' => 'schooladmin',
+                'designation' => $profile['designation'] ?? '',
+                'logged_in' => true
             ]);
 
-            // Log successful school admin login
+            // Log successful schooladmin login for staff user
             try {
                 $auditLogger = new AuditLogger();
-                $auditLogger->logLogin($school['id'], $school['id'], 'school admin');
+                $auditLogger->logLogin($user['id'], $user['school_id'], 'school admin');
             } catch (\Exception $e) {
-                log_message('error', 'Failed to log school admin login: ' . $e->getMessage());
+                log_message('error', 'Failed to log school admin login for staff user: ' . $e->getMessage());
             }
 
             session()->setFlashdata('success', 'Login successful.');

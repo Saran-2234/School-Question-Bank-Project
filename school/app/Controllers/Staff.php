@@ -2672,21 +2672,47 @@ class Staff extends BaseController
 
             // Get questions for this paper
             $questions = $db->table('paper_questions pq')
-                           ->select('pq.*, q.question_text, q.question_type, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, q.answer')
-                           ->join('questions q', 'q.id = pq.question_id')
+                           ->select('pq.*, q.question_text, q.difficulty, q.chapter_name, q.marks as original_marks')
+                           ->join('questions q', 'q.id = pq.question_id', 'left')
                            ->where('pq.paper_id', $paperId)
                            ->orderBy('pq.question_order', 'ASC')
                            ->get()
                            ->getResultArray();
 
-            // Get school information
-            $school = $this->schoolModel->find($schoolId);
+            // Format paper data for PDF generation
+            $paperData = [
+                'title' => $paper['title'],
+                'academicYear' => $paper['academic_year'],
+                'examType' => $paper['exam_type'],
+                'examDate' => $paper['exam_date'],
+                'duration' => $paper['duration'],
+                'totalMarks' => $paper['total_marks'],
+                'instructions' => $paper['instructions'],
+                'selectedQuestions' => array_map(function($q) {
+                    return [
+                        'text' => $q['question_text'],
+                        'marks' => $q['marks'] ?: $q['original_marks'],
+                        'difficulty' => $q['difficulty'],
+                        'chapter' => $q['chapter_name'],
+                        'section_name' => $q['section_name'] ?? 'Part I'
+                    ];
+                }, $questions)
+            ];
 
-            // Generate PDF (simplified version)
-            $html = $this->generateQuestionPaperHTML($paper, $questions, $school);
+            // Generate PDF using PDFService
+            $pdfResult = $this->pdfService->generateQuestionPaperPDF($paperData, $schoolId);
 
-            // For now, return the HTML (in production, you'd use a PDF library)
-            return $this->response->setContentType('text/html')->setBody($html);
+            // Clear output buffers to prevent corruption
+            if (ob_get_length()) {
+                ob_end_clean();
+            }
+            flush();
+
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . $pdfResult['filename'] . '"')
+                ->setHeader('Cache-Control', 'no-cache, must-revalidate')
+                ->setBody($pdfResult['content']);
 
         } catch (\Exception $e) {
             log_message('error', 'Error downloading approved question paper: ' . $e->getMessage());

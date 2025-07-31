@@ -100,26 +100,7 @@ class SubjectModel extends Model
      */
     public function canStaffCreateQuestion($staffId, $subjectName, $standard, $schoolId)
     {
-        $subject = $this->where('school_id', $schoolId)
-                       ->where('name', $subjectName)
-                       ->where('is_active', true)
-                       ->first();
-
-        if (!$subject) {
-            return false;
-        }
-
-        $assignment = $this->db->table('staff_subject_assignments')
-                              ->where('staff_id', $staffId)
-                              ->where('subject_id', $subject['id'])
-                              ->get()
-                              ->getRowArray();
-
-        if (!$assignment) {
-            return false;
-        }
-
-        $assignedStandards = json_decode($assignment['standards'], true);
-        return in_array((int)$standard, $assignedStandards);
+        // Allow all staff to create questions for any subject and standard
+        return true;
     }
 }

@@ -151,6 +151,11 @@ class Staff extends BaseController
             return redirect()->to('/staff/login')->with('error', 'Please login first');
         }
 
+        // Clear any error flashdata to avoid stale error messages
+        if (session()->getFlashdata('error')) {
+            session()->remove('error');
+        }
+
         $userId = session()->get('user_id');
         $schoolId = session()->get('school_id');
 
@@ -434,12 +439,29 @@ class Staff extends BaseController
         $standard = $this->request->getPost('standard');
         $subject = $this->request->getPost('subject');
         $questionType = $this->request->getPost('question_type');
+        $questionText = $this->request->getPost('question_text');
 
         // Check if staff can create questions for this subject and standard
         if (!$this->subjectModel->canStaffCreateQuestion($userId, $subject, $standard, $schoolId)) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'You are not authorized to create questions for this subject and standard'
+            ]);
+        }
+
+        // Check for duplicate question including difficulty
+        $existingQuestion = $this->questionModel->where('staff_id', $userId)
+                                                ->where('school_id', $schoolId)
+                                                ->where('standard', $standard)
+                                                ->where('subject', $subject)
+                                                ->where('question_text', $questionText)
+                                                ->where('difficulty', $this->request->getPost('difficulty'))
+                                                ->first();
+
+        if ($existingQuestion) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Duplicate question detected. This question already exists.'
             ]);
         }
 
@@ -452,7 +474,7 @@ class Staff extends BaseController
             'question_type' => $questionType,
             'difficulty' => $this->request->getPost('difficulty'),
             'marks' => $this->request->getPost('marks'),
-            'question_text' => $this->request->getPost('question_text'),
+            'question_text' => $questionText,
             'chapter' => $this->request->getPost('chapter'),
             'chapter_name' => $this->request->getPost('chapter_name'),
             'topic_name' => $this->request->getPost('topic_name'),

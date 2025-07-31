@@ -597,7 +597,7 @@
                             </div>
 
                             <!-- Question Type and Difficulty -->
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Question Type *</label>
                                     <select id="question_type" name="question_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
@@ -608,7 +608,15 @@
                                         <option value="essay">Essay Type (10+ marks)</option>
                                     </select>
                                 </div>
-                                <!-- Difficulty Level field removed as requested -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty *</label>
+                                    <select id="difficulty" name="difficulty" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Difficulty</option>
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard</option>
+                                    </select>
+                                </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Marks *</label>
                                     <input type="number" id="marks" name="marks" min="1" max="20" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Enter marks" required>
@@ -1748,6 +1756,13 @@ function submitQuestion() {
     console.log('editId:', editId);
     console.log('Form data:', Object.fromEntries(formData));
 
+    // Disable submit button to prevent duplicate submissions
+    const submitBtn = document.querySelector('#questionForm button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+    }
+
     // Handle custom subject input
     const subjectSelect = document.getElementById('subject');
     const customSubjectInput = document.getElementById('custom_subject');
@@ -1779,6 +1794,10 @@ function submitQuestion() {
     // Add validation here
     if (!form.checkValidity()) {
         form.reportValidity();
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Submit for Review';
+        }
         return;
     }
 
@@ -1824,8 +1843,8 @@ function submitQuestion() {
             }
 
             // Reset button texts
-            const submitBtn = document.querySelector('#questionForm button[type="submit"]');
             if (submitBtn) {
+                submitBtn.disabled = false;
                 submitBtn.innerHTML = 'Submit for Review';
             }
 
@@ -1834,7 +1853,7 @@ function submitQuestion() {
                 draftBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save as Draft';
             }
 
-            showSection('dashboard');
+            // showSection('dashboard');
             // Refresh stats
             location.reload();
         } else {
@@ -1847,11 +1866,19 @@ function submitQuestion() {
             } else {
                 showNotification('Error: ' + data.message, 'error');
             }
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit for Review';
+            }
         }
     })
     .catch(error => {
         console.error('Error:', error);
         showNotification('An error occurred while submitting the question.', 'error');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Submit for Review';
+        }
     });
 }
 
